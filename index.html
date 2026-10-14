@@ -28,6 +28,13 @@ nav{display:flex;gap:6px;margin-left:auto}
 nav a{color:var(--muted);text-decoration:none;font-size:13.5px;padding:7px 14px;border-radius:8px;transition:.18s}
 nav a:hover{color:var(--ink);background:var(--panel2)}
 nav a.active{color:var(--accent);background:rgba(232,176,75,.09)}
+@media(max-width:1000px){
+  header{flex-wrap:wrap;gap:12px;padding:12px 20px}
+  .brand{white-space:nowrap}
+  .status{margin-left:auto}
+  nav{order:3;width:100%;margin-left:0;overflow-x:auto}
+  nav a{flex-shrink:0;white-space:nowrap}
+}
 .status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .dot.busy{background:var(--accent);animation:pulse 1s infinite}
@@ -57,7 +64,7 @@ h1 .accent-line{color:var(--accent)}
 .progress-track{height:6px;border-radius:99px;background:var(--panel);overflow:hidden}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));
   border-radius:99px;transition:width .4s}
-.progress-label{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+.progress-label{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;text-align:center;overflow-wrap:anywhere}
 
 /* ---------- results layout ---------- */
 main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
@@ -75,6 +82,7 @@ main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
 .fact .note{color:var(--muted);font-size:12.5px;margin-top:4px}
 
 section{margin-bottom:80px}
+.hero,.keyfacts,section,.report-head{scroll-margin-top:90px}
 .sec-title{display:flex;align-items:center;gap:14px;margin-bottom:8px}
 .sec-title .num{font-family:var(--mono);color:var(--accent);font-size:13px}
 .sec-title h3{font-family:var(--serif);font-size:26px;font-weight:500}
@@ -100,6 +108,13 @@ section{margin-bottom:80px}
 .sec-top-inst{font-size:13px;color:var(--muted)}
 .sec-detail{border-top:1px solid var(--line);padding:22px 24px;display:grid;
   grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+@media(max-width:640px){
+  .sec-title,.dyn-legend{flex-wrap:wrap}
+  .sec-detail{grid-template-columns:minmax(0,1fr)}
+  .fact{padding:18px 16px}
+  .report-head .file{overflow-wrap:anywhere}
+}
+@media(max-width:1000px){.hero,.keyfacts,section,.report-head{scroll-margin-top:140px}}
 .inst-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
 .inst-name{font-size:13.5px;width:130px;min-width:130px;color:var(--ink);line-height:1.3}
 .inst-bar-track{flex:1;height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;display:block;min-width:0}
@@ -460,7 +475,7 @@ function drawDyn(d){
   const t0 = pts[0].t, t1 = pts[pts.length-1].t;
   const pad = {l:38,r:12,t:14,b:24};
   const x = t => pad.l + (t-t0)/(t1-t0)*(W-pad.l-pad.r);
-  const y = db => pad.t + (db- -50)/(0- -50)*(H-pad.t-pad.b); // -50..0 dB
+  const y = db => H-pad.b - (db+50)/50*(H-pad.t-pad.b); // louder values plot higher
   ctx.clearRect(0,0,W,H);
   // section shading (alternate)
   d.sections.forEach((s,i)=>{ if(i%2===1){ ctx.fillStyle='rgba(111,211,199,.05)';
@@ -487,12 +502,15 @@ function drawDyn(d){
   for (let tt=0; tt<=t1; tt+=15){ ctx.fillText(tt+'s', x(Math.max(tt,0.01)), H-6); }
 }
 
+window.addEventListener('resize', () => { if (currentResult) drawDyn(currentResult); });
+
 // nav active state
 const navLinks = document.querySelectorAll('nav a');
 window.addEventListener('scroll', ()=>{
   let cur = navLinks[0];
+  const offset = document.querySelector('header').getBoundingClientRect().height + 32;
   navLinks.forEach(a=>{ const sec = document.querySelector(a.getAttribute('href'));
-    if (sec && sec.getBoundingClientRect().top < 120) cur = a; });
+    if (sec && sec.getBoundingClientRect().top < offset) cur = a; });
   navLinks.forEach(a=>a.classList.toggle('active', a===cur));
 }, {passive:true});
 </script>
