@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonic Microscopy — Instrument &amp; Score Intelligence</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+<style>
+:root{
+  --bg:#0e1116; --bg2:#141a22; --panel:#1a2230; --panel2:#212c3d;
+  --ink:#e8edf4; --muted:#8a97a8; --faint:#5a6675; --line:#2a3648;
+  --accent:#e8b04b; --accent2:#6fd3c7; --danger:#e06a6a; --ok:#7ec97e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Avenir Next","Segoe UI",-apple-system,sans-serif;
+  --mono:"SF Mono","Cascadia Code",Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;min-height:100vh}
+::selection{background:var(--accent);color:#111}
+
+/* ---------- top bar ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(14,17,22,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:14px 32px;display:flex;align-items:center;gap:24px}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.5px}
+.brand em{color:var(--accent);font-style:normal}
+nav{display:flex;gap:6px;margin-left:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:13.5px;padding:7px 14px;border-radius:8px;transition:.18s}
+nav a:hover{color:var(--ink);background:var(--panel2)}
+nav a.active{color:var(--accent);background:rgba(232,176,75,.09)}
+.status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.busy{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- hero / upload ---------- */
+.hero{padding:70px 32px 50px;max-width:1100px;margin:0 auto;text-align:center}
+h1{font-family:var(--serif);font-size:52px;font-weight:500;line-height:1.15;text-wrap:balance}
+h1 .accent-line{color:var(--accent)}
+.sub{color:var(--muted);font-size:17px;max-width:640px;margin:18px auto 0}
+.model-chips{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+  border-radius:99px;padding:6px 14px;background:var(--bg2)}
+.chip b{color:var(--accent2);font-weight:600}
+
+.upload-zone{margin:44px auto 0;max-width:640px;border:1.5px dashed var(--line);border-radius:16px;
+  padding:44px 32px;transition:.2s;cursor:pointer;background:var(--bg2)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(232,176,75,.05)}
+.upload-zone h3{font-family:var(--serif);font-size:20px;font-weight:500;margin-bottom:6px}
+.upload-zone p{color:var(--faint);font-size:13.5px}
+.upload-btn{margin-top:20px;background:var(--accent);color:#131313;border:none;border-radius:10px;
+  padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:.18s}
+.upload-btn:hover{filter:brightness(1.1)}
+.upload-btn:disabled{opacity:.5;cursor:wait}
+
+.progress-wrap{max-width:640px;margin:26px auto 0;display:none}
+.progress-track{height:6px;border-radius:99px;background:var(--panel);overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:99px;transition:width .4s}
+.progress-label{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+
+/* ---------- results layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
+.report-head{display:flex;align-items:baseline;gap:18px;margin:60px 0 8px;flex-wrap:wrap}
+.report-head h2{font-family:var(--serif);font-size:34px;font-weight:500}
+.report-head .file{font-family:var(--mono);color:var(--faint);font-size:13px}
+.keyfacts{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:26px 0 60px}
+@media(max-width:1100px){.keyfacts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.keyfacts{grid-template-columns:repeat(2,1fr)}}
+.fact{background:var(--panel);padding:22px 24px}
+.fact .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--faint)}
+.fact .v{font-family:var(--serif);font-size:30px;margin-top:8px}
+.fact .v small{font-size:14px;color:var(--muted);margin-left:6px}
+.fact .note{color:var(--muted);font-size:12.5px;margin-top:4px}
+
+section{margin-bottom:80px}
+.sec-title{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.sec-title .num{font-family:var(--mono);color:var(--accent);font-size:13px}
+.sec-title h3{font-family:var(--serif);font-size:26px;font-weight:500}
+.sec-desc{color:var(--muted);font-size:14.5px;max-width:680px;margin-bottom:26px}
+.model-tag{font-family:var(--mono);font-size:11px;color:var(--accent2);border:1px solid rgba(111,211,199,.25);
+  background:rgba(111,211,199,.06);border-radius:6px;padding:3px 9px}
+
+/* dynamics */
+.dyn-chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+.dyn-legend{display:flex;gap:22px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
+.dyn-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+
+/* sections */
+.section-band{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--panel)}
+.section-band summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:20px;padding:20px 24px;flex-wrap:wrap}
+.section-band summary::-webkit-details-marker{display:none}
+.section-band summary:hover{background:var(--panel2)}
+.sec-label{font-family:var(--serif);font-size:19px;min-width:130px}
+.sec-time{font-family:var(--mono);font-size:12.5px;color:var(--faint);min-width:90px}
+.sec-marking{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--accent);min-width:50px}
+.sec-dyn-bar{flex:1;min-width:140px;height:6px;border-radius:99px;background:var(--bg2);position:relative;overflow:hidden}
+.sec-dyn-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3a4a5e,var(--accent))}
+.sec-top-inst{font-size:13px;color:var(--muted)}
+.sec-detail{border-top:1px solid var(--line);padding:22px 24px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.inst-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.inst-name{font-size:13.5px;width:130px;min-width:130px;color:var(--ink);line-height:1.3}
+.inst-bar-track{flex:1;height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;display:block;min-width:0}
+.inst-bar{display:block;height:100%;max-width:100%;border-radius:99px;background:var(--accent2);opacity:.85}
+.inst-score{font-family:var(--mono);font-size:11.5px;color:var(--faint);width:40px;min-width:40px;text-align:right}
+/* family-grouped instrument chart: family header + indented specific instruments */
+.fam-block{padding:10px 0;border-bottom:1px dashed var(--line)}
+.fam-block:last-child{border-bottom:none}
+.fam-head{margin-bottom:7px}
+.fam-name{font-family:var(--serif);font-size:16px;color:var(--accent)}
+.fam-bar{background:var(--accent);opacity:.9}
+.inst-sub{padding-left:18px}
+.inst-sub .inst-name{font-size:12.5px;color:var(--muted);width:122px;min-width:122px}
+.inst-sub .inst-bar{opacity:.6}
+
+/* chords — horizontal timeline; segment width proportional to duration, no vertical bars */
+.chord-timeline{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 26px 18px;overflow-x:auto}
+.chord-track{display:flex;height:44px;min-width:100%;width:max-content;border-radius:8px;overflow:hidden}
+.chord-seg{position:relative;display:flex;align-items:center;justify-content:center;min-width:36px;
+  background:linear-gradient(180deg,rgba(232,176,75,.28),rgba(232,176,75,.12));
+  border-right:2px solid var(--bg);cursor:default;transition:.15s}
+.chord-seg:last-child{border-right:none}
+.chord-seg:hover{background:rgba(232,176,75,.45)}
+.chord-seg.alt{background:linear-gradient(180deg,rgba(111,211,199,.25),rgba(111,211,199,.1))}
+.chord-seg.alt:hover{background:rgba(111,211,199,.4)}
+.chord-seg .name{font-family:var(--serif);font-size:14px;color:var(--ink);white-space:nowrap;padding:0 6px}
+.chord-ruler{display:flex;width:max-content;margin-top:8px;position:relative}
+.chord-ruler .tick{font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap;position:relative}
+
+/* techniques */
+.fam-unc{font-size:12.5px;color:var(--muted);margin-top:8px}
+.fam-unc b{color:var(--ink)}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tech-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.tech-card .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--faint)}
+.tech-card .v{font-family:var(--serif);font-size:26px;margin:8px 0 2px}
+.tech-card .expl{font-size:12.5px;color:var(--muted)}
+.tech-card.art-card .k{margin-bottom:4px}
+.art-insts{font-family:var(--serif);font-size:14px;color:var(--accent2);margin-bottom:12px}
+.art-term{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px dashed var(--line)}
+.art-term:first-of-type{border-top:none}
+.art-term .term{font-family:var(--serif);font-size:15.5px;color:var(--ink)}
+.art-term .detail{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.verdict{margin-top:18px;background:rgba(232,176,75,.06);border:1px solid rgba(232,176,75,.2);
+  border-radius:12px;padding:18px 22px;font-size:14.5px;color:var(--ink)}
+.verdict b{color:var(--accent)}
+
+/* key */
+.key-cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.key-cand{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.key-cand.win{border-color:var(--accent);background:rgba(232,176,75,.07)}
+.key-cand .k{font-family:var(--serif);font-size:22px}
+.key-cand .s{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+.key-cand .bar-track{height:5px;background:var(--bg2);border-radius:99px;margin-top:10px;overflow:hidden}
+.key-cand .bar{height:100%;background:var(--accent2)}
+
+/* about */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.about-grid{grid-template-columns:1fr}}
+.about-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.about-card h4{font-family:var(--serif);font-size:18px;margin-bottom:10px;color:var(--accent2)}
+.about-card p{font-size:13.5px;color:var(--muted)}
+.about-card code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+
+/* empty state */
+.empty{max-width:1180px;margin:0 auto;padding:30px 32px 100px;text-align:center;color:var(--faint)}
+.empty .big{font-family:var(--serif);font-size:24px;color:var(--muted);margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;color:var(--faint);
+  font-family:var(--mono);font-size:11.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Sonic <em>Microscopy</em></div>
+  <nav>
+    <a href="#upload">Analyze</a>
+    <a href="#overview">Overview</a>
+    <a href="#sections">Sections</a>
+    <a href="#dynamics">Dynamics</a>
+    <a href="#chords">Harmony</a>
+    <a href="#key">Key</a>
+    <a href="#about">Models</a>
+  </nav>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">idle</span></div>
+</header>
+
+<div class="hero" id="upload">
+  <h1>Every instrument. Every note.<br><span class="accent-line">Read like a score.</span></h1>
+  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, chord progression and tempo — computed locally on this machine.</p>
+  <div class="model-chips">
+    <div class="chip">instruments — <b>BEATs + EfficientAT + CLAP</b></div>
+    <div class="chip">dynamics · key · chords · techniques — <b>librosa DSP</b></div>
+  </div>
+  <div class="upload-zone" id="dropZone">
+    <h3>Drop an MP3 / WAV here</h3>
+    <p>or click to browse — models load on first analysis (~10–30 s on Apple silicon)</p>
+    <input type="file" id="fileInput" accept="audio/*" hidden>
+    <button class="upload-btn" id="browseBtn">Choose a file</button>
+  </div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">uploading…</div>
+  </div>
+</div>
+
+<div class="empty" id="emptyState">
+  <div class="big">No analysis yet</div>
+  <p>Upload a clip above — results render here in a full score-style report.</p>
+</div>
+
+<main id="report">
+  <div class="report-head">
+    <h2>Analysis report</h2>
+    <span class="file" id="fileLabel"></span>
+  </div>
+
+  <div class="keyfacts" id="keyfacts"></div>
+
+  <section id="overview">
+    <div class="sec-title"><span class="num">01</span><h3>Instruments in the mix</h3>
+      <span class="model-tag">BEATs + EfficientAT ensemble · CLAP open-vocab</span></div>
+    <p class="sec-desc">AudioSet-trained taggers (BEATs iter3+, EfficientAT) + CLAP zero-shot for folk/minority instruments, reconciled into one ranking and grouped into instrument families. Family bar = <b>the strongest member's probability</b>; specific instruments listed beneath each family.</p>
+    <div class="dyn-chart" id="globalInst"></div>
+    <p class="sec-desc" style="margin-top:14px" id="clapOpinion"></p>
+  </section>
+
+  <section id="sections">
+    <div class="sec-title"><span class="num">02</span><h3>Sections &amp; instrumentation</h3>
+      <span class="model-tag">novelty segmentation + ensemble per section</span></div>
+    <p class="sec-desc">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
+    <div id="sectionList"></div>
+  </section>
+
+  <section id="dynamics">
+    <div class="sec-title"><span class="num">03</span><h3>Dynamics envelope</h3>
+      <span class="model-tag">librosa RMS</span></div>
+    <p class="sec-desc">Loudness over time (dB, peak-normalised) with section shading and marking bands.</p>
+    <div class="dyn-chart">
+      <div class="dyn-legend">
+        <span><span class="sw" style="background:var(--accent)"></span>RMS loudness</span>
+        <span><span class="sw" style="background:rgba(111,211,199,.35)"></span>section boundaries</span>
+      </div>
+      <canvas id="dynCanvas" height="260" style="width:100%"></canvas>
+    </div>
+  </section>
+
+  <section id="chords">
+    <div class="sec-title"><span class="num">04</span><h3>Chord progression</h3>
+      <span class="model-tag">chroma-CQT template matching</span></div>
+    <p class="sec-desc">Chord segments ≥ 1.5 s, in chronological order. Segment width = duration held; hover for exact timings.</p>
+    <div class="chord-timeline"><div class="chord-track" id="chordTrack"></div></div>
+    <div class="sec-desc" style="margin-top:14px" id="chordSummary"></div>
+  </section>
+
+  <section id="key">
+    <div class="sec-title"><span class="num">05</span><h3>Key &amp; scale</h3>
+      <span class="model-tag">Krumhansl profile correlation</span></div>
+    <p class="sec-desc">Correlation of the time-averaged chroma vector against all 24 major/minor key profiles.</p>
+    <div class="key-cands" id="keyCands"></div>
+  </section>
+
+  <section id="about">
+    <div class="sec-title"><span class="num">06</span><h3>Models &amp; method</h3></div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h4>Instrument recognition — BEATs + EfficientAT ensemble</h4>
+        <p>Two AudioSet-trained taggers fused by rank: <code>BEATs_iter3+ (AS2M cpt2)</code> (~98% mAP-class transformer) and <code>EfficientAT mn40</code> (distilled MobileNetV3). CLAP (<code>clap-htsat-unfused</code>) adds zero-shot open-vocabulary scoring for minority instruments (tin whistle, mandolin, guzheng…). Instruments are scored globally and per section.</p>
+      </div>
+      <div class="about-card">
+        <h4>Musical features — librosa DSP</h4>
+        <p>Dynamics from RMS envelopes, key from chroma + Krumhansl profiles, chords from chroma-CQT template matching, techniques from HPSS percussive ratio + onset statistics, sections from loudness-novelty peaks. All classical signal processing, fully deterministic.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · runs entirely on your machine</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentResult = null;
+
+function setStatus(text, busy){
+  $('statusText').textContent = text;
+  $('statusDot').className = busy ? 'dot busy' : 'dot';
+}
+
+// ---------- upload flow ----------
+const dropZone = $('dropZone'), fileInput = $('fileInput');
+$('browseBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => fileInput.files[0] && runAnalysis(fileInput.files[0]));
+['dragover','dragenter'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('drag'); }));
+dropZone.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if (f) runAnalysis(f);
+});
+
+function fakeProgress(steps){
+  // staged fake progress with honest labels (models genuinely take 10-30s locally)
+  const stages = [
+    [8,'decoding audio…'], [26,'computing chroma · key · chords…'],
+    [48,'onset & HPSS technique analysis…'], [66,'loading CLAP model…'],
+    [82,'scoring instruments globally…'], [94,'scoring instruments per section…']
+  ];
+  let i = 0;
+  const tick = () => {
+    if (i < stages.length){
+      $('progressFill').style.width = stages[i][0]+'%';
+      $('progressLabel').textContent = stages[i][1];
+      i++; setTimeout(tick, 1800);
+    }
+  };
+  tick();
+}
+function finishProgress(){
+  $('progressFill').style.width = '100%';
+  $('progressLabel').textContent = 'done';
+  setTimeout(() => { $('progressWrap').style.display = 'none'; $('progressFill').style.width='0%'; }, 900);
+}
+
+async function runAnalysis(file){
+  $('progressWrap').style.display = 'block';
+  $('progressFill').style.width = '3%';
+  $('progressLabel').textContent = 'uploading…';
+  setStatus('analyzing', true);
+  fakeProgress();
+  const fd = new FormData();
+  fd.append('audio', file);
+  try {
+    const res = await fetch('/analyze', { method:'POST', body: fd });
+    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+    const data = await res.json();
+    finishProgress();
+    setStatus('idle', false);
+    render(data);
+  } catch (err){
+    finishProgress();
+    setStatus('error', false);
+    $('progressLabel').textContent = 'failed: ' + err.message;
+  }
+}
+
+// ---------- rendering ----------
+// Absolute bar scale: 100% = score of 1.0. Bars are directly comparable across
+// charts and sections — a 0.63 fills 63% of the track.
+function barPct(score){ return Math.min(100, Math.max(1, score*100)); }
+
+function instRows(container, rows, indent){
+  container.innerHTML = rows.map(r => `
+    <div class="inst-row${indent?' inst-sub':''}" title="${r.instrument} — probability the instrument appears somewhere in the clip">
+      <span class="inst-name">${r.instrument}</span>
+      <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
+      <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+    </div>`).join('');
+}
+
+function familyGroups(container, groups){
+  container.innerHTML = groups.map(g => `
+    <div class="fam-block">
+      <div class="inst-row fam-head" title="${g.family} — best score of any instrument in this family">
+        <span class="inst-name fam-name">${g.family}</span>
+        <span class="inst-bar-track"><span class="inst-bar fam-bar" style="width:${barPct(g.score).toFixed(1)}%"></span></span>
+        <span class="inst-score">${(g.score*100).toFixed(0)}%</span>
+      </div>
+      ${g.instruments.map(r => `
+      <div class="inst-row inst-sub" title="${r.instrument} — probability the instrument appears somewhere in the clip">
+        <span class="inst-name">${r.instrument}</span>
+        <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
+        <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+function render(d){
+  currentResult = d;
+  $('emptyState').style.display = 'none';
+  $('report').style.display = 'block';
+  drawDyn(d);
+  drawDyn(d); // second pass: correct width now that layout is done
+  setTimeout(() => drawDyn(d), 250); // redraw after smooth scroll settles
+  document.querySelector('.report-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('fileLabel').textContent = d.file + ' · ' + d.duration_s + ' s';
+
+  const marks = {pp:'pp — pianissimo',p:'p — piano',mp:'mp — mezzo-piano',mf:'mf — mezzo-forte',f:'f — forte',ff:'ff — fortissimo'};
+  $('keyfacts').innerHTML = `
+    <div class="fact"><div class="k">Key</div><div class="v">${d.key.key}</div><div class="note">corr ${d.key.score}</div></div>
+    <div class="fact"><div class="k">Tempo</div><div class="v">${d.tempo_bpm}<small>BPM</small></div><div class="note">autocorrelation estimate</div></div>
+    <div class="fact"><div class="k">Dynamic range</div><div class="v">${d.global_dynamics.range_db}<small>dB</small></div><div class="note">mean ${d.global_dynamics.mean_db} dB</div></div>
+    <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div><div class="note">novelty-based boundaries</div></div>
+    <div class="fact"><div class="k">Lead instrument</div><div class="v">${d.global_instruments[0].instrument}</div><div class="note">score ${d.global_instruments[0].score}</div></div>
+    <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div><div class="note">P/H ratio ${d.techniques.percussive_harmonic_ratio}</div></div>`;
+
+  if (d.family_groups && d.family_groups.length) {
+    familyGroups($('globalInst'), d.family_groups);
+  } else {
+    instRows($('globalInst'), d.global_instruments);
+  }
+
+  // sections
+  const lo = d.sections.map(s=>s.dynamics.mean_db).reduce((a,b)=>Math.min(a,b),1e9);
+  const hi = d.sections.map(s=>s.dynamics.mean_db).reduce((a,b)=>Math.max(a,b),-1e9);
+  $('sectionList').innerHTML = d.sections.map((s,i)=>{
+    const frac = hi===lo?1:((s.dynamics.mean_db-lo)/(hi-lo)*80+20).toFixed(0);
+    const top3 = s.instruments.slice(0,3).map(x=>x.instrument).join(' · ');
+    return `
+    <details class="section-band">
+      <summary>
+        <span class="sec-label">Section ${i+1}</span>
+        <span class="sec-time">${s.start}–${s.end}s</span>
+        <span class="sec-marking" title="${marks[s.dynamics.marking]}">${s.dynamics.marking}</span>
+        <span class="sec-dyn-bar"><span class="sec-dyn-fill" style="width:${frac}%"></span></span>
+        <span class="sec-top-inst">${top3}</span>
+      </summary>
+      <div class="sec-detail">
+        <div>
+          <div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:4px">INSTRUMENTS</div>
+          ${instRowsEl(s.instruments)}
+        </div>
+        <div>
+          <div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:12px">PLAYING TECHNIQUES</div>
+          ${(s.articulation&&s.articulation.terms)?s.articulation.terms.map(t=>`<div class="art-term"><span class="term">${t.term}</span><span class="detail">${t.detail}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--muted)">no distinctive articulation detected</div>'}
+          ${(s.instrument_techniques&&s.instrument_techniques.length)?`<div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin:14px 0 8px">TAGGER-DETECTED TECHNIQUES</div><div style="font-size:12.5px;color:var(--muted)">${s.instrument_techniques.map(x=>x.technique+' ('+x.score.toFixed(2)+')').join(' · ')}</div>`:''}
+        </div>
+        <div><div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:12px">DYNAMICS</div>
+          <p style="font-size:13.5px;color:var(--muted)">mean <b style="color:var(--ink)">${s.dynamics.mean_db} dB</b> (${marks[s.dynamics.marking]}), range ${s.dynamics.min_db} → ${s.dynamics.max_db} dB</p></div>
+      </div>
+    </details>`;
+  }).join('');
+
+  // dynamics chart
+  // (drawn in render() once report is visible)
+
+  // chords — horizontal timeline: width proportional to duration (min 36px so labels fit)
+  const totalDur = d.chords.reduce((a,c)=>a+c.dur,0);
+  const pxPerSec = Math.max(6, 900/totalDur);
+  $('chordTrack').innerHTML = d.chords.map((c,i)=>`
+    <div class="chord-seg ${i%2?'alt':''}" title="${c.chord} — ${c.start}s → ${(c.start+c.dur).toFixed(1)}s (${c.dur.toFixed(1)}s)"
+         style="width:${Math.max(36,c.dur*pxPerSec).toFixed(0)}px">
+      <span class="name">${c.chord}</span>
+    </div>`).join('');
+  $('chordSummary').innerHTML = 'Most used: ' + d.chord_summary.slice(0,5).map(c=>`<b style="color:var(--accent)">${c.chord}</b> (×${c.count})`).join(', ');
+
+  // key — correlation is on a -1..1 scale; 1.0 = perfect profile match = full bar
+  $('keyCands').innerHTML = d.key_candidates.map((k,i)=>`
+    <div class="key-cand ${i===0?'win':''}">
+      <div class="k">${k.key}</div><div class="s">corr ${k.score}</div>
+      <div class="bar-track"><div class="bar" style="width:${Math.max(1,k.score*100).toFixed(0)}%"></div></div>
+    </div>`).join('');
+}
+
+function instRowsEl(rows){
+  return rows.map(r=>`
+    <div class="inst-row" title="${r.instrument} — probability the instrument appears somewhere in this section">
+      <span class="inst-name" style="width:130px;font-size:12.5px">${r.instrument}</span>
+      <span class="inst-bar-track" style="height:5px"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
+      <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+    </div>`).join('');
+}
+
+function drawDyn(d){
+  const cv = $('dynCanvas'), dpr = window.devicePixelRatio||1;
+  const W = cv.clientWidth, H = 260;
+  cv.width = W*dpr; cv.height = H*dpr;
+  cv.style.height = H+'px';
+  const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const pts = d.dynamics_curve;
+  const t0 = pts[0].t, t1 = pts[pts.length-1].t;
+  const pad = {l:38,r:12,t:14,b:24};
+  const x = t => pad.l + (t-t0)/(t1-t0)*(W-pad.l-pad.r);
+  const y = db => pad.t + (db- -50)/(0- -50)*(H-pad.t-pad.b); // -50..0 dB
+  ctx.clearRect(0,0,W,H);
+  // section shading (alternate)
+  d.sections.forEach((s,i)=>{ if(i%2===1){ ctx.fillStyle='rgba(111,211,199,.05)';
+    ctx.fillRect(x(s.start),pad.t,x(s.end)-x(s.start),H-pad.t-pad.b);} });
+  // boundaries
+  d.sections.slice(1).forEach(s=>{ ctx.strokeStyle='rgba(111,211,199,.35)'; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(x(s.start),pad.t); ctx.lineTo(x(s.start),H-pad.b); ctx.stroke(); ctx.setLineDash([]); });
+  // grid
+  ctx.strokeStyle='rgba(42,54,72,.6)'; ctx.fillStyle='#5a6675'; ctx.font='10px monospace';
+  [-40,-30,-20,-10,0].forEach(v=>{ const yy=y(v);
+    ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(W-pad.r,yy); ctx.stroke();
+    ctx.fillText(v+' dB',4,yy+3); });
+  // curve
+  ctx.strokeStyle='#e8b04b'; ctx.lineWidth=1.6; ctx.beginPath();
+  pts.forEach((p,i)=>{ const px=x(p.t), py=y(Math.max(-50,p.db)); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+  ctx.stroke();
+  // fill under
+  ctx.lineTo(x(t1),H-pad.b); ctx.lineTo(x(t0),H-pad.b); ctx.closePath();
+  const g = ctx.createLinearGradient(0,pad.t,0,H-pad.b);
+  g.addColorStop(0,'rgba(232,176,75,.22)'); g.addColorStop(1,'rgba(232,176,75,0)');
+  ctx.fillStyle=g; ctx.fill();
+  // time axis
+  ctx.fillStyle='#5a6675';
+  for (let tt=0; tt<=t1; tt+=15){ ctx.fillText(tt+'s', x(Math.max(tt,0.01)), H-6); }
+}
+
+// nav active state
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', ()=>{
+  let cur = navLinks[0];
+  navLinks.forEach(a=>{ const sec = document.querySelector(a.getAttribute('href'));
+    if (sec && sec.getBoundingClientRect().top < 120) cur = a; });
+  navLinks.forEach(a=>a.classList.toggle('active', a===cur));
+}, {passive:true});
+</script>
+</body>
+</html>

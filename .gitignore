@@ -91,3 +91,6 @@ checkpoints/
 output/
 outputs/
 analysis_output/
+
+# EfficientAT resources dir holds the auto-downloaded model weights (263MB) — excluded
+efficientat_repo/resources/
