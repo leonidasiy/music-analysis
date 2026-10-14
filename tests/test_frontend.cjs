@@ -1,31 +1,93 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { File } = require('node:buffer');
 
 const elements = new Map();
 const events = new Map();
 const element = id => {
   if (!elements.has(id)) elements.set(id, {
     style: {}, disabled: false, value: '', textContent: '', innerHTML: '',
-    addEventListener() {}, click() {}, scrollIntoView() {},
+    attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
+    paused: true, readyState: 0, currentTime: 0, volume: 1,
+    pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
+    addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, scrollIntoView() {},
     classList: { add() {}, remove() {}, toggle() {} },
   });
   return elements.get(id);
 };
 const context = vm.createContext({
-  document: { getElementById: element, querySelector: element, querySelectorAll: () => [] },
-  window: { addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
+  document: { title: 'Sonic Microscopy', getElementById: element, querySelector: element, querySelectorAll: () => [] },
+  window: { print() { context.prints++; }, addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
   setTimeout() {}, console,
+  URL: { createObjectURL: () => 'blob:local-audio', revokeObjectURL(url) { context.revokedUrl = url; } },
+  requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
 });
 const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 vm.runInContext(script, context);
+context.prints = 0;
+events.get('exportPdf:click')();
+assert.equal(context.prints, 0, 'no report is exported before analysis');
 const drawDynamics = context.drawDyn;
 vm.runInContext('drawDyn = () => {};', context);
+assert.equal(context.instrumentName('bass guitar'), 'Bass guitar');
+assert.equal(context.instrumentName('MIDI keyboard'), 'MIDI keyboard', 'preserve existing casing after the first letter');
+const lowercaseRows = [{ instrument: 'kalimba', score: 0.5 }];
+context.instRows(element('nameCheck'), lowercaseRows);
+assert.match(element('nameCheck').innerHTML, />Kalimba<\/span>/);
+context.familyGroups(element('nameCheck'), [{ family: 'Kalimba', score: 0.5, instruments: lowercaseRows }]);
+assert.match(element('nameCheck').innerHTML, />Kalimba<\/span>/);
+assert.doesNotMatch(element('nameCheck').innerHTML, /inst-sub/);
+for (const name of ['Kalimba', 'Choir', 'Harmonica', 'Accordion']) {
+  context.familyGroups(element('soloCheck'), [{ family: name, score: 0.5,
+    instruments: [{ instrument: name.toLowerCase(), score: 0.5 }] }]);
+  assert.match(element('soloCheck').innerHTML, new RegExp(`>${name}</span>`));
+  assert.doesNotMatch(element('soloCheck').innerHTML, /inst-sub/, 'standalone family has no duplicate child');
+  assert.match(element('soloCheck').innerHTML, /width:50.0%/);
+}
+context.familyGroups(element('soloCheck'), [{ family: 'Woodwinds', score: 0.5,
+  instruments: [{ instrument: 'flute', score: 0.5 }] }]);
+assert.match(element('soloCheck').innerHTML, /inst-sub/, 'one detection does not shrink a supported family');
+assert.match(context.instRowsEl(lowercaseRows), />Kalimba<\/span>/);
 const fixture = JSON.parse(fs.readFileSync('analysis.json', 'utf8'));
 fixture.global_instruments = [];
 context.fixture = fixture;
-vm.runInContext('render(fixture)', context);
+context.emptyFixture = { ...fixture, sections: fixture.sections.map(section => ({ ...section, instruments: [] })) };
+vm.runInContext('render(emptyFixture)', context);
 assert.match(element('keyfacts').innerHTML, /None detected/);
+
+context.leadFixture = {
+  ...fixture,
+  global_instruments: [{ instrument: 'Marimba, xylophone', score: 0.99 }, { instrument: 'Piano', score: 0.1 }],
+  sections: [
+    { ...fixture.sections[0], start: 0, end: 300, instruments: [{ instrument: 'Marimba, xylophone', score: 0.9 }, { instrument: 'piano', score: 0.6 }] },
+    { ...fixture.sections[0], start: 300, end: 301, instruments: [{ instrument: 'Piano', score: 0.6 }] },
+  ],
+};
+vm.runInContext('render(leadFixture)', context);
+assert.match(element('keyfacts').innerHTML, /Lead instrument<\/div><div class="v">Piano<\/div>/, 'lead uses the section sum, without duration weighting');
+assert.doesNotMatch(element('keyfacts').innerHTML, /summed across sections/, 'lead card hides the summed percentage');
+assert.doesNotMatch(element('keyfacts').innerHTML, /class="note"/, 'summary cards show labels and values without subtext');
+assert.match(element('sectionList').innerHTML, /Marimba, xylophone · Piano/, 'section summary capitalizes instrument names');
+context.leadFixture.sections = [];
+vm.runInContext('render(leadFixture)', context);
+assert.match(element('keyfacts').innerHTML, /None detected/, 'no sections means no lead, even with global detections');
+vm.runInContext('render(fixture)', context);
+assert.match(element('chordSummary').textContent, /Reanalyze/, 'old reports ask for a fresh progression estimate');
+context.chordFixture = { ...fixture, main_chord_progression: {
+  chords: [{ chord: 'Cmaj', dur: 1 }, { chord: 'Gmaj', dur: 3 }],
+  repetitions: 4, coverage: 0.8, status: 'repeated',
+} };
+vm.runInContext('render(chordFixture)', context);
+assert.match(element('chordTrack').innerHTML, /flex:0 0 25%/);
+assert.match(element('chordTrack').innerHTML, /flex:0 0 75%/);
+assert.match(element('chordTrack').innerHTML, /aria-label="Cmaj, 1.0 seconds per cycle"/);
+assert.match(element('chordSummary').textContent, /4 non-overlapping repetitions · 80%/);
+context.chordFixture.main_chord_progression = { chords: [], repetitions: 0, coverage: 0, status: 'no_repeat' };
+vm.runInContext('render(chordFixture)', context);
+assert.equal(element('chordTrack').style.display, 'none');
+assert.match(element('chordSummary').textContent, /No recurring chord progression/);
+vm.runInContext('render(fixture)', context);
 
 const labels = new Map();
 const canvas = element('dynCanvas');
@@ -42,14 +104,89 @@ vm.runInContext('drawDyn = () => { redraws++; };', context);
 events.get('resize')();
 assert.equal(context.redraws, 1, 'resizing redraws the current report');
 
+const sections = [{ open: false }, { open: true }];
+context.document.querySelectorAll = selector => selector === '.section-band' ? sections : [];
+events.get('exportPdf:click')();
+assert.equal(context.prints, 1, 'export opens the native print dialog');
+events.get('beforeprint')();
+assert.ok(sections.every(section => section.open), 'PDF includes collapsed sections');
+assert.equal(context.document.title, 'Sonic Microscopy - ' + fixture.file);
+events.get('beforeprint')(); // repeated events must not replace the original state
+events.get('afterprint')();
+assert.deepEqual(sections.map(section => section.open), [false, true], 'saving or canceling restores section state');
+assert.equal(context.document.title, 'Sonic Microscopy');
+assert.equal(context.redraws, 3, 'chart redraws for print and screen widths');
+events.get('afterprint')();
+assert.equal(context.redraws, 3, 'duplicate cleanup is harmless');
+
 async function run() {
+  const players = [0, 1].map(index => ({
+    querySelector(selector) { return element(`player-${index}:${selector}`); },
+    closest() { return element(`details-${index}`); },
+    classList: { toggle() {} },
+  }));
+  context.document.querySelectorAll = selector => selector === '.section-player' ? players : [];
+  vm.runInContext('currentResult = { sections: [{start: 10, end: 20}, {start: 30, end: 45}] };', context);
+  context.setAudioFile(new File(['audio'], 'clip.mp3'));
+  const audio = element('sectionAudio');
+  context.bindSectionPlayers();
+  assert.equal(players[0].querySelector('.section-play').disabled, true, 'wait for metadata before allowing seeking');
+  audio.readyState = 1;
+  events.get('sectionAudio:loadedmetadata')();
+  assert.equal(players[0].querySelector('.section-play').disabled, false);
+  await context.playSection(0);
+  assert.equal(audio.currentTime, 10, 'start at the selected section');
+  assert.equal(audio.paused, false);
+  assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Pause section 1');
+  audio.currentTime = 14;
+  await context.playSection(0);
+  assert.equal(audio.paused, true, 'click again to pause');
+  await context.playSection(0);
+  assert.equal(audio.currentTime, 14, 'resume from the paused position');
+  await context.playSection(1);
+  assert.equal(audio.currentTime, 30, 'switch to another section using the same audio element');
+  assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Play section 1');
+  events.get('player-1:.section-seek:input')({ target: { value: '5' } });
+  assert.equal(audio.currentTime, 35, 'seek relative to the section start');
+  assert.equal(players[1].querySelector('.player-time').textContent, '0:05 / 0:15');
+  audio.currentTime = 45.1;
+  context.playbackTick();
+  assert.equal(audio.paused, true, 'stop at the section boundary');
+  assert.equal(audio.currentTime, 45);
+  await context.playSection(1);
+  assert.equal(audio.currentTime, 30, 'replay starts at the beginning');
+  events.get('details-1:toggle')({ target: { open: false } });
+  assert.equal(audio.paused, true, 'collapsing the active section pauses playback');
+  audio.ended = true;
+  audio.currentTime = 44.96;
+  await context.playSection(1);
+  assert.equal(audio.currentTime, 30, 'native audio end replays the section even when report timing rounds upward');
+  audio.ended = false;
+  events.get('player-0:.section-volume:input')({ target: { value: '0' } });
+  assert.equal(audio.volume, 0, 'volume supports muting');
+  audio.pause();
+  audio.play = async () => { throw new Error('unsupported codec'); };
+  await context.playSection(0);
+  assert.match(players[0].querySelector('.player-message').textContent, /Playback failed/);
+  context.setAudioFile(new File(['replacement'], 'next.mp3'));
+  assert.equal(context.revokedUrl, 'blob:local-audio', 'replacing audio releases the previous object URL');
+  assert.equal(audio.paused, true);
+  context.document.querySelectorAll = () => [];
   vm.runInContext('render = () => {};', context);
+  context.audioFile = new File(['audio'], 'clip.mp3');
+  context.unreadableFile = { slice() { return { arrayBuffer: async () => { throw new Error('read timed out'); } }; } };
+  context.fetch = () => { throw new Error('unreadable files must not be uploaded'); };
+  await vm.runInContext('runAnalysis(unreadableFile)', context);
+  assert.match(element('progressLabel').textContent, /download it in Finder first/);
+  assert.equal(element('browseBtn').disabled, false);
+  assert.equal(element('fileInput').disabled, false);
   let finish;
   let requests = 0;
   context.fetch = () => { requests++; return new Promise(resolve => { finish = resolve; }); };
-  const pending = vm.runInContext('runAnalysis({})', context);
+  const pending = vm.runInContext('runAnalysis(audioFile)', context);
   assert.equal(element('browseBtn').disabled, true);
-  await vm.runInContext('runAnalysis({})', context);
+  await vm.runInContext('runAnalysis(audioFile)', context);
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(requests, 1);
   finish({ ok: false, json: async () => ({ error: 'decoder failed' }) });
   await pending;
@@ -59,14 +196,14 @@ async function run() {
   assert.equal(element('fileInput').disabled, false);
 
   context.fetch = async () => ({ ok: false, status: 502, statusText: 'Bad Gateway', json: async () => { throw new SyntaxError(); } });
-  await vm.runInContext('runAnalysis({})', context);
+  await vm.runInContext('runAnalysis(audioFile)', context);
   assert.match(element('progressLabel').textContent, /502 Bad Gateway/);
 
   context.fetch = async () => ({ ok: true, json: async () => ({}) });
-  await vm.runInContext('runAnalysis({})', context);
+  await vm.runInContext('runAnalysis(audioFile)', context);
   assert.equal(element('progressWrap').style.display, 'none');
   assert.equal(element('statusText').textContent, 'idle');
   assert.equal(element('browseBtn').disabled, false);
-  console.log('Frontend checks passed: empty instruments, duplicate uploads, errors, retry.');
+  console.log('Frontend checks passed: section playback, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

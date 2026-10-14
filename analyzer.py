@@ -55,7 +55,8 @@ _NON_INSTRUMENT = {"Music", "Musical instrument", "Background music", "Soundtrac
                    "Child singing", "Chant", "Choir", "Whistle", "Crowd",
                    "Chatter", "Babble", "Clatter", "Rattle (noise)",
                    "vocals singing", "Yodeling", "Rapping",
-                   "Beatboxing", "Speech synthesizer", "Cry, babbling"}
+                   "Beatboxing", "Speech synthesizer", "Cry, babbling",
+                   "Musical ensemble", "Bass (instrument role)"}
 # Vocal terms are NOT instruments and NOT a family (user decision 2026-10-12):
 # all singing/choir/chant variants are excluded from Section 1 entirely.
 _GENRE_KEYWORDS = ("music", "genre", "traditional", "sad", "happy", "tender", "classical",
@@ -66,7 +67,9 @@ _GENRE_KEYWORDS = ("music", "genre", "traditional", "sad", "happy", "tender", "c
                    "bluegrass", "grunge", "flamenco", "ringtone", "song", "sing-along")
 # AudioSet tags describing PLAYING TECHNIQUES, not instruments — never shown as instruments;
 # surfaced in the articulation/technique category instead.
-_TECHNIQUE_NAMES = {"Pizzicato", "Strum", "Tapping (guitar technique)", "Fret slide", "Ding-dong"}
+_TECHNIQUE_NAMES = {"Pizzicato", "Strum", "Tapping (guitar technique)", "Fret slide", "Ding-dong",
+                    "Drum roll", "Rimshot", "Scratching (performance technique)",
+                    "Change ringing (campanology)"}
 # family tag → set of specific children; if any child is detected in the same list, drop the family
 _FAMILY_OF = {
     "Guitar": {"Acoustic guitar", "Electric guitar", "Bass guitar"},
@@ -76,7 +79,10 @@ _FAMILY_OF = {
 }
 _TECH_DISPLAY = {"Pizzicato": "pizzicato", "Strum": "strumming",
                  "Tapping (guitar technique)": "guitar tapping",
-                 "Fret slide": "fret slide", "Ding-dong": "bell/ding-dong"}
+                 "Fret slide": "fret slide", "Ding-dong": "bell/ding-dong",
+                 "Drum roll": "drum roll", "Rimshot": "rimshot",
+                 "Scratching (performance technique)": "scratching",
+                 "Change ringing (campanology)": "change ringing"}
 
 # ---- ontology-backed tid mapping (auto, complete) ----
 def _load_ontology():
@@ -111,11 +117,11 @@ def _instrument_whitelist():
             for c in n["child_ids"]:
                 walk(c)
         walk("/m/04szw")
-        names.update({"pan flute", "erhu", "guzheng", "tin whistle", "ocarina",
+        names.update({"pan flute",
                       "violin, fiddle",
                       # CLAP-core label wordings that differ from AudioSet's names
                       "violin", "recorder", "fife", "marimba", "xylophone",
-                      "bagpipe", "gamelan ensemble", "kendang drum"})
+                      "bagpipe"})
         # world/traditional instruments from the world_instruments.json vocabulary —
         # no AudioSet node, so CLAP is the only tagger that can name them
         for _w in _load_world_instruments():
@@ -128,15 +134,15 @@ def _instrument_whitelist():
         # family with nothing nested beneath it.
         names -= {"singing", "chant", "male singing", "female singing",
                   "child singing", "vocals singing", "yodeling", "rapping",
-                  "beatboxing", "humming", "a capella"}
+                  "beatboxing", "humming", "a capella",
+                  "bass (instrument role)", "musical ensemble"}
         _INSTRUMENT_WHITELIST = names
     return _INSTRUMENT_WHITELIST
 
 _INSTRUMENT_WHITELIST = None
 
 def _load_world_instruments():
-    """World/traditional instrument vocabulary (data-driven, generalizes to any
-    regional music): [{name, prompt, family, lookalikes, desc_prompt}, ...]"""
+    """Traditional instrument shortlist for electronic production, loaded from JSON."""
     global _WORLD_INSTRUMENTS
     if _WORLD_INSTRUMENTS is None:
         path = os.path.join(APP_DIR, "world_instruments.json")
@@ -214,10 +220,9 @@ _CLAP_CORE_LABELS = [
     "a recording of a ukulele", "a recording of a guitar", "a recording of a violin",
     "a recording of a flute", "a recording of a harmonica", "a recording of an accordion",
     "a recording of a pan flute", "a recording of a piano", "a recording of a cello",
-    "a recording of a tin whistle", "a recording of an ocarina", "a recording of a saxophone",
+    "a recording of a saxophone",
     "a recording of a trumpet", "a recording of a synthesizer", "a recording of vocals singing",
-    "a recording of a drum kit", "a recording of a bass guitar", "a recording of a bagpipe",
-    "a recording of a guzheng", "a recording of an erhu", "a recording of a zither",
+    "a recording of a drum kit", "a recording of a bass guitar", "a recording of a zither",
     "a recording of a glockenspiel", "a recording of a vibraphone",
     "a recording of a marimba", "a recording of a xylophone", "a recording of a gong",
 ]
@@ -253,6 +258,7 @@ def _windows(n_samples, sr, win_s=_WIN, hop_s=_HOP):
     return out
 
 _PRESENCE_T = 0.10  # window-level presence threshold (AudioSet noise floor)
+_DISPLAY_THRESHOLD = 0.20  # inclusive report cutoff for global and section instruments
 
 def _beats_scores(model_pack, wav16):
     """Dense 10 s windows. Returns (scores, coverage_fraction_per_tag).
@@ -389,15 +395,18 @@ _UNMAPPED = "__UNMAPPED__"
 _FAMILY_DISPLAY = {
     "struck-resonant": "Percussion", "plucked-shimmer": "Plucked strings",
     "bowed-string": "Bowed strings", "breathy-wind": "Woodwinds",
-    "free-reed": "Woodwinds", "embouchure-brass": "Brass",
+    "free-reed": "Free reeds", "embouchure-brass": "Brass",
     "membranophone": "Percussion", "friction-string": "Bowed strings",
+    "plucked-idiophone": "Plucked idiophones", "struck-string": "Struck strings",
+    "unpitched-idiophone": "Percussion", "double-reed": "Woodwinds",
+    "friction-idiophone": "Friction idiophones",
 }
 
 # AudioSet instrument names → family (world-vocab instruments get theirs from JSON).
-# Uses the conventional orchestral/folk families: percussion, plucked, bowed,
-# woodwinds, brass, keyboards, voice.
+# Report families use playing mechanism, with conventional keyboard instruments
+# grouped by their interface; see docs/classification_conventions.md.
 _AUDIOSET_FAMILY = {
-    # percussion (struck/shaken idiophones + membrane drums)
+    # percussion (struck/shaken/scraped idiophones + membrane drums)
     "glockenspiel": "Percussion", "marimba, xylophone": "Percussion",
     "vibraphone": "Percussion", "gong": "Percussion", "bell": "Percussion",
     "chime": "Percussion", "tubular bells": "Percussion",
@@ -407,38 +416,63 @@ _AUDIOSET_FAMILY = {
     "mallet percussion": "Percussion", "steelpan": "Percussion",
     "steel drum": "Percussion", "tuning fork": "Percussion",
     "maraca": "Percussion", "tambourine": "Percussion",
-    "rattle (instrument)": "Percussion", "celesta": "Percussion",
+    "rattle (instrument)": "Percussion", "bicycle bell": "Percussion",
     "drum kit": "Percussion", "drum": "Percussion", "snare drum": "Percussion",
     "bass drum": "Percussion", "cymbal": "Percussion", "hi-hat": "Percussion",
-    "timpani": "Percussion", "drum machine": "Percussion",
-    "drum roll": "Percussion", "crash cymbal": "Percussion", "rimshot": "Percussion",
+    "timpani": "Percussion", "crash cymbal": "Percussion",
+    "marimba": "Percussion", "xylophone": "Percussion",
+    "crotales": "Percussion", "bianzhong bell": "Percussion", "chime bell": "Percussion",
+    "gamelan metallophone": "Percussion", "jalatarang": "Percussion",
+    "jalatarang (struck water bowls)": "Percussion", "handpan": "Percussion",
+    "hang drum": "Percussion", "taiko": "Percussion", "bodhran": "Percussion",
     # keyboards
     "piano": "Keyboards", "electric piano": "Keyboards", "organ": "Keyboards",
     "hammond organ": "Keyboards", "harpsichord": "Keyboards", "clavinet": "Keyboards",
-    "rhodes piano": "Keyboards", "mellotron": "Keyboards", "synthesizer": "Keyboards",
-    "sampler": "Keyboards", "theremin": "Keyboards", "toy piano": "Keyboards",
-    # woodwinds (flutes + reed instruments, incl. free-reed)
+    "rhodes piano": "Keyboards", "mellotron": "Keyboards", "toy piano": "Keyboards",
+    "celesta": "Keyboards", "electronic organ": "Keyboards",
+    "keyboard (musical)": "Keyboards",
+    # electronic sound generators need not have a keyboard
+    "synthesizer": "Electronic instruments", "sampler": "Electronic instruments",
+    "theremin": "Electronic instruments", "drum machine": "Electronic instruments",
+    # woodwinds (flutes + single/double reeds)
     "flute": "Woodwinds", "pan flute": "Woodwinds", "recorder": "Woodwinds",
     "fife": "Woodwinds", "tin whistle": "Woodwinds", "ocarina": "Woodwinds",
     "whistle": "Woodwinds", "oboe": "Woodwinds", "clarinet": "Woodwinds",
-    "bassoon": "Woodwinds", "saxophone": "Woodwinds", "harmonica": "Woodwinds",
-    "accordion": "Woodwinds", "bagpipe": "Woodwinds", "bagpipes": "Woodwinds",
+    "bassoon": "Woodwinds", "saxophone": "Woodwinds",
+    "bagpipe": "Woodwinds", "bagpipes": "Woodwinds", "suona": "Woodwinds",
     "alto saxophone": "Woodwinds", "soprano saxophone": "Woodwinds",
     "dizi": "Woodwinds", "shakuhachi": "Woodwinds",
-    # brass
+    "shakuhachi (breathy bamboo flute)": "Woodwinds",
+    "zurna": "Woodwinds", "shehnai": "Woodwinds", "duduk": "Woodwinds",
+    "wind instrument, woodwind instrument": "Woodwinds",
+    # free reeds (air-driven tongues, distinct from beating reeds)
+    "harmonica": "Free reeds", "accordion": "Free reeds",
+    "harmonium": "Free reeds", "sheng": "Free reeds", "khene": "Free reeds",
+    "hulusi": "Free reeds", "bawu": "Free reeds",
+    # brass / lip-vibrated winds, regardless of construction material
     "trumpet": "Brass", "french horn": "Brass", "trombone": "Brass", "bugle": "Brass",
-    "cornet": "Brass", "suona": "Brass",
+    "cornet": "Brass", "didgeridoo": "Brass", "shofar": "Brass",
+    "alphorn": "Brass",
+    "brass instrument": "Brass",
     # plucked strings
     "guitar": "Plucked strings", "acoustic guitar": "Plucked strings",
     "electric guitar": "Plucked strings", "bass guitar": "Plucked strings",
     "mandolin": "Plucked strings", "banjo": "Plucked strings", "ukulele": "Plucked strings",
     "harp": "Plucked strings", "zither": "Plucked strings", "guzheng": "Plucked strings",
     "sitar": "Plucked strings", "pipa": "Plucked strings", "oud": "Plucked strings",
-    "koto": "Plucked strings", "shamisen": "Plucked strings", "kalimba": "Plucked strings",
-    "mbira": "Plucked strings", "yangqin": "Plucked strings",
+    "koto": "Plucked strings", "shamisen": "Plucked strings",
+    "steel guitar, slide guitar": "Plucked strings",
+    "plucked string instrument": "Plucked strings",
+    "kalimba": "Plucked idiophones", "mbira": "Plucked idiophones",
+    "music box": "Plucked idiophones",
+    "yangqin": "Struck strings",
     # bowed strings
     "violin": "Bowed strings", "violin, fiddle": "Bowed strings", "cello": "Bowed strings",
     "erhu": "Bowed strings", "sarangi": "Bowed strings",
+    "double bass": "Bowed strings", "bowed string instrument": "Bowed strings",
+    "string section": "Bowed strings",
+    "hurdy-gurdy": "Bowed strings",
+    "glass harmonica": "Friction idiophones", "musical saw": "Friction idiophones",
     # voice — NOT a family (user decision 2026-10-12): singing/choir/chant terms are
     # excluded from Section 1 entirely, never shown as instrument rows.
     # EXCEPTION (user 2026-10-12): Choir is a genuine AudioSet instrument-tree node —
@@ -446,75 +480,68 @@ _AUDIOSET_FAMILY = {
     "choir": "Choir",
 }
 
-def _family_of(name):
-    """Broader family for an instrument display name; None → 'Other'."""
-    nl = name.lower()
-    if nl in _AUDIOSET_FAMILY:
-        return _AUDIOSET_FAMILY[nl]
-    for w in _load_world_instruments():
-        if nl == w["name"].lower() or nl == w.get("desc_prompt", "").lower():
-            return _FAMILY_DISPLAY.get(w["family"], w["family"])
-    return None
+# Acoustic uncertainty groups are separate from report families (e.g. celesta rings
+# like mallet percussion but is played through a keyboard).
+_FAMILY_GROUP = {
+    "struck-resonant": {"glockenspiel", "marimba, xylophone", "marimba", "xylophone",
+                        "vibraphone", "gong", "bell", "chime", "tubular bells",
+                        "singing bowl", "celesta", "crotales", "yangqin",
+                        "bianzhong bell", "chime bell",
+                        "gamelan metallophone", "jalatarang",
+                        "jalatarang (struck water bowls)", "steel drum",
+                        "handpan", "hang drum", "cowbell", "church bell"},
+    "breathy-wind": {"flute", "pan flute", "shakuhachi",
+                     "shakuhachi (breathy bamboo flute)", "dizi",
+                     "recorder", "fife", "tin whistle",
+                     "ocarina", "whistle"},
+    "plucked-shimmer": {"zither", "guzheng", "sitar", "koto", "pipa", "oud",
+                        "shamisen", "mandolin", "banjo", "ukulele", "harp"},
+    "bowed-string": {"violin", "cello", "erhu", "sarangi"},
+    "membranophone": {"drum kit", "tabla", "djembe", "conga", "darbuka",
+                      "taiko", "bodhran", "timpani", "snare drum", "bass drum"},
+    "free-reed": {"accordion", "harmonica", "harmonium", "sheng", "khene", "hulusi", "bawu"},
+    "embouchure-brass": {"trumpet", "french horn", "trombone", "cornet", "bugle",
+                         "didgeridoo", "alphorn", "shofar"},
+    "double-reed": {"oboe", "bassoon", "suona", "zurna", "shehnai", "duduk"},
+    "plucked-idiophone": {"kalimba", "mbira", "music box"},
+    "unpitched-idiophone": {"guiro", "maracas", "maraca", "rattle (instrument)"},
+    "friction-string": {"hurdy-gurdy"},
+    "friction-idiophone": {"glass harmonica", "musical saw"},
+}
 
-_FAMILY_OF_NAME = None  # populated lazily alongside whitelist
+def _family_of(name):
+    """Report family for a supported instrument name, or None if unclassified."""
+    return _family_map().get(name.lower())
+
+_FAMILY_OF_NAME = None
 
 def _family_map():
-    """Complete name → family map: AudioSet table + world vocab + a catch-all for
-    any whitelisted name not explicitly listed (keyword-based so NO 'Other' group
-    ever appears — every instrument lands in a recognized family)."""
+    """Explicit instrument families plus the curated world vocabulary."""
     global _FAMILY_OF_NAME
     if _FAMILY_OF_NAME is None:
         _FAMILY_OF_NAME = dict(_AUDIOSET_FAMILY)
         for w in _load_world_instruments():
-            f = _FAMILY_DISPLAY.get(w["family"], w["family"])
+            f = _FAMILY_DISPLAY[w["family"]]
             _FAMILY_OF_NAME[w["name"].lower()] = f
             if w.get("desc_prompt"):
                 _FAMILY_OF_NAME[w["desc_prompt"].lower()] = f
-        # keyword fallback for whitelisted names not in either table
-        _KW = (("percussion", "Percussion"), ("drum", "Percussion"), ("bell", "Percussion"),
-               ("gong", "Percussion"), ("chime", "Percussion"), ("marimba", "Percussion"),
-               ("xylophone", "Percussion"), ("vibra", "Percussion"), ("block", "Percussion"),
-               ("shaker", "Percussion"), ("rattle", "Percussion"), ("castanet", "Percussion"),
-               ("triangle", "Percussion"), ("cymbal", "Percussion"), ("tabor", "Percussion"),
-               ("piano", "Keyboards"), ("organ", "Keyboards"), ("harpsi", "Keyboards"),
-               ("clavi", "Keyboards"), ("celesta", "Percussion"), ("key", "Keyboards"),
-               ("synth", "Keyboards"), ("sampler", "Keyboards"), ("mellotron", "Keyboards"),
-               ("theremin", "Keyboards"),
-               ("flute", "Woodwinds"), ("whistle", "Woodwinds"), ("pipe", "Woodwinds"),
-               ("reed", "Woodwinds"), ("horn", "Woodwinds"), ("ocarina", "Woodwinds"),
-               ("pan", "Woodwinds"), ("recorder", "Woodwinds"), ("fife", "Woodwinds"),
-               ("shawm", "Woodwinds"), ("ney", "Woodwinds"), ("kaval", "Woodwinds"),
-               ("duduk", "Woodwinds"), ("hulusi", "Woodwinds"), ("bawu", "Woodwinds"),
-               ("sheng", "Woodwinds"), ("khene", "Woodwinds"), ("harmonica", "Woodwinds"),
-               ("harmonium", "Woodwinds"), ("concertina", "Woodwinds"), ("accordion", "Woodwinds"),
-               ("sax", "Woodwinds"), ("oboe", "Woodwinds"), ("clarinet", "Woodwinds"),
-               ("bassoon", "Woodwinds"), ("bagpipe", "Woodwinds"), ("mizmar", "Woodwinds"),
-               ("trumpet", "Brass"), ("trombone", "Brass"), ("tuba", "Brass"),
-               ("bugle", "Brass"), ("cornet", "Brass"), ("alphorn", "Brass"), ("brass", "Brass"),
-               ("sitar", "Plucked strings"), ("zither", "Plucked strings"), ("harp", "Plucked strings"),
-               ("lute", "Plucked strings"), ("guitar", "Plucked strings"), ("banjo", "Plucked strings"),
-               ("mandolin", "Plucked strings"), ("ukulele", "Plucked strings"), ("koto", "Plucked strings"),
-               ("pipa", "Plucked strings"), ("qanun", "Plucked strings"), ("kantele", "Plucked strings"),
-               ("valiha", "Plucked strings"), ("mbira", "Plucked strings"), ("kalimba", "Plucked strings"),
-               ("dulcimer", "Percussion"), ("santoor", "Percussion"), ("santur", "Percussion"),
-               ("yangqin", "Percussion"), ("cimbalom", "Percussion"), ("tsymbaly", "Percussion"),
-               ("berimbau", "Plucked strings"), ("bow", "Bowed strings"),
-               ("violin", "Bowed strings"), ("fiddle", "Bowed strings"), ("cello", "Bowed strings"),
-               ("viola", "Bowed strings"), ("bass (instrument", "Bowed strings"),
-               ("double bass", "Bowed strings"), ("rebab", "Bowed strings"),
-               ("sarangi", "Bowed strings"), ("kamanch", "Bowed strings"), ("kamancheh", "Bowed strings"),
-               ("nyckelharpa", "Bowed strings"), ("gadulka", "Bowed strings"), ("erhu", "Bowed strings"),
-               ("singing", "Voice"), ("choir", "Voice"), ("chant", "Voice"), ("vocal", "Voice"),
-               ("yodel", "Voice"))
-        for name in _instrument_whitelist():
-            if name not in _FAMILY_OF_NAME:
-                for kw, fam in _KW:
-                    if kw in name:
-                        _FAMILY_OF_NAME[name] = fam
-                        break
-                else:
-                    _FAMILY_OF_NAME[name] = "Percussion"  # safest acoustic default
     return _FAMILY_OF_NAME
+
+def _report_family_map():
+    """Families with fewer than three supported instruments display as solo headings."""
+    families = _family_map()
+    aliases = {"violin, fiddle": "violin", "bagpipe": "bagpipes"}
+    for instrument in _load_world_instruments():
+        if instrument.get("desc_prompt"):
+            aliases[instrument["desc_prompt"].lower()] = instrument["name"].lower()
+    excluded = {name.lower() for name in _NON_INSTRUMENT | _TECHNIQUE_NAMES}
+    members = {}
+    for name in _instrument_whitelist() - excluded:
+        family = families[name]
+        members.setdefault(family, set()).add(aliases.get(name, name))
+    return {name: family if len(members.get(family, ())) >= 3
+            else (aliases.get(name, name)[0].upper() + aliases.get(name, name)[1:])
+            for name, family in families.items()}
 
 def _tid_name(tid):
     if not tid.startswith("/"):
@@ -691,37 +718,15 @@ def _ensemble_instruments(wav16, wav32, wav48):
     # family uncertainty: when the three taggers disagree about WHICH instrument in a
     # sonic family is present, the top scorer is one guess among plausible siblings.
     # Report the family + candidate spread instead of a fake-confident single label.
-    _FAMILY_GROUP = {
-        "struck-resonant": {"glockenspiel", "marimba, xylophone", "marimba", "xylophone",
-                            "vibraphone", "gong", "bell", "chime", "tubular bells",
-                            "singing bowl", "celesta", "crotales", "music box",
-                            "bianzhong bell", "chime bell", "gamelan",
-                            "gamelan metallophone", "jalatarang",
-                            "jalatarang (struck water bowls)", "steel drum",
-                            "handpan", "hang drum", "cowbell", "church bell"},
-        "breathy-wind": {"flute", "pan flute", "shakuhachi",
-                         "shakuhachi (breathy bamboo flute)", "dizi", "bawu",
-                         "hulusi", "khene", "recorder", "fife", "tin whistle",
-                         "ocarina", "whistle"},
-        "plucked-shimmer": {"zither", "guzheng", "sitar", "koto", "pipa", "oud",
-                            "shamisen", "mandolin", "banjo", "ukulele", "harp",
-                            "kalimba", "mbira", "yangqin"},
-        "bowed-string": {"violin", "cello", "erhu", "sarangi"},
-        "membranophone": {"drum kit", "tabla", "djembe", "conga", "darbuka",
-                          "taiko", "bodhran", "timpani", "snare drum", "bass drum"},
-        "free-reed": {"accordion", "harmonica", "harmonium", "sheng", "khene", "hulusi"},
-        "embouchure-brass": {"trumpet", "didgeridoo", "alphorn", "suona", "zurna",
-                             "shehnai", "duduk"},
-        "friction-string": {"hurdy-gurdy", "glass harmonica", "musical saw"},
-    }
+    family_group = {family: set(members) for family, members in _FAMILY_GROUP.items()}
     # extend from the world vocab (data-driven — new vocab entries automatically
     # join their sonic family's uncertainty group)
     for _w in _load_world_instruments():
-        _FAMILY_GROUP.setdefault(_w["family"], set()).add(_w["name"])
+        family_group.setdefault(_w["family"], set()).add(_w["name"])
         if _w.get("desc_prompt"):
-            _FAMILY_GROUP[_w["family"]].add(_w["desc_prompt"])
+            family_group[_w["family"]].add(_w["desc_prompt"])
     _NAME2FAM = {}
-    for fam_, members_ in _FAMILY_GROUP.items():
+    for fam_, members_ in family_group.items():
         for m_ in members_:
             _NAME2FAM[m_] = fam_
     fam_candidates = {}
@@ -778,17 +783,18 @@ def _section_articulation(wav22, sr22, start, end, instruments):
     fam = set()
     for n in names:
         nl = n.lower()
+        family = _family_of(n)
         if any(w in nl for w in ["marimba", "xylophone", "glockenspiel", "vibraphone", "mallet"]):
             fam.add("mallet")
-        if any(w in nl for w in ["timpani", "drum", "cymbal", "hi-hat", "percussion", "gong"]):
+        if family == "Percussion":
             fam.add("percussion")
-        if any(w in nl for w in ["flute", "clarinet", "wind", "whistle", "saxophone", "oboe", "horn", "trumpet", "brass", "trombone"]):
+        if family in {"Woodwinds", "Free reeds", "Brass"}:
             fam.add("wind")
-        if any(w in nl for w in ["piano", "keyboard", "organ", "electric piano"]):
+        if family == "Keyboards":
             fam.add("keys")
-        if any(w in nl for w in ["mandolin", "guitar", "harp", "banjo", "ukulele", "plucked", "zither", "guzheng"]):
+        if family in {"Plucked strings", "Plucked idiophones"}:
             fam.add("plucked")
-        if any(w in nl for w in ["violin", "cello", "string section", "bowed", "erhu"]):
+        if family == "Bowed strings":
             fam.add("bowed")
 
     terms = []
@@ -827,6 +833,45 @@ def _section_articulation(wav22, sr22, start, end, instruments):
                         "flatness": round(fl, 4)},
             "terms": [{"term": t[0], "detail": t[1]} for t in terms],
             "verdict": verdict}
+
+def _main_chord_progression(runs, duration):
+    """Select the repeated ordered phrase covering the most detected song time."""
+    labels = tuple(r['chord'] for r in runs)
+    best = None
+    for length in range(2, len(runs) // 2 + 1):
+        occurrences = {}
+        for start in range(len(runs) - length + 1):
+            phrase = labels[start:start + length]
+            if 'N' in phrase:
+                continue
+            positions = occurrences.setdefault(phrase, [])
+            if not positions or start >= positions[-1] + length:
+                positions.append(start)
+        repeated = False
+        for phrase, positions in occurrences.items():
+            if len(positions) < 2:
+                continue
+            repeated = True
+            covered = sum(runs[i + j]['dur'] for i in positions for j in range(length))
+            rank = (round(covered, 6), -length)
+            if best is None or rank > best[0]:
+                best = (rank, phrase, positions, covered)
+        if not repeated:
+            break
+    if best is None:
+        tonal = [r for r in runs if r['chord'] != 'N']
+        if tonal and len({r['chord'] for r in tonal}) == 1:
+            covered = sum(r['dur'] for r in tonal)
+            return {'chords': [{'chord': tonal[0]['chord'], 'dur': covered}],
+                    'repetitions': 1, 'coverage': covered / duration, 'status': 'sustained'}
+        return {'chords': [], 'repetitions': 0, 'coverage': 0.0, 'status': 'no_repeat'}
+    _, phrase, positions, covered = best
+    return {'chords': [{'chord': chord,
+                        'dur': float(np.mean([runs[i + j]['dur'] for i in positions]))}
+                       for j, chord in enumerate(phrase)],
+            'repetitions': len(positions), 'coverage': min(1.0, covered / duration),
+            'status': 'repeated'}
+
 
 def analyze(path):
     # resample once per sr
@@ -888,34 +933,25 @@ def analyze(path):
             templates[f"{name}{suf}"] = v
     hopc = 8192
     chw = librosa.feature.chroma_cqt(y=wav22, sr=sr22, hop_length=hopc)
+    # Smooth isolated frame fluctuations without discarding short chord durations.
+    chw = ss.medfilt(chw, kernel_size=(1, 3))
     chords = []
     for i in range(chw.shape[1]):
         v = chw[:, i]; v = v / (np.linalg.norm(v) + 1e-9)
         best = max(templates.items(), key=lambda kv: float(v @ (kv[1] / np.linalg.norm(kv[1]))))
-        chords.append(best[0])
+        chords.append(best[0] if np.linalg.norm(chw[:, i]) > 1e-9 else 'N')
     runs = []
     for i, c in enumerate(chords):
         ts = i * hopc / sr22
+        frame_dur = min(hopc / sr22, dur - ts)
+        if frame_dur <= 0:
+            break
         if runs and runs[-1]["chord"] == c:
-            runs[-1]["dur"] += hopc / sr22
+            runs[-1]["dur"] += frame_dur
         else:
-            runs.append({"chord": c, "start": round(ts, 1), "dur": round(hopc / sr22, 1)})
-    runs = [r for r in runs if r["dur"] >= 1.5]
-    merged = []
-    for r in runs:
-        if merged and merged[-1]["chord"] == r["chord"]:
-            merged[-1]["dur"] = round(merged[-1]["dur"] + r["dur"], 1)
-        else:
-            merged.append(dict(r))
-    visual = []
-    for r in merged:
-        remaining = r["dur"]
-        base = r["start"]
-        while remaining > 8:
-            visual.append({"chord": r["chord"], "start": base, "dur": 8.0})
-            base = round(base + 8.0, 1); remaining = round(remaining - 8.0, 1)
-        visual.append({"chord": r["chord"], "start": base, "dur": remaining})
-    merged = visual
+            runs.append({"chord": c, "start": ts, "dur": frame_dur})
+    main_progression = _main_chord_progression(runs, dur)
+    merged = runs
     chord_counts = {}
     for r in merged:
         chord_counts[r["chord"]] = chord_counts.get(r["chord"], 0) + 1
@@ -956,8 +992,8 @@ def analyze(path):
     clap_into = [dict(r) for r in clap_global[:8]
                  if r["instrument"].lower() not in {g["instrument"].lower() for g in fused_global}]
     merged_global = sorted(fused_global + clap_into, key=lambda x: -x["score"])
-    # completeness rule: every instrument scoring >0.10 belongs in Section 1
-    merged_global = [g for g in merged_global if g["score"] > 0.10]
+    # Report instruments at or above the display threshold.
+    merged_global = [g for g in merged_global if g["score"] >= _DISPLAY_THRESHOLD]
     # drop family generics FIRST (before grouping): "Musical instrument",
     # "Plucked string instrument", "Wind instrument…" etc. are taxonomy nodes,
     # not instruments — they must never appear as rows in any family block
@@ -974,7 +1010,7 @@ def analyze(path):
                      if g["instrument"] not in _GENERIC_ONLY]
     # family grouping: broader family → specific instruments nested beneath.
     # Family score = max of member scores; groups sorted by that score (user rule).
-    fmap = _family_map()
+    fmap = _report_family_map()
     fam_groups = {}
     for g in merged_global:
         f = fmap.get(g["instrument"].lower(), "Other")
@@ -986,11 +1022,11 @@ def analyze(path):
         for f, members in fam_groups.items()]
     family_groups.sort(key=lambda x: -x["score"])
     # per-section rule: sections only show instruments already in the Section-1
-    # main list, with the section's own probability also >0.10
+    # main list, with the section's own score also at or above the display threshold.
     global_set = {g["instrument"].lower() for g in merged_global}
     for sec in sections:
         sec["instruments"] = [i for i in sec["instruments"]
-                              if i["instrument"].lower() in global_set and i["score"] > 0.10]
+                              if i["instrument"].lower() in global_set and i["score"] >= _DISPLAY_THRESHOLD]
     return {
         "file": os.path.basename(path),
         "duration_s": round(dur, 1),
@@ -1002,6 +1038,7 @@ def analyze(path):
                             "range_db": round(float(db.max() - db.min()), 1)},
         "sections": sections,
         "chords": merged,
+        "main_chord_progression": main_progression,
         "chord_summary": [{"chord": c, "count": n} for c, n in sorted(chord_counts.items(), key=lambda kv: -kv[1])],
         "techniques": techniques,
 

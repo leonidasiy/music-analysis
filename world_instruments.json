@@ -1,77 +1,6 @@
 {
-  "description": "World/traditional instrument vocabulary for CLAP open-vocab scoring. Each entry: display name, CLAP prompt, sonic family (struck-resonant | breathy-wind | plucked-shimmer | bowed-string | membranophone | friction-string | free-reed | embouchure-brass), and AudioSet lookalikes it may compete with.",
+  "description": "Traditional/folk instrument shortlist for contemporary electronic production. Entries retain CLAP prompts, sonic family, and AudioSet lookalikes.",
   "instruments": [
-    {
-      "name": "gamelan",
-      "prompt": "a recording of a gamelan ensemble",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "gong",
-        "vibraphone",
-        "marimba"
-      ],
-      "desc_prompt": "Indonesian bronze gong chime ensemble"
-    },
-    {
-      "name": "gamelan metallophone",
-      "prompt": "a recording of a gamelan metallophone",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "glockenspiel",
-        "vibraphone"
-      ],
-      "desc_prompt": "Indonesian bronze keyed metallophone like saron or gender"
-    },
-    {
-      "name": "bonang",
-      "prompt": "a recording of a bonang",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "gong",
-        "bells"
-      ],
-      "desc_prompt": "Indonesian horizontal gong chime kettle gongs"
-    },
-    {
-      "name": "kendang",
-      "prompt": "a recording of a kendang drum",
-      "family": "membranophone",
-      "lookalikes": [
-        "drum kit"
-      ],
-      "desc_prompt": "Indonesian barrel-shaped hand drum"
-    },
-    {
-      "name": "angklung",
-      "prompt": "a recording of an angklung",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "marimba",
-        "chime"
-      ],
-      "desc_prompt": "Indonesian bamboo shaker rattle instrument"
-    },
-    {
-      "name": "kulintang",
-      "prompt": "a recording of a kulintang",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "gong",
-        "bells"
-      ],
-      "desc_prompt": "Filipino row of graduated gongs"
-    },
-    {
-      "name": "bianzhong",
-      "prompt": "a recording of a bianzhong bell chime",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "gong",
-        "tubular bells",
-        "chime"
-      ],
-      "desc_prompt": "ancient Chinese bronze chime bells on a rack"
-    },
     {
       "name": "shakuhachi",
       "prompt": "a recording of a shakuhachi",
@@ -83,16 +12,6 @@
       "desc_prompt": "Japanese bamboo end-blown flute with breathy air tone"
     },
     {
-      "name": "shamisen",
-      "prompt": "a recording of a shamisen",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "banjo",
-        "sitar"
-      ],
-      "desc_prompt": "Japanese three-string lute plucked with a plectrum"
-    },
-    {
       "name": "koto",
       "prompt": "a recording of a koto",
       "family": "plucked-shimmer",
@@ -101,36 +20,6 @@
         "guzheng"
       ],
       "desc_prompt": "Japanese long zither with movable bridges plucked with finger picks"
-    },
-    {
-      "name": "taiko",
-      "prompt": "a recording of taiko drums",
-      "family": "membranophone",
-      "lookalikes": [
-        "bass drum",
-        "timpani"
-      ],
-      "desc_prompt": "large Japanese barrel drum struck with sticks"
-    },
-    {
-      "name": "shinobue",
-      "prompt": "a recording of a shinobue",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "flute",
-        "fife"
-      ],
-      "desc_prompt": "Japanese transverse bamboo flute"
-    },
-    {
-      "name": "biwa",
-      "prompt": "a recording of a biwa",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "mandolin",
-        "lute"
-      ],
-      "desc_prompt": "Japanese short-necked fretted lute"
     },
     {
       "name": "erhu",
@@ -150,94 +39,6 @@
         "koto"
       ],
       "desc_prompt": "Chinese plucked zither with movable bridges"
-    },
-    {
-      "name": "pipa",
-      "prompt": "a recording of a pipa",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "mandolin",
-        "lute"
-      ],
-      "desc_prompt": "Chinese four-string pear-shaped lute"
-    },
-    {
-      "name": "dizi",
-      "prompt": "a recording of a dizi",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "flute",
-        "whistle"
-      ],
-      "desc_prompt": "Chinese transverse bamboo flute with buzzing membrane"
-    },
-    {
-      "name": "suona",
-      "prompt": "a recording of a suona",
-      "family": "embouchure-brass",
-      "lookalikes": [
-        "trumpet",
-        "oboe"
-      ],
-      "desc_prompt": "Chinese loud double-reed horn"
-    },
-    {
-      "name": "sheng",
-      "prompt": "a recording of a sheng",
-      "family": "free-reed",
-      "lookalikes": [
-        "harmonica",
-        "accordion"
-      ],
-      "desc_prompt": "Chinese mouth organ with vertical pipes"
-    },
-    {
-      "name": "hulusi",
-      "prompt": "a recording of a hulusi",
-      "family": "free-reed",
-      "lookalikes": [
-        "harmonica",
-        "pan flute"
-      ],
-      "desc_prompt": "Chinese gourd free-reed pipe instrument"
-    },
-    {
-      "name": "bawu",
-      "prompt": "a recording of a bawu",
-      "family": "free-reed",
-      "lookalikes": [
-        "harmonica",
-        "clarinet"
-      ],
-      "desc_prompt": "Chinese reed pipe flute"
-    },
-    {
-      "name": "yangqin",
-      "prompt": "a recording of a yangqin",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "dulcimer",
-        "piano"
-      ],
-      "desc_prompt": "Chinese hammered dulcimer"
-    },
-    {
-      "name": "sanxian",
-      "prompt": "a recording of a sanxian",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "banjo"
-      ],
-      "desc_prompt": "Chinese three-string fretless lute with snakeskin body"
-    },
-    {
-      "name": "dagu",
-      "prompt": "a recording of a dagu drum",
-      "family": "membranophone",
-      "lookalikes": [
-        "bass drum"
-      ],
-      "desc_prompt": "large Chinese ceremonial drum"
     },
     {
       "name": "sitar",
@@ -260,27 +61,6 @@
       "desc_prompt": "Indian pair of hand drums with tuned heads"
     },
     {
-      "name": "santoor",
-      "prompt": "a recording of a santoor",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "dulcimer",
-        "piano",
-        "yangqin"
-      ],
-      "desc_prompt": "Indian hammered dulcimer with many strings"
-    },
-    {
-      "name": "sarangi",
-      "prompt": "a recording of a sarangi",
-      "family": "bowed-string",
-      "lookalikes": [
-        "violin",
-        "erhu"
-      ],
-      "desc_prompt": "Indian bowed box fiddle with sympathetic strings"
-    },
-    {
       "name": "bansuri",
       "prompt": "a recording of a bansuri",
       "family": "breathy-wind",
@@ -289,56 +69,6 @@
         "pan flute"
       ],
       "desc_prompt": "Indian bamboo transverse flute"
-    },
-    {
-      "name": "sarod",
-      "prompt": "a recording of a sarod",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "sitar",
-        "guitar"
-      ],
-      "desc_prompt": "Indian fretless plucked lute with metal fingerboard"
-    },
-    {
-      "name": "veena",
-      "prompt": "a recording of a veena",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "sitar",
-        "guitar"
-      ],
-      "desc_prompt": "Indian large plucked lute with gourd resonators"
-    },
-    {
-      "name": "shehnai",
-      "prompt": "a recording of a shehnai",
-      "family": "embouchure-brass",
-      "lookalikes": [
-        "oboe",
-        "trumpet"
-      ],
-      "desc_prompt": "Indian double-reed ceremonial horn"
-    },
-    {
-      "name": "harmonium",
-      "prompt": "a recording of a harmonium",
-      "family": "free-reed",
-      "lookalikes": [
-        "accordion",
-        "organ"
-      ],
-      "desc_prompt": "Indian hand-pumped reed organ"
-    },
-    {
-      "name": "mridangam",
-      "prompt": "a recording of a mridangam",
-      "family": "membranophone",
-      "lookalikes": [
-        "tabla",
-        "drum kit"
-      ],
-      "desc_prompt": "South Indian double-headed barrel drum"
     },
     {
       "name": "oud",
@@ -381,49 +111,9 @@
       "desc_prompt": "Middle Eastern goblet-shaped hand drum"
     },
     {
-      "name": "santur",
-      "prompt": "a recording of a Persian santur",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "dulcimer",
-        "piano"
-      ],
-      "desc_prompt": "Persian hammered dulcimer"
-    },
-    {
-      "name": "kamancheh",
-      "prompt": "a recording of a kamancheh",
-      "family": "bowed-string",
-      "lookalikes": [
-        "violin",
-        "erhu"
-      ],
-      "desc_prompt": "Persian spiked bowed fiddle"
-    },
-    {
-      "name": "duduk",
-      "prompt": "a recording of a duduk",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "oboe",
-        "clarinet"
-      ],
-      "desc_prompt": "Armenian double-reed apricot wood pipe with dark breathy tone"
-    },
-    {
-      "name": "mbira",
-      "prompt": "a recording of an mbira",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "kalimba",
-        "marimba"
-      ],
-      "desc_prompt": "African thumb piano with metal tines on a soundboard"
-    },
-    {
       "name": "kalimba",
       "prompt": "a recording of a kalimba",
-      "family": "plucked-shimmer",
+      "family": "plucked-idiophone",
       "lookalikes": [
         "mbira",
         "music box"
@@ -461,200 +151,44 @@
       "desc_prompt": "West African goblet hand drum with goat skin"
     },
     {
-      "name": "talking drum",
-      "prompt": "a recording of a talking drum",
+      "name": "dhol",
+      "prompt": "a recording of a dhol drum",
       "family": "membranophone",
       "lookalikes": [
+        "bass drum",
         "snare drum"
       ],
-      "desc_prompt": "West African hourglass pressure drum that mimics speech tones"
+      "desc_prompt": "Punjabi double-headed barrel drum played with sticks and hand"
     },
     {
-      "name": "ngoni",
-      "prompt": "a recording of an ngoni",
-      "family": "plucked-shimmer",
+      "name": "guiro",
+      "prompt": "a recording of a guiro",
+      "family": "unpitched-idiophone",
       "lookalikes": [
-        "banjo",
-        "kora"
+        "ratchet",
+        "scrape"
       ],
-      "desc_prompt": "West African small plucked lute ancestor of the banjo"
+      "desc_prompt": "Latin American notched gourd scraped with a stick"
     },
     {
-      "name": "berimbau",
-      "prompt": "a recording of a berimbau",
-      "family": "plucked-shimmer",
+      "name": "maracas",
+      "prompt": "a recording of maracas",
+      "family": "unpitched-idiophone",
       "lookalikes": [
-        "twang",
-        "musical bow"
+        "maraca",
+        "rattle"
       ],
-      "desc_prompt": "Brazilian single-string musical bow with gourd resonator"
+      "desc_prompt": "Latin American gourd shaker pair"
     },
     {
-      "name": "charango",
-      "prompt": "a recording of a charango",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "ukulele",
-        "mandolin"
-      ],
-      "desc_prompt": "Andean small lute traditionally with armadillo shell body"
-    },
-    {
-      "name": "quena",
-      "prompt": "a recording of a quena",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "flute",
-        "pan flute"
-      ],
-      "desc_prompt": "Andean end-notched bamboo flute with breathy tone"
-    },
-    {
-      "name": "steelpan",
-      "prompt": "a recording of a steelpan",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "marimba",
-        "vibraphone"
-      ],
-      "desc_prompt": "Trinidadian steel drum made from an oil barrel"
-    },
-    {
-      "name": "didgeridoo",
-      "prompt": "a recording of a didgeridoo",
-      "family": "embouchure-brass",
-      "lookalikes": [
-        "tuba",
-        "drone"
-      ],
-      "desc_prompt": "Australian Aboriginal long wooden drone pipe"
-    },
-    {
-      "name": "hurdy-gurdy",
-      "prompt": "a recording of a hurdy-gurdy",
-      "family": "friction-string",
-      "lookalikes": [
-        "violin",
-        "bagpipe"
-      ],
-      "desc_prompt": "European wheel-turned string instrument with drone strings"
-    },
-    {
-      "name": "nyckelharpa",
-      "prompt": "a recording of a nyckelharpa",
-      "family": "bowed-string",
-      "lookalikes": [
-        "violin"
-      ],
-      "desc_prompt": "Swedish keyed bowed fiddle with sympathetic strings"
-    },
-    {
-      "name": "hardanger fiddle",
-      "prompt": "a recording of a hardanger fiddle",
-      "family": "bowed-string",
-      "lookalikes": [
-        "violin"
-      ],
-      "desc_prompt": "Norwegian decorated fiddle with sympathetic strings"
-    },
-    {
-      "name": "kantele",
-      "prompt": "a recording of a kantele",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "zither",
-        "koto"
-      ],
-      "desc_prompt": "Finnish plucked box zither"
-    },
-    {
-      "name": "gusli",
-      "prompt": "a recording of a gusli",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "zither",
-        "harp"
-      ],
-      "desc_prompt": "Russian plucked wing-shaped zither"
-    },
-    {
-      "name": "balalaika",
-      "prompt": "a recording of a balalaika",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "mandolin",
-        "banjo"
-      ],
-      "desc_prompt": "Russian three-string triangular-bodied lute"
-    },
-    {
-      "name": "bandura",
-      "prompt": "a recording of a bandura",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "harp",
-        "zither"
-      ],
-      "desc_prompt": "Ukrainian plucked string hybrid harp-zither"
-    },
-    {
-      "name": "cimbalom",
-      "prompt": "a recording of a cimbalom",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "dulcimer",
-        "piano"
-      ],
-      "desc_prompt": "large concert hammered dulcimer on legs"
-    },
-    {
-      "name": "zurna",
-      "prompt": "a recording of a zurna",
-      "family": "embouchure-brass",
-      "lookalikes": [
-        "oboe",
-        "shehnai"
-      ],
-      "desc_prompt": "loud Turkish double-reed outdoor horn"
-    },
-    {
-      "name": "baglama",
-      "prompt": "a recording of a baglama saz",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "mandolin",
-        "tambura"
-      ],
-      "desc_prompt": "Turkish long-necked plucked lute with movable frets"
-    },
-    {
-      "name": "kaval",
-      "prompt": "a recording of a kaval",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "flute",
-        "ney"
-      ],
-      "desc_prompt": "Balkan end-blown rim flute with breathy tone"
-    },
-    {
-      "name": "uilleann pipes",
-      "prompt": "a recording of uilleann pipes",
-      "family": "free-reed",
-      "lookalikes": [
-        "bagpipe"
-      ],
-      "desc_prompt": "Irish bellows-blown bagpipe with chanters and regulators"
-    },
-    {
-      "name": "bodhran",
-      "prompt": "a recording of a bodhran",
+      "name": "conga",
+      "prompt": "a recording of conga drums",
       "family": "membranophone",
       "lookalikes": [
-        "tambourine",
-        "frame drum"
+        "djembe",
+        "bongo"
       ],
-      "desc_prompt": "Irish frame drum played with a double-ended stick"
+      "desc_prompt": "tall Cuban single-headed hand drum"
     },
     {
       "name": "tin whistle",
@@ -674,206 +208,65 @@
         "harp"
       ],
       "desc_prompt": "small Irish lever harp"
-    },
-    {
-      "name": "fujara",
-      "prompt": "a recording of a fujara",
-      "family": "breathy-wind",
-      "lookalikes": [
-        "flute",
-        "whistle"
-      ],
-      "desc_prompt": "Slovak long overtone shepherd flute"
-    },
-    {
-      "name": "alphorn",
-      "prompt": "a recording of an alphorn",
-      "family": "embouchure-brass",
-      "lookalikes": [
-        "french horn",
-        "tuba"
-      ],
-      "desc_prompt": "long wooden Swiss alpine horn"
-    },
-    {
-      "name": "saz",
-      "prompt": "a recording of a saz",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "baglama",
-        "mandolin"
-      ],
-      "desc_prompt": "Turkish-Azerbaijani long-necked plucked lute"
-    },
-    {
-      "name": "dhol",
-      "prompt": "a recording of a dhol drum",
-      "family": "membranophone",
-      "lookalikes": [
-        "bass drum",
-        "snare drum"
-      ],
-      "desc_prompt": "Punjabi double-headed barrel drum played with sticks and hand"
-    },
-    {
-      "name": "dan nguyet",
-      "prompt": "a recording of a dan nguyet",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "lute",
-        "ruan"
-      ],
-      "desc_prompt": "Vietnamese moon-shaped two-string lute"
-    },
-    {
-      "name": "dan tranh",
-      "prompt": "a recording of a dan tranh",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "guzheng",
-        "zither"
-      ],
-      "desc_prompt": "Vietnamese plucked zither with movable bridges"
-    },
-    {
-      "name": "dan bau",
-      "prompt": "a recording of a dan bau",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "musical saw",
-        "twang"
-      ],
-      "desc_prompt": "Vietnamese one-string zither played with a bamboo rod for pitch bending"
-    },
-    {
-      "name": "khene",
-      "prompt": "a recording of a khene",
-      "family": "free-reed",
-      "lookalikes": [
-        "harmonica",
-        "sheng"
-      ],
-      "desc_prompt": "Lao-Isan mouth organ of paired bamboo pipes"
-    },
-    {
-      "name": "gambus",
-      "prompt": "a recording of a gambus",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "oud",
-        "lute"
-      ],
-      "desc_prompt": "Malay pear-shaped plucked lute of Arabic origin"
-    },
-    {
-      "name": "rebab",
-      "prompt": "a recording of a rebab",
-      "family": "bowed-string",
-      "lookalikes": [
-        "violin",
-        "sarangi"
-      ],
-      "desc_prompt": "Malay-Javanese spiked bowed fiddle"
-    },
-    {
-      "name": "kacapi",
-      "prompt": "a recording of a kacapi",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "zither",
-        "koto"
-      ],
-      "desc_prompt": "Sundanese boat-shaped plucked zither"
-    },
-    {
-      "name": "sape",
-      "prompt": "a recording of a sape",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "guitar",
-        "kacapi"
-      ],
-      "desc_prompt": "Bornean Kayan-Kenyah lute carved from a single log"
-    },
-    {
-      "name": "udu",
-      "prompt": "a recording of an udu drum",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "ghatam",
-        "marimba"
-      ],
-      "desc_prompt": "Nigerian Igbo clay pot drum with a side hole"
-    },
-    {
-      "name": "guiro",
-      "prompt": "a recording of a guiro",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "ratchet",
-        "scrape"
-      ],
-      "desc_prompt": "Latin American notched gourd scraped with a stick"
-    },
-    {
-      "name": "maracas",
-      "prompt": "a recording of maracas",
-      "family": "struck-resonant",
-      "lookalikes": [
-        "maraca",
-        "rattle"
-      ],
-      "desc_prompt": "Latin American gourd shaker pair"
-    },
-    {
-      "name": "conga",
-      "prompt": "a recording of conga drums",
-      "family": "membranophone",
-      "lookalikes": [
-        "djembe",
-        "bongo"
-      ],
-      "desc_prompt": "tall Cuban single-headed hand drum"
-    },
-    {
-      "name": "riq",
-      "prompt": "a recording of a riq",
-      "family": "membranophone",
-      "lookalikes": [
-        "tambourine"
-      ],
-      "desc_prompt": "Middle Eastern frame drum with heavy jingles"
-    },
-    {
-      "name": "rebana",
-      "prompt": "a recording of a rebana",
-      "family": "membranophone",
-      "lookalikes": [
-        "tambourine",
-        "frame drum"
-      ],
-      "desc_prompt": "Malay frame drum"
-    },
-    {
-      "name": "valiha",
-      "prompt": "a recording of a valiha",
-      "family": "plucked-shimmer",
-      "lookalikes": [
-        "zither",
-        "koto",
-        "kantele"
-      ],
-      "desc_prompt": "Malagasy bamboo tube zither"
-    },
-    {
-      "name": "bodhran",
-      "prompt": "a recording of a bodhran frame drum",
-      "family": "membranophone",
-      "lookalikes": [
-        "tambourine"
-      ],
-      "desc_prompt": "Irish goatskin frame drum"
     }
   ],
-  "note": "curated subset: ~70 widely-used traditional/folk instruments (latency budget); full expansion list lives in git history"
+  "note": "Curated for production relevance using current Ableton and Native Instruments libraries as a proxy, not a measured popularity ranking; Tin whistle and Celtic harp restored by user request. Core AudioSet instrument recognition remains separate.",
+  "sources": [
+    {
+      "url": "https://www.native-instruments.com/products/east-asia",
+      "instruments": [
+        "shakuhachi",
+        "koto",
+        "erhu",
+        "guzheng"
+      ]
+    },
+    {
+      "url": "https://www.native-instruments.com/products/spotlight-collection-india",
+      "instruments": [
+        "sitar",
+        "tabla",
+        "bansuri",
+        "dhol"
+      ]
+    },
+    {
+      "url": "https://www.native-instruments.com/fileadmin/ni_media/downloads/manuals/DISCOVERY_SERIES_MIDDLE_EAST_Manual_English.pdf",
+      "instruments": [
+        "oud",
+        "qanun",
+        "ney",
+        "darbuka"
+      ]
+    },
+    {
+      "url": "https://www.ableton.com/en/packs/lofi-hiphop/",
+      "instruments": [
+        "kalimba"
+      ]
+    },
+    {
+      "url": "https://www.native-instruments.com/products/spotlight-collection-west-africa",
+      "instruments": [
+        "kora",
+        "balafon",
+        "djembe"
+      ]
+    },
+    {
+      "url": "https://www.ableton.com/en/packs/latin-percussion/",
+      "instruments": [
+        "guiro",
+        "maracas",
+        "conga"
+      ]
+    },
+    {
+      "selection": "Explicit user request: restore Tin whistle and Celtic harp",
+      "instruments": [
+        "tin whistle",
+        "celtic harp"
+      ]
+    }
+  ]
 }

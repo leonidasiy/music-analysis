@@ -71,6 +71,11 @@ main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
 .report-head{display:flex;align-items:baseline;gap:18px;margin:60px 0 8px;flex-wrap:wrap}
 .report-head h2{font-family:var(--serif);font-size:34px;font-weight:500}
 .report-head .file{font-family:var(--mono);color:var(--faint);font-size:13px}
+.report-actions{margin-left:auto;text-align:right}
+.export-btn{margin:0;padding:10px 18px;font-size:13px}
+.export-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+.export-help{font-size:12px;color:var(--muted);margin-top:6px}
+.print-only{display:none}
 .keyfacts{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
   background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:26px 0 60px}
 @media(max-width:1100px){.keyfacts{grid-template-columns:repeat(3,1fr)}}
@@ -79,7 +84,6 @@ main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
 .fact .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--faint)}
 .fact .v{font-family:var(--serif);font-size:30px;margin-top:8px}
 .fact .v small{font-size:14px;color:var(--muted);margin-left:6px}
-.fact .note{color:var(--muted);font-size:12.5px;margin-top:4px}
 
 section{margin-bottom:80px}
 .hero,.keyfacts,section,.report-head{scroll-margin-top:90px}
@@ -108,11 +112,31 @@ section{margin-bottom:80px}
 .sec-top-inst{font-size:13px;color:var(--muted)}
 .sec-detail{border-top:1px solid var(--line);padding:22px 24px;display:grid;
   grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.section-player{border-top:1px solid var(--line);background:var(--bg2);padding:18px 24px;
+  display:flex;align-items:center;gap:16px}
+.section-play{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:var(--accent);
+  color:var(--bg);font-size:18px;cursor:pointer}
+.player-main{flex:1;min-width:0}
+.player-caption{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.player-time{font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.player-volume{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.section-player input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:6px;
+  border-radius:99px;background:var(--line);accent-color:var(--accent2);cursor:pointer}
+.section-player input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent2)}
+.section-player input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--accent2)}
+.player-volume input[type=range]{width:76px}
+.section-player :focus-visible{outline:2px solid var(--accent2);outline-offset:5px}
+.section-player :disabled{opacity:.4;cursor:default}
+.section-player.is-playing{box-shadow:inset 3px 0 var(--accent2)}
+.player-message{font-size:12px;color:var(--danger);margin-top:8px}
+.player-message:empty{display:none}
 @media(max-width:640px){
   .sec-title,.dyn-legend{flex-wrap:wrap}
   .sec-detail{grid-template-columns:minmax(0,1fr)}
   .fact{padding:18px 16px}
   .report-head .file{overflow-wrap:anywhere}
+  .section-player{flex-wrap:wrap;padding:16px;gap:12px}
+  .player-volume{margin-left:56px}
 }
 @media(max-width:1000px){.hero,.keyfacts,section,.report-head{scroll-margin-top:140px}}
 .inst-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
@@ -132,8 +156,8 @@ section{margin-bottom:80px}
 
 /* chords — horizontal timeline; segment width proportional to duration, no vertical bars */
 .chord-timeline{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 26px 18px;overflow-x:auto}
-.chord-track{display:flex;height:44px;min-width:100%;width:max-content;border-radius:8px;overflow:hidden}
-.chord-seg{position:relative;display:flex;align-items:center;justify-content:center;min-width:36px;
+.chord-track{display:flex;height:44px;min-width:900px;width:100%;border-radius:8px;overflow:hidden}
+.chord-seg{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;
   background:linear-gradient(180deg,rgba(232,176,75,.28),rgba(232,176,75,.12));
   border-right:2px solid var(--bg);cursor:default;transition:.15s}
 .chord-seg:last-child{border-right:none}
@@ -185,6 +209,50 @@ section{margin-bottom:80px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;color:var(--faint);
   font-family:var(--mono);font-size:11.5px}
+
+/* Paper edition: retain the site's typography and accents, with readable ink colors. */
+@page{size:A4;margin:16mm}
+@media print{
+  :root{--bg:#fff;--bg2:#edf1f5;--panel:#f4f6f9;--panel2:#edf1f5;
+    --ink:#202c3d;--muted:#526174;--faint:#526174;--line:#ced6df;
+    --accent:#96651c;--accent2:#187f75}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  body{min-height:0;font-size:10pt;background:white}
+  header,.hero,.empty,.report-actions,.section-player{display:none!important}
+  .print-only{display:block}
+  main{max-width:none;padding:0}
+  .print-brand{font-family:var(--serif);font-size:18pt;border-bottom:2px solid var(--accent);padding-bottom:10pt}
+  .print-brand em{font-style:normal;color:var(--accent)}
+  .report-head{margin:20pt 0 8pt;gap:6pt;display:block}
+  .report-head h2{font-size:27pt}
+  .report-head .file{display:block;font-size:9pt;overflow-wrap:anywhere}
+  .keyfacts{grid-template-columns:repeat(3,minmax(0,1fr));margin:18pt 0 26pt;break-inside:avoid}
+  .fact{padding:12pt}
+  .fact .k{font-size:8pt}
+  .fact .v{font-size:21pt;overflow-wrap:anywhere}
+  section{margin-bottom:26pt}
+  .sec-title{flex-wrap:wrap;gap:8pt;break-after:avoid}
+  .sec-title h3{font-size:19pt}
+  .sec-desc{font-size:10pt;max-width:none;margin-bottom:14pt;break-after:avoid}
+  .model-tag{font-size:8pt}
+  .dyn-chart,.chord-timeline{padding:14pt;border-radius:10pt}
+  .fam-block,.inst-row,.art-term,.key-cand,.about-card,summary{break-inside:avoid}
+  .inst-name{overflow-wrap:anywhere}
+  .section-band{overflow:visible;margin-bottom:12pt}
+  .section-band summary{padding:12pt;gap:10pt;break-after:avoid}
+  .sec-detail{padding:12pt;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14pt}
+  .screen-only{display:none}
+  #dynamics{break-inside:avoid}
+  #dynamics .dyn-chart{background:#1a2230;color:#e8edf4;--muted:#b0bdce;--accent:#e8b04b}
+  .dyn-legend{font-size:9pt;flex-wrap:wrap;gap:14pt}
+  .chord-timeline{overflow:visible}
+  .chord-track{min-width:0;width:100%;height:44pt}
+  .chord-seg .name{font-size:10pt}
+  .key-cands{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .about-grid{grid-template-columns:1fr}
+  .about-card{padding:14pt}
+  footer{padding:12pt 0 0;font-size:8pt}
+}
 </style>
 </head>
 <body>
@@ -195,9 +263,9 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <a href="#upload">Analyze</a>
     <a href="#overview">Overview</a>
     <a href="#sections">Sections</a>
-    <a href="#dynamics">Dynamics</a>
-    <a href="#chords">Harmony</a>
     <a href="#key">Key</a>
+    <a href="#chords">Harmony</a>
+    <a href="#dynamics">Dynamics</a>
     <a href="#about">Models</a>
   </nav>
   <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">idle</span></div>
@@ -228,9 +296,14 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
 </div>
 
 <main id="report">
+  <div class="print-only print-brand">Sonic <em>Microscopy</em></div>
   <div class="report-head">
     <h2>Analysis report</h2>
     <span class="file" id="fileLabel"></span>
+    <div class="report-actions">
+      <button type="button" class="upload-btn export-btn" id="exportPdf" aria-describedby="exportHelp">Export PDF</button>
+      <p class="export-help" id="exportHelp">Choose “Save as PDF” in the print dialog.</p>
+    </div>
   </div>
 
   <div class="keyfacts" id="keyfacts"></div>
@@ -238,7 +311,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="overview">
     <div class="sec-title"><span class="num">01</span><h3>Instruments in the mix</h3>
       <span class="model-tag">BEATs + EfficientAT ensemble · CLAP open-vocab</span></div>
-    <p class="sec-desc">AudioSet-trained taggers (BEATs iter3+, EfficientAT) + CLAP zero-shot for folk/minority instruments, reconciled into one ranking and grouped into instrument families. Family bar = <b>the strongest member's probability</b>; specific instruments listed beneath each family.</p>
+    <p class="sec-desc">AudioSet-trained taggers (BEATs iter3+, EfficientAT) + CLAP zero-shot with a traditional instrument shortlist for electronic production, reconciled into one ranking and grouped into instrument families. Family bar = <b>the strongest member's probability</b>; specific instruments listed beneath each family.</p>
     <div class="dyn-chart" id="globalInst"></div>
     <p class="sec-desc" style="margin-top:14px" id="clapOpinion"></p>
   </section>
@@ -246,12 +319,28 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="sections">
     <div class="sec-title"><span class="num">02</span><h3>Sections &amp; instrumentation</h3>
       <span class="model-tag">novelty segmentation + ensemble per section</span></div>
-    <p class="sec-desc">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
+    <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
+    <p class="sec-desc print-only">Section boundaries from loudness-novelty peaks, with instrument rankings, playing techniques, and dynamic markings for each section.</p>
     <div id="sectionList"></div>
   </section>
 
+  <section id="key">
+    <div class="sec-title"><span class="num">03</span><h3>Key &amp; scale</h3>
+      <span class="model-tag">Krumhansl profile correlation</span></div>
+    <p class="sec-desc">Correlation of the time-averaged chroma vector against all 24 major/minor key profiles.</p>
+    <div class="key-cands" id="keyCands"></div>
+  </section>
+
+  <section id="chords">
+    <div class="sec-title"><span class="num">04</span><h3>Main chord progression</h3>
+      <span class="model-tag">chroma-CQT template matching</span></div>
+    <p class="sec-desc">One cycle of the recurring sequence covering the most song time. Chord width reflects its average duration per cycle. Major/minor estimate; variations elsewhere may differ.</p>
+    <div class="chord-timeline"><div class="chord-track" id="chordTrack"></div></div>
+    <div class="sec-desc" style="margin-top:14px" id="chordSummary"></div>
+  </section>
+
   <section id="dynamics">
-    <div class="sec-title"><span class="num">03</span><h3>Dynamics envelope</h3>
+    <div class="sec-title"><span class="num">05</span><h3>Dynamics envelope</h3>
       <span class="model-tag">librosa RMS</span></div>
     <p class="sec-desc">Loudness over time (dB, peak-normalised) with section shading and marking bands.</p>
     <div class="dyn-chart">
@@ -263,27 +352,12 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     </div>
   </section>
 
-  <section id="chords">
-    <div class="sec-title"><span class="num">04</span><h3>Chord progression</h3>
-      <span class="model-tag">chroma-CQT template matching</span></div>
-    <p class="sec-desc">Chord segments ≥ 1.5 s, in chronological order. Segment width = duration held; hover for exact timings.</p>
-    <div class="chord-timeline"><div class="chord-track" id="chordTrack"></div></div>
-    <div class="sec-desc" style="margin-top:14px" id="chordSummary"></div>
-  </section>
-
-  <section id="key">
-    <div class="sec-title"><span class="num">05</span><h3>Key &amp; scale</h3>
-      <span class="model-tag">Krumhansl profile correlation</span></div>
-    <p class="sec-desc">Correlation of the time-averaged chroma vector against all 24 major/minor key profiles.</p>
-    <div class="key-cands" id="keyCands"></div>
-  </section>
-
   <section id="about">
     <div class="sec-title"><span class="num">06</span><h3>Models &amp; method</h3></div>
     <div class="about-grid">
       <div class="about-card">
         <h4>Instrument recognition — BEATs + EfficientAT ensemble</h4>
-        <p>Two AudioSet-trained taggers fused by rank: <code>BEATs_iter3+ (AS2M cpt2)</code> (~98% mAP-class transformer) and <code>EfficientAT mn40</code> (distilled MobileNetV3). CLAP (<code>clap-htsat-unfused</code>) adds zero-shot open-vocabulary scoring for minority instruments (tin whistle, mandolin, guzheng…). Instruments are scored globally and per section.</p>
+        <p>Two AudioSet-trained taggers fused by rank: <code>BEATs_iter3+ (AS2M cpt2)</code> (~98% mAP-class transformer) and <code>EfficientAT mn40</code> (distilled MobileNetV3). CLAP (<code>clap-htsat-unfused</code>) adds zero-shot open-vocabulary scoring for traditional instruments used in contemporary production (Tabla, Kalimba, Guzheng…). Instruments are scored globally and per section.</p>
       </div>
       <div class="about-card">
         <h4>Musical features — librosa DSP</h4>
@@ -294,10 +368,130 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
 </main>
 
 <footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · runs entirely on your machine</footer>
+<audio id="sectionAudio" preload="metadata" hidden></audio>
 
 <script>
 const $ = id => document.getElementById(id);
 let currentResult = null;
+let printState = null;
+const sectionAudio = $('sectionAudio');
+let audioUrl = null, activeSection = null, playbackFrame = null;
+
+function audioTime(seconds){
+  const value = Math.max(0, Math.floor(seconds));
+  return Math.floor(value/60) + ':' + String(value%60).padStart(2, '0');
+}
+
+function setAudioFile(file){
+  sectionAudio.pause();
+  activeSection = null;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = URL.createObjectURL(file);
+  sectionAudio.src = audioUrl;
+  sectionAudio.load();
+}
+
+function updatePlayers(){
+  document.querySelectorAll('.section-player').forEach((player, index) => {
+    const section = currentResult.sections[index];
+    const duration = section.end - section.start;
+    const elapsed = activeSection === index ? Math.min(duration, Math.max(0, sectionAudio.currentTime-section.start)) : 0;
+    const playing = activeSection === index && !sectionAudio.paused;
+    const available = !!audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error;
+    const button = player.querySelector('.section-play');
+    button.disabled = !available;
+    button.textContent = playing ? 'Ⅱ' : '▶';
+    button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' section ' + (index+1));
+    button.setAttribute('aria-pressed', String(playing));
+    player.classList.toggle('is-playing', playing);
+    const seek = player.querySelector('.section-seek');
+    seek.disabled = !available;
+    seek.value = elapsed;
+    seek.style.background = `linear-gradient(to right, var(--accent2) ${elapsed/duration*100}%, var(--line) ${elapsed/duration*100}%)`;
+    seek.setAttribute('aria-valuetext', audioTime(elapsed) + ' of ' + audioTime(duration));
+    player.querySelector('.player-time').textContent = audioTime(elapsed) + ' / ' + audioTime(duration);
+    player.querySelector('.section-volume').value = sectionAudio.volume;
+  });
+}
+
+async function playSection(index){
+  if (!audioUrl || sectionAudio.readyState < 1) return;
+  if (activeSection === index && !sectionAudio.paused){ sectionAudio.pause(); return; }
+  const section = currentResult.sections[index];
+  if (activeSection !== index){ sectionAudio.pause(); activeSection = index; sectionAudio.currentTime = section.start; }
+  if (sectionAudio.ended || sectionAudio.currentTime >= section.end || sectionAudio.currentTime < section.start) sectionAudio.currentTime = section.start;
+  const player = document.querySelectorAll('.section-player')[index];
+  player.querySelector('.player-message').textContent = '';
+  try { await sectionAudio.play(); }
+  catch (error){
+    if (error.name !== 'AbortError' && activeSection === index)
+      player.querySelector('.player-message').textContent = 'Playback failed. Try again or choose a file your browser can play.';
+  }
+  updatePlayers();
+}
+
+function playbackTick(){
+  if (activeSection !== null && currentResult){
+    const end = currentResult.sections[activeSection].end;
+    // shortcut: browser-timed stopping, use decoded audio if sample-accurate cuts become necessary.
+    if (sectionAudio.currentTime >= end){ sectionAudio.pause(); sectionAudio.currentTime = end; }
+    updatePlayers();
+  }
+}
+
+function animatePlayback(){
+  playbackTick();
+  if (!sectionAudio.paused) playbackFrame = requestAnimationFrame(animatePlayback);
+}
+sectionAudio.addEventListener('play', () => { cancelAnimationFrame(playbackFrame); animatePlayback(); });
+sectionAudio.addEventListener('pause', () => { cancelAnimationFrame(playbackFrame); updatePlayers(); });
+sectionAudio.addEventListener('timeupdate', playbackTick);
+sectionAudio.addEventListener('ended', updatePlayers);
+sectionAudio.addEventListener('loadedmetadata', updatePlayers);
+sectionAudio.addEventListener('volumechange', updatePlayers);
+sectionAudio.addEventListener('error', () => {
+  updatePlayers();
+  document.querySelectorAll('.player-message').forEach(message => {
+    message.textContent = 'This audio could not be loaded. Download the file locally and choose a browser-supported format.';
+  });
+});
+
+function bindSectionPlayers(){
+  document.querySelectorAll('.section-player').forEach((player, index) => {
+    const section = currentResult.sections[index];
+    player.querySelector('.section-play').addEventListener('click', () => playSection(index));
+    player.querySelector('.section-seek').addEventListener('input', event => {
+      if (activeSection !== index){ sectionAudio.pause(); activeSection = index; }
+      sectionAudio.currentTime = section.start + Math.min(section.end-section.start, Math.max(0, Number(event.target.value)));
+      playbackTick();
+    });
+    player.querySelector('.section-volume').addEventListener('input', event => { sectionAudio.volume = Number(event.target.value); });
+    player.closest('details').addEventListener('toggle', event => {
+      if (!event.target.open && activeSection === index) sectionAudio.pause();
+    });
+  });
+  updatePlayers();
+}
+
+$('exportPdf').addEventListener('click', () => { if (currentResult) window.print(); });
+window.addEventListener('beforeprint', () => {
+  if (!currentResult || printState) return;
+  sectionAudio.pause();
+  printState = {
+    title: document.title,
+    sections: Array.from(document.querySelectorAll('.section-band'), section => [section, section.open]),
+  };
+  document.title = 'Sonic Microscopy - ' + currentResult.file;
+  printState.sections.forEach(([section]) => { section.open = true; });
+  drawDyn(currentResult);
+});
+window.addEventListener('afterprint', () => {
+  if (!printState) return;
+  document.title = printState.title;
+  printState.sections.forEach(([section, open]) => { section.open = open; });
+  printState = null;
+  drawDyn(currentResult);
+});
 
 function setStatus(text, busy){
   $('statusText').textContent = text;
@@ -326,15 +520,21 @@ async function runAnalysis(file){
   $('progressFill').style.width = '3%';
   $('progressLabel').textContent = 'analyzing… models may download and load on the first run';
   setStatus('analyzing', true);
-  const fd = new FormData();
-  fd.append('audio', file);
   try {
+    // Cloud placeholders can have a name and size while their contents remain unavailable.
+    try {
+      await file.slice(0, 1).arrayBuffer();
+    } catch {
+      throw new Error('Could not read the audio file. If it is stored in iCloud or another cloud drive, download it in Finder first, then choose it again.');
+    }
+    const fd = new FormData();
+    fd.append('audio', file);
     const res = await fetch('/analyze', { method:'POST', body: fd });
     const data = await res.json().catch(() => {
       throw new Error(`Server returned ${res.status} ${res.statusText}`);
     });
     if (!res.ok) throw new Error(data.error || res.statusText);
-    render(data);
+    render(data, file);
     $('progressWrap').style.display = 'none';
     setStatus('idle', false);
   } catch (err){
@@ -351,12 +551,14 @@ async function runAnalysis(file){
 // ---------- rendering ----------
 // Absolute bar scale: 100% = score of 1.0. Bars are directly comparable across
 // charts and sections — a 0.63 fills 63% of the track.
+function instrumentName(name){ return name.charAt(0).toUpperCase() + name.slice(1); }
+
 function barPct(score){ return Math.min(100, Math.max(1, score*100)); }
 
 function instRows(container, rows, indent){
   container.innerHTML = rows.map(r => `
-    <div class="inst-row${indent?' inst-sub':''}" title="${r.instrument} — probability the instrument appears somewhere in the clip">
-      <span class="inst-name">${r.instrument}</span>
+    <div class="inst-row${indent?' inst-sub':''}" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in the clip">
+      <span class="inst-name">${instrumentName(r.instrument)}</span>
       <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
       <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
     </div>`).join('');
@@ -370,16 +572,19 @@ function familyGroups(container, groups){
         <span class="inst-bar-track"><span class="inst-bar fam-bar" style="width:${barPct(g.score).toFixed(1)}%"></span></span>
         <span class="inst-score">${(g.score*100).toFixed(0)}%</span>
       </div>
-      ${g.instruments.map(r => `
-      <div class="inst-row inst-sub" title="${r.instrument} — probability the instrument appears somewhere in the clip">
-        <span class="inst-name">${r.instrument}</span>
+      ${(g.instruments.length === 1 && g.family.toLowerCase() === g.instruments[0].instrument.toLowerCase() ? [] : g.instruments).map(r => `
+      <div class="inst-row inst-sub" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in the clip">
+        <span class="inst-name">${instrumentName(r.instrument)}</span>
         <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
         <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
       </div>`).join('')}
     </div>`).join('');
 }
 
-function render(d){
+function render(d, file){
+  sectionAudio.pause();
+  activeSection = null;
+  if (file) setAudioFile(file);
   currentResult = d;
   $('emptyState').style.display = 'none';
   $('report').style.display = 'block';
@@ -390,13 +595,19 @@ function render(d){
   $('fileLabel').textContent = d.file + ' · ' + d.duration_s + ' s';
 
   const marks = {pp:'pp — pianissimo',p:'p — piano',mp:'mp — mezzo-piano',mf:'mf — mezzo-forte',f:'f — forte',ff:'ff — fortissimo'};
+  const instrumentTotals = new Map();
+  d.sections.forEach(section => section.instruments.forEach(({instrument, score}) => {
+    const name = instrumentName(instrument);
+    instrumentTotals.set(name, (instrumentTotals.get(name) || 0) + score);
+  }));
+  const lead = [...instrumentTotals].sort((a, b) => b[1] - a[1])[0];
   $('keyfacts').innerHTML = `
-    <div class="fact"><div class="k">Key</div><div class="v">${d.key.key}</div><div class="note">corr ${d.key.score}</div></div>
-    <div class="fact"><div class="k">Tempo</div><div class="v">${d.tempo_bpm}<small>BPM</small></div><div class="note">autocorrelation estimate</div></div>
-    <div class="fact"><div class="k">Dynamic range</div><div class="v">${d.global_dynamics.range_db}<small>dB</small></div><div class="note">mean ${d.global_dynamics.mean_db} dB</div></div>
-    <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div><div class="note">novelty-based boundaries</div></div>
-    <div class="fact"><div class="k">Lead instrument</div><div class="v">${d.global_instruments[0]?.instrument || 'None detected'}</div><div class="note">score ${d.global_instruments[0]?.score ?? '—'}</div></div>
-    <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div><div class="note">P/H ratio ${d.techniques.percussive_harmonic_ratio}</div></div>`;
+    <div class="fact"><div class="k">Key</div><div class="v">${d.key.key}</div></div>
+    <div class="fact"><div class="k">Tempo</div><div class="v">${d.tempo_bpm}<small>BPM</small></div></div>
+    <div class="fact"><div class="k">Dynamic range</div><div class="v">${d.global_dynamics.range_db}<small>dB</small></div></div>
+    <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div></div>
+    <div class="fact"><div class="k">Lead instrument</div><div class="v">${lead?.[0] || 'None detected'}</div></div>
+    <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div></div>`;
 
   if (d.family_groups && d.family_groups.length) {
     familyGroups($('globalInst'), d.family_groups);
@@ -409,7 +620,7 @@ function render(d){
   const hi = d.sections.map(s=>s.dynamics.mean_db).reduce((a,b)=>Math.max(a,b),-1e9);
   $('sectionList').innerHTML = d.sections.map((s,i)=>{
     const frac = hi===lo?1:((s.dynamics.mean_db-lo)/(hi-lo)*80+20).toFixed(0);
-    const top3 = s.instruments.slice(0,3).map(x=>x.instrument).join(' · ');
+    const top3 = s.instruments.slice(0,3).map(x=>instrumentName(x.instrument)).join(' · ');
     return `
     <details class="section-band">
       <summary>
@@ -419,6 +630,15 @@ function render(d){
         <span class="sec-dyn-bar"><span class="sec-dyn-fill" style="width:${frac}%"></span></span>
         <span class="sec-top-inst">${top3}</span>
       </summary>
+      <div class="section-player">
+        <button type="button" class="section-play" aria-label="Play section ${i+1}" disabled>▶</button>
+        <div class="player-main">
+          <div class="player-caption"><span>Listen to section ${i+1}</span><span class="player-time">0:00 / ${audioTime(s.end-s.start)}</span></div>
+          <input class="section-seek" type="range" min="0" max="${s.end-s.start}" step="0.01" value="0" aria-label="Seek within section ${i+1}" disabled>
+          <p class="player-message" role="status" aria-live="polite"></p>
+        </div>
+        <label class="player-volume">Volume<input class="section-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume for section ${i+1}"></label>
+      </div>
       <div class="sec-detail">
         <div>
           <div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:4px">INSTRUMENTS</div>
@@ -434,19 +654,23 @@ function render(d){
       </div>
     </details>`;
   }).join('');
+  bindSectionPlayers();
 
   // dynamics chart
   // (drawn in render() once report is visible)
 
-  // chords — horizontal timeline: width proportional to duration (min 36px so labels fit)
-  const totalDur = d.chords.reduce((a,c)=>a+c.dur,0);
-  const pxPerSec = Math.max(6, 900/totalDur);
-  $('chordTrack').innerHTML = d.chords.map((c,i)=>`
-    <div class="chord-seg ${i%2?'alt':''}" title="${c.chord} — ${c.start}s → ${(c.start+c.dur).toFixed(1)}s (${c.dur.toFixed(1)}s)"
-         style="width:${Math.max(36,c.dur*pxPerSec).toFixed(0)}px">
+  const progression = d.main_chord_progression;
+  const mainChords = progression ? progression.chords : [];
+  const totalDur = mainChords.reduce((a,c)=>a+c.dur,0);
+  $('chordTrack').style.display = mainChords.length ? 'flex' : 'none';
+  $('chordTrack').innerHTML = mainChords.map((c,i)=>`
+    <div class="chord-seg ${i%2?'alt':''}" role="img" aria-label="${c.chord}, ${c.dur.toFixed(1)} seconds per cycle" title="${c.chord} — ${c.dur.toFixed(1)}s per cycle"
+         style="flex:0 0 ${100*c.dur/totalDur}%">
       <span class="name">${c.chord}</span>
     </div>`).join('');
-  $('chordSummary').innerHTML = 'Most used: ' + d.chord_summary.slice(0,5).map(c=>`<b style="color:var(--accent)">${c.chord}</b> (×${c.count})`).join(', ');
+  $('chordSummary').textContent = !progression ? 'Reanalyze this audio to estimate its main progression.'
+    : !mainChords.length ? 'No recurring chord progression detected. The song may change harmony throughout or have no clear tonal chords.'
+    : `${mainChords.map(c=>`${c.chord} (${c.dur.toFixed(1)}s)`).join(' → ')} · ${progression.status === 'sustained' ? 'Sustained harmony' : `${progression.repetitions} non-overlapping repetitions`} · ${(progression.coverage*100).toFixed(0)}% of song time`;
 
   // key — correlation is on a -1..1 scale; 1.0 = perfect profile match = full bar
   $('keyCands').innerHTML = d.key_candidates.map((k,i)=>`
@@ -458,8 +682,8 @@ function render(d){
 
 function instRowsEl(rows){
   return rows.map(r=>`
-    <div class="inst-row" title="${r.instrument} — probability the instrument appears somewhere in this section">
-      <span class="inst-name" style="width:130px;font-size:12.5px">${r.instrument}</span>
+    <div class="inst-row" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in this section">
+      <span class="inst-name" style="width:130px;font-size:12.5px">${instrumentName(r.instrument)}</span>
       <span class="inst-bar-track" style="height:5px"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
       <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
     </div>`).join('');
@@ -484,7 +708,7 @@ function drawDyn(d){
   d.sections.slice(1).forEach(s=>{ ctx.strokeStyle='rgba(111,211,199,.35)'; ctx.setLineDash([4,4]);
     ctx.beginPath(); ctx.moveTo(x(s.start),pad.t); ctx.lineTo(x(s.start),H-pad.b); ctx.stroke(); ctx.setLineDash([]); });
   // grid
-  ctx.strokeStyle='rgba(42,54,72,.6)'; ctx.fillStyle='#5a6675'; ctx.font='10px monospace';
+  ctx.strokeStyle='rgba(138,151,168,.3)'; ctx.fillStyle='#8a97a8'; ctx.font='10px monospace';
   [-40,-30,-20,-10,0].forEach(v=>{ const yy=y(v);
     ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(W-pad.r,yy); ctx.stroke();
     ctx.fillText(v+' dB',4,yy+3); });
@@ -498,7 +722,7 @@ function drawDyn(d){
   g.addColorStop(0,'rgba(232,176,75,.22)'); g.addColorStop(1,'rgba(232,176,75,0)');
   ctx.fillStyle=g; ctx.fill();
   // time axis
-  ctx.fillStyle='#5a6675';
+  ctx.fillStyle='#8a97a8';
   for (let tt=0; tt<=t1; tt+=15){ ctx.fillText(tt+'s', x(Math.max(tt,0.01)), H-6); }
 }
 
