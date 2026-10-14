@@ -1,0 +1,93 @@
+# ---- model weights & checkpoints (large, re-downloadable) ----
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.h5
+*.pb
+*.tflite
+*.mlpackage
+
+# runtime caches
+clap_text_cache.pt
+*.cache
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- jupyter ----
+.ipynb_checkpoints/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+
+# ---- logs & temp ----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# ---- credentials / secrets ----
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+credentials/
+auth.json
+*token*
+!.gitignore
+
+# ---- audio test fixtures & large media (not needed in repo) ----
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.aiff
+*.wma
+!media/**/*.mp3
+!media/**/*.wav
+
+# ---- wandb / training artifacts ----
+wandb/
+runs/
+lightning_logs/
+checkpoints/
+
+# ---- generated outputs ----
+output/
+outputs/
+analysis_output/
