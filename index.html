@@ -203,7 +203,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </div>
   <div class="progress-wrap" id="progressWrap">
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="progress-label" id="progressLabel">uploading…</div>
+    <div class="progress-label" id="progressLabel" role="status" aria-live="polite">uploading…</div>
   </div>
 </div>
 
@@ -301,48 +301,35 @@ dropZone.addEventListener('drop', e => {
   if (f) runAnalysis(f);
 });
 
-function fakeProgress(steps){
-  // staged fake progress with honest labels (models genuinely take 10-30s locally)
-  const stages = [
-    [8,'decoding audio…'], [26,'computing chroma · key · chords…'],
-    [48,'onset & HPSS technique analysis…'], [66,'loading CLAP model…'],
-    [82,'scoring instruments globally…'], [94,'scoring instruments per section…']
-  ];
-  let i = 0;
-  const tick = () => {
-    if (i < stages.length){
-      $('progressFill').style.width = stages[i][0]+'%';
-      $('progressLabel').textContent = stages[i][1];
-      i++; setTimeout(tick, 1800);
-    }
-  };
-  tick();
-}
-function finishProgress(){
-  $('progressFill').style.width = '100%';
-  $('progressLabel').textContent = 'done';
-  setTimeout(() => { $('progressWrap').style.display = 'none'; $('progressFill').style.width='0%'; }, 900);
-}
+let analyzing = false;
 
 async function runAnalysis(file){
+  if (analyzing) return;
+  analyzing = true;
+  $('browseBtn').disabled = fileInput.disabled = true;
   $('progressWrap').style.display = 'block';
   $('progressFill').style.width = '3%';
-  $('progressLabel').textContent = 'uploading…';
+  $('progressLabel').textContent = 'analyzing… models may download and load on the first run';
   setStatus('analyzing', true);
-  fakeProgress();
   const fd = new FormData();
   fd.append('audio', file);
   try {
     const res = await fetch('/analyze', { method:'POST', body: fd });
-    if (!res.ok) throw new Error((await res.json()).error || res.statusText);
-    const data = await res.json();
-    finishProgress();
-    setStatus('idle', false);
+    const data = await res.json().catch(() => {
+      throw new Error(`Server returned ${res.status} ${res.statusText}`);
+    });
+    if (!res.ok) throw new Error(data.error || res.statusText);
     render(data);
+    $('progressWrap').style.display = 'none';
+    setStatus('idle', false);
   } catch (err){
-    finishProgress();
+    $('progressFill').style.width = '0%';
     setStatus('error', false);
     $('progressLabel').textContent = 'failed: ' + err.message;
+  } finally {
+    analyzing = false;
+    $('browseBtn').disabled = fileInput.disabled = false;
+    fileInput.value = '';
   }
 }
 
@@ -393,7 +380,7 @@ function render(d){
     <div class="fact"><div class="k">Tempo</div><div class="v">${d.tempo_bpm}<small>BPM</small></div><div class="note">autocorrelation estimate</div></div>
     <div class="fact"><div class="k">Dynamic range</div><div class="v">${d.global_dynamics.range_db}<small>dB</small></div><div class="note">mean ${d.global_dynamics.mean_db} dB</div></div>
     <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div><div class="note">novelty-based boundaries</div></div>
-    <div class="fact"><div class="k">Lead instrument</div><div class="v">${d.global_instruments[0].instrument}</div><div class="note">score ${d.global_instruments[0].score}</div></div>
+    <div class="fact"><div class="k">Lead instrument</div><div class="v">${d.global_instruments[0]?.instrument || 'None detected'}</div><div class="note">score ${d.global_instruments[0]?.score ?? '—'}</div></div>
     <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div><div class="note">P/H ratio ${d.techniques.percussive_harmonic_ratio}</div></div>`;
 
   if (d.family_groups && d.family_groups.length) {

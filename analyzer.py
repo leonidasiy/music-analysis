@@ -921,7 +921,7 @@ def analyze(path):
         chord_counts[r["chord"]] = chord_counts.get(r["chord"], 0) + 1
 
     # tempo
-    tempo = float(librosa.beat.tempo(y=wav22, sr=sr22)[0])
+    tempo = float(librosa.feature.tempo(y=wav22, sr=sr22)[0])
 
     # instruments: BEATs + EfficientAT ensemble globally and per section
     fused_global, tech_global, clap_global, fam_unc = _ensemble_instruments(wav16, wav32, wav48)
