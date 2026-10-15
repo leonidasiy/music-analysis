@@ -757,6 +757,49 @@ def _ensemble_instruments(wav16, wav32, wav48):
 def _semitone_pitch_class_ambitus(f0s):
     pass  # reserved
 
+def _estimate_time_signature(y, sr):
+    """Estimate common meters by matching beat accents to repeating bar patterns."""
+    hop = 512
+    _, beat_frames = librosa.beat.beat_track(y=y, sr=sr, hop_length=hop)
+    beats = librosa.frames_to_time(beat_frames, sr=sr, hop_length=hop)
+    if len(beats) < 8:
+        return None
+
+    grid_times = np.sort(np.concatenate((beats, (beats[:-1] + beats[1:]) / 2)))
+    onset = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)
+    energy = librosa.feature.rms(y=y, hop_length=hop)[0]
+    accents = []
+    for time in grid_times:
+        frame = int(round(time * sr / hop))
+        accents.append(max(onset[max(0, frame - 2):frame + 3].max(initial=0),
+                           energy[max(0, frame - 2):frame + 3].max(initial=0)))
+    accents = np.asarray(accents)
+    accents = (accents - accents.mean()) / (accents.std() + 1e-9)
+
+    # shortcut: supports common meters only; add patterns when broader repertoire needs them.
+    meters = {
+        '2/4': [1, .25, .7, .25],
+        '3/4': [1, .25, .6, .25, .6, .25],
+        '4/4': [1, .25, .6, .25, .85, .25, .6, .25],
+        '5/4': [1, .25, .6, .25, .7, .25, .6, .25, .6, .25],
+        '6/8': [1, .25, .25, .75, .25, .25],
+        '7/8': [1, .25, .6, .25, .6, .25, .85],
+        '9/8': [1, .25, .6, .25, .6, .25, .6, .25, .85],
+        '12/8': [1, .25, .25, .6, .25, .25, .75, .25, .25, .6, .25, .25],
+    }
+    ranked = []
+    for signature, pattern in meters.items():
+        if len(accents) < len(pattern) * 2:
+            continue
+        pattern = np.asarray(pattern)
+        pattern = (pattern - pattern.mean()) / pattern.std()
+        scores = []
+        for phase in range(len(pattern)):
+            expected = np.resize(np.roll(pattern, phase), len(accents))
+            scores.append(float(accents @ expected / (np.linalg.norm(accents) * np.linalg.norm(expected) + 1e-9)))
+        ranked.append((max(scores), signature))
+    return max(ranked)[1] if ranked else None
+
 # ---------- per-section articulation analysis (instrument-linked) ----------
 def _section_articulation(wav22, sr22, start, end, instruments):
     """Derive articulation terms per section, linked to the instruments present.
@@ -958,6 +1001,7 @@ def analyze(path):
 
     # tempo
     tempo = float(librosa.feature.tempo(y=wav22, sr=sr22)[0])
+    time_signature = _estimate_time_signature(wav22, sr22)
 
     # instruments: BEATs + EfficientAT ensemble globally and per section
     fused_global, tech_global, clap_global, fam_unc = _ensemble_instruments(wav16, wav32, wav48)
@@ -1033,6 +1077,7 @@ def analyze(path):
         "key": kscores[0],
         "key_candidates": kscores[:5],
         "tempo_bpm": round(tempo, 1),
+        "time_signature": time_signature,
         "dynamics_curve": curve,
         "global_dynamics": {"mean_db": round(float(db.mean()), 1),
                             "range_db": round(float(db.max() - db.min()), 1)},
@@ -1047,6 +1092,6 @@ def analyze(path):
         "models_used": {
             "instruments": "BEATs iter3+ AS2M (cpt2) + EfficientAT mn40 (ensemble, AudioSet 527-tag)",
             "instruments_open_vocab": "LAION CLAP (clap-htsat-unfused, zero-shot)",
-            "dynamics/techniques/key/chords/sections": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty)"
+            "dynamics/techniques/key/chords/sections/meter": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty and beat accents)"
         }
     }

@@ -116,6 +116,8 @@ section{margin-bottom:80px}
   display:flex;align-items:center;gap:16px}
 .section-play{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;background:var(--accent);
   color:var(--bg);font-size:18px;cursor:pointer}
+.section-restart{width:36px;height:36px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);
+  color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .player-main{flex:1;min-width:0}
 .player-caption{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px;color:var(--muted)}
 .player-time{font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -136,7 +138,7 @@ section{margin-bottom:80px}
   .fact{padding:18px 16px}
   .report-head .file{overflow-wrap:anywhere}
   .section-player{flex-wrap:wrap;padding:16px;gap:12px}
-  .player-volume{margin-left:56px}
+  .player-volume{margin-left:104px}
 }
 @media(max-width:1000px){.hero,.keyfacts,section,.report-head{scroll-margin-top:140px}}
 .inst-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
@@ -264,6 +266,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <a href="#overview">Overview</a>
     <a href="#sections">Sections</a>
     <a href="#key">Key</a>
+    <a href="#meter">Meter</a>
     <a href="#chords">Harmony</a>
     <a href="#dynamics">Dynamics</a>
     <a href="#about">Models</a>
@@ -273,7 +276,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
 
 <div class="hero" id="upload">
   <h1>Every instrument. Every note.<br><span class="accent-line">Read like a score.</span></h1>
-  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, chord progression and tempo — computed locally on this machine.</p>
+  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, time signature, chord progression and tempo — computed locally on this machine.</p>
   <div class="model-chips">
     <div class="chip">instruments — <b>BEATs + EfficientAT + CLAP</b></div>
     <div class="chip">dynamics · key · chords · techniques — <b>librosa DSP</b></div>
@@ -331,8 +334,18 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <div class="key-cands" id="keyCands"></div>
   </section>
 
+  <section id="meter">
+    <div class="sec-title"><span class="num">04</span><h3>Time signature</h3>
+      <span class="model-tag">beat-accent pattern estimate</span></div>
+    <p class="sec-desc">Estimated by comparing recurring beat accents with common meter patterns. Syncopation or sparse percussion can make the meter ambiguous.</p>
+    <div class="tech-card meter-card">
+      <div class="k">Estimated meter</div>
+      <div class="v" id="meterValue">Unclear</div>
+    </div>
+  </section>
+
   <section id="chords">
-    <div class="sec-title"><span class="num">04</span><h3>Main chord progression</h3>
+    <div class="sec-title"><span class="num">05</span><h3>Main chord progression</h3>
       <span class="model-tag">chroma-CQT template matching</span></div>
     <p class="sec-desc">One cycle of the recurring sequence covering the most song time. Chord width reflects its average duration per cycle. Major/minor estimate; variations elsewhere may differ.</p>
     <div class="chord-timeline"><div class="chord-track" id="chordTrack"></div></div>
@@ -340,7 +353,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </section>
 
   <section id="dynamics">
-    <div class="sec-title"><span class="num">05</span><h3>Dynamics envelope</h3>
+    <div class="sec-title"><span class="num">06</span><h3>Dynamics envelope</h3>
       <span class="model-tag">librosa RMS</span></div>
     <p class="sec-desc">Loudness over time (dB, peak-normalised) with section shading and marking bands.</p>
     <div class="dyn-chart">
@@ -353,7 +366,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </section>
 
   <section id="about">
-    <div class="sec-title"><span class="num">06</span><h3>Models &amp; method</h3></div>
+    <div class="sec-title"><span class="num">07</span><h3>Models &amp; method</h3></div>
     <div class="about-grid">
       <div class="about-card">
         <h4>Instrument recognition — BEATs + EfficientAT ensemble</h4>
@@ -361,7 +374,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
       </div>
       <div class="about-card">
         <h4>Musical features — librosa DSP</h4>
-        <p>Dynamics from RMS envelopes, key from chroma + Krumhansl profiles, chords from chroma-CQT template matching, techniques from HPSS percussive ratio + onset statistics, sections from loudness-novelty peaks. All classical signal processing, fully deterministic.</p>
+        <p>Dynamics from RMS envelopes, key from chroma + Krumhansl profiles, time signature from repeating beat accents, chords from chroma-CQT template matching, techniques from HPSS percussive ratio + onset statistics, sections from loudness-novelty peaks. All classical signal processing, fully deterministic.</p>
       </div>
     </div>
   </section>
@@ -399,7 +412,9 @@ function updatePlayers(){
     const playing = activeSection === index && !sectionAudio.paused;
     const available = !!audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error;
     const button = player.querySelector('.section-play');
+    const restart = player.querySelector('.section-restart');
     button.disabled = !available;
+    restart.disabled = !available;
     button.textContent = playing ? 'Ⅱ' : '▶';
     button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' section ' + (index+1));
     button.setAttribute('aria-pressed', String(playing));
@@ -427,6 +442,13 @@ async function playSection(index){
     if (error.name !== 'AbortError' && activeSection === index)
       player.querySelector('.player-message').textContent = 'Playback failed. Try again or choose a file your browser can play.';
   }
+  updatePlayers();
+}
+
+function restartSection(index){
+  if (!audioUrl || sectionAudio.readyState < 1) return;
+  activeSection = index;
+  sectionAudio.currentTime = currentResult.sections[index].start;
   updatePlayers();
 }
 
@@ -460,6 +482,7 @@ function bindSectionPlayers(){
   document.querySelectorAll('.section-player').forEach((player, index) => {
     const section = currentResult.sections[index];
     player.querySelector('.section-play').addEventListener('click', () => playSection(index));
+    player.querySelector('.section-restart').addEventListener('click', () => restartSection(index));
     player.querySelector('.section-seek').addEventListener('input', event => {
       if (activeSection !== index){ sectionAudio.pause(); activeSection = index; }
       sectionAudio.currentTime = section.start + Math.min(section.end-section.start, Math.max(0, Number(event.target.value)));
@@ -553,7 +576,7 @@ async function runAnalysis(file){
 // charts and sections — a 0.63 fills 63% of the track.
 function instrumentName(name){ return name.charAt(0).toUpperCase() + name.slice(1); }
 
-function barPct(score){ return Math.min(100, Math.max(1, score*100)); }
+function barPct(score){ return Math.min(100, Math.max(0, Math.round(score*100))); }
 
 function instRows(container, rows, indent){
   container.innerHTML = rows.map(r => `
@@ -632,6 +655,7 @@ function render(d, file){
       </summary>
       <div class="section-player">
         <button type="button" class="section-play" aria-label="Play section ${i+1}" disabled>▶</button>
+        <button type="button" class="section-restart" aria-label="Restart section ${i+1}" title="Restart section" disabled>↺</button>
         <div class="player-main">
           <div class="player-caption"><span>Listen to section ${i+1}</span><span class="player-time">0:00 / ${audioTime(s.end-s.start)}</span></div>
           <input class="section-seek" type="range" min="0" max="${s.end-s.start}" step="0.01" value="0" aria-label="Seek within section ${i+1}" disabled>
@@ -678,6 +702,7 @@ function render(d, file){
       <div class="k">${k.key}</div><div class="s">corr ${k.score}</div>
       <div class="bar-track"><div class="bar" style="width:${Math.max(1,k.score*100).toFixed(0)}%"></div></div>
     </div>`).join('');
+  $('meterValue').textContent = d.time_signature || 'Unclear';
 }
 
 function instRowsEl(rows){
