@@ -32,6 +32,7 @@ ENV/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 
 # ---- jupyter ----
@@ -47,6 +48,9 @@ desktop.ini
 .idea/
 .vscode/
 *.iml
+.playwright-cli/
+playwright-report/
+test-results/
 
 # ---- logs & temp ----
 *.log
@@ -58,6 +62,8 @@ temp/
 # ---- credentials / secrets ----
 .env
 .env.*
+.modal.toml
+.modal/
 *.key
 *.pem
 *.p12
@@ -77,9 +83,9 @@ auth.json
 *.ogg
 *.opus
 *.aiff
+*.aif
+*.wave
 *.wma
-!media/**/*.mp3
-!media/**/*.wav
 
 # ---- wandb / training artifacts ----
 wandb/
@@ -91,6 +97,12 @@ checkpoints/
 output/
 outputs/
 analysis_output/
+reports/
+uploads/
+recordings/
+/analysis.json
+/analysis-*.json
+/*_analysis.json
 
 # EfficientAT resources dir holds the auto-downloaded model weights (263MB) — excluded
 efficientat_repo/resources/

@@ -276,7 +276,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
 
 <div class="hero" id="upload">
   <h1>Every instrument. Every note.<br><span class="accent-line">Read like a score.</span></h1>
-  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, time signature, chord progression and tempo — computed locally on this machine.</p>
+  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, time signature, chord progression and tempo — processed on the server running this app. The app deletes temporary upload files after processing.</p>
   <div class="model-chips">
     <div class="chip">instruments — <b>BEATs + EfficientAT + CLAP</b></div>
     <div class="chip">dynamics · key · chords · techniques — <b>librosa DSP</b></div>
@@ -380,7 +380,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </section>
 </main>
 
-<footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · runs entirely on your machine</footer>
+<footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · analysis runs on the app server</footer>
 <audio id="sectionAudio" preload="metadata" hidden></audio>
 
 <script>
