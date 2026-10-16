@@ -11,7 +11,7 @@ function createFrontend(indexedDB){
     if (!elements.has(id)) elements.set(id, {
       style: {}, disabled: false, value: '', textContent: '', innerHTML: '',
       attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
-      paused: true, readyState: 0, currentTime: 0, volume: 1,
+      paused: true, readyState: 0, currentTime: 0, volume: 1, muted: false, error: null,
       pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
       addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, scrollIntoView() {},
       classList: { add() {}, remove() {}, toggle() {} },
@@ -248,10 +248,11 @@ async function run() {
   assert.equal(audio.paused, false);
   assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Pause section 1');
   let prevented = 0;
-  const space = { key: ' ', target: { closest: () => null }, preventDefault() { prevented++; } };
+  const keyEvent = (key, override = {}) => ({ key, target: { closest: () => null }, preventDefault() { prevented++; }, ...override });
+  const space = keyEvent(' ');
   for (const override of [
     { key: 'Enter' }, { defaultPrevented: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
-    { target: { isContentEditable: true } },
+    { target: { isContentEditable: true, closest: () => null } },
     ...['input', 'textarea', 'select', 'button', 'summary', 'a[href]', '[role="button"]', '[role="textbox"]']
       .map(tag => ({ target: { closest: selector => selector.includes(tag) ? {} : null } })),
   ]) events.get('keydown')({ ...space, ...override });
@@ -267,6 +268,85 @@ async function run() {
   events.get('keydown')(space);
   assert.equal(audio.paused, true, 'Space does not start paused audio');
   assert.equal(prevented, 1, 'Space keeps its default behavior when no audio is playing');
+  const shortcut = (key, override) => keyEvent(key, override);
+  audio.currentTime = 11;
+  events.get('keydown')(shortcut('ArrowLeft'));
+  assert.equal(audio.currentTime, 10, 'left seeks five seconds and clamps to section start while paused');
+  events.get('keydown')(shortcut('ArrowRight'));
+  assert.equal(audio.currentTime, 15, 'right seeks five seconds while paused');
+  audio.paused = false;
+  audio.currentTime = 19;
+  events.get('keydown')(shortcut('ArrowRight'));
+  assert.equal(audio.currentTime, 20, 'right seek clamps to section end');
+  assert.equal(audio.paused, true, 'seeking to the section end leaves playback paused');
+  events.get('keydown')(shortcut('ArrowLeft'));
+  assert.equal(audio.currentTime, 15, 'left seek works from the section end while paused');
+  audio.currentTime = 10;
+  events.get('keydown')(shortcut('ArrowLeft'));
+  assert.equal(audio.currentTime, 10, 'left seek clamps to the active section start');
+  assert.equal(audio.paused, true, 'arrow keys do not start paused playback');
+
+  audio.volume = 0.5;
+  events.get('keydown')(shortcut('ArrowUp'));
+  assert.equal(audio.volume, 0.55, 'up raises volume by five percent');
+  events.get('keydown')(shortcut('ArrowDown'));
+  assert.equal(audio.volume, 0.5, 'down lowers volume by five percent');
+  audio.volume = 0.99;
+  events.get('keydown')(shortcut('ArrowUp'));
+  assert.equal(audio.volume, 1, 'volume increase clamps at one');
+  audio.volume = 0.01;
+  events.get('keydown')(shortcut('ArrowDown'));
+  assert.equal(audio.volume, 0, 'volume decrease clamps at zero');
+
+  audio.volume = 0.6;
+  audio.muted = false;
+  events.get('keydown')(shortcut('m'));
+  assert.equal(audio.muted, true, 'M mutes');
+  assert.equal(audio.volume, 0.6, 'mute preserves the volume setting');
+  events.get('sectionAudio:volumechange')();
+  assert.equal(players[0].querySelector('.section-volume').value, 0, 'muted player control displays zero');
+  events.get('keydown')(shortcut('m', { repeat: true }));
+  assert.equal(audio.muted, true, 'repeated M keydown does not unmute');
+  events.get('keydown')(shortcut('m'));
+  assert.equal(audio.muted, false, 'M unmutes');
+  assert.equal(audio.volume, 0.6, 'unmute restores the preserved volume');
+  events.get('sectionAudio:volumechange')();
+  assert.equal(players[0].querySelector('.section-volume').value, 0.6, 'unmuted player control displays volume');
+
+  audio.muted = true;
+  audio.volume = 0.6;
+  events.get('keydown')(shortcut('ArrowUp'));
+  assert.equal(audio.muted, false, 'volume adjustment unmutes');
+  assert.equal(audio.volume, 0.05, 'volume up from mute starts at five percent');
+  audio.muted = true;
+  events.get('keydown')(shortcut('ArrowDown'));
+  assert.equal(audio.muted, false, 'volume down from mute also unmutes');
+  assert.equal(audio.volume, 0, 'volume down from mute remains at zero');
+
+  // No shortcut should consume the key or mutate playback until the player is usable and selected.
+  const unselected = { key: 'ArrowRight', target: { closest: () => null }, preventDefault() { prevented++; } };
+  vm.runInContext('activeSection = null', context);
+  const beforeUnselected = [audio.currentTime, audio.volume, audio.muted, prevented];
+  events.get('keydown')(unselected);
+  assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], beforeUnselected, 'shortcuts are ignored without a selected section');
+  vm.runInContext('activeSection = 0', context);
+  audio.readyState = 0;
+  events.get('keydown')(unselected);
+  assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], beforeUnselected, 'shortcuts are ignored before audio is ready');
+  audio.readyState = 1;
+  vm.runInContext('audioUrl = null', context);
+  events.get('keydown')(unselected);
+  assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], beforeUnselected, 'shortcuts are ignored without selected audio');
+  context.setAudioFile(new File(['audio'], 'clip.mp3'));
+  audio.readyState = 1;
+  vm.runInContext('activeSection = 0', context);
+  for (const override of [{ isComposing: true }, { defaultPrevented: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+    ...['input', 'textarea', 'select', 'button', 'summary', 'a[href]', '[role="button"]', '[role="textbox"]']
+      .map(tag => ({ target: { closest: selector => selector.includes(tag) ? {} : null } }))]) {
+    const before = [audio.currentTime, audio.volume, audio.muted, prevented];
+    events.get('keydown')(shortcut(override.key || 'ArrowRight', override));
+    assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], before, `shortcut ignored for ${override.isComposing ? 'IME' : override.key === 'm' ? 'repeated M' : 'focused control'}`);
+  }
   await context.playSection(0);
   audio.currentTime = 14;
   await context.playSection(0);

@@ -323,7 +323,8 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="sections">
     <div class="sec-title"><span class="num">02</span><h3>Sections &amp; instrumentation</h3>
       <span class="model-tag">novelty segmentation + ensemble per section</span></div>
-    <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking. Press Space to pause playback.</p>
+    <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
+    <p class="sec-desc screen-only">After starting a section: Space pauses, ←/→ skip 5 seconds within the section, ↑/↓ adjust volume by 5%, and M toggles mute. Seeking and volume shortcuts also work while paused; focused controls keep their normal keyboard behavior.</p>
     <p class="sec-desc print-only">Section boundaries from loudness-novelty peaks, with instrument rankings, playing techniques, and dynamic markings for each section.</p>
     <div id="sectionList"></div>
   </section>
@@ -426,7 +427,7 @@ function updatePlayers(){
     seek.style.background = `linear-gradient(to right, var(--accent2) ${elapsed/duration*100}%, var(--line) ${elapsed/duration*100}%)`;
     seek.setAttribute('aria-valuetext', audioTime(elapsed) + ' of ' + audioTime(duration));
     player.querySelector('.player-time').textContent = audioTime(elapsed) + ' / ' + audioTime(duration);
-    player.querySelector('.section-volume').value = sectionAudio.volume;
+    player.querySelector('.section-volume').value = sectionAudio.muted ? 0 : sectionAudio.volume;
   });
 }
 
@@ -473,11 +474,24 @@ sectionAudio.addEventListener('ended', updatePlayers);
 sectionAudio.addEventListener('loadedmetadata', updatePlayers);
 sectionAudio.addEventListener('volumechange', updatePlayers);
 window.addEventListener('keydown', event => {
-  if (event.key !== ' ' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-      || sectionAudio.paused || event.target.isContentEditable
+  const key = event.key.toLowerCase();
+  if (![' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm'].includes(key)
+      || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || activeSection === null
+      || (key === ' ' && sectionAudio.paused) || event.target.isContentEditable
       || event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')) return;
   event.preventDefault();
-  sectionAudio.pause();
+  if (key === ' ') sectionAudio.pause();
+  else if (key === 'arrowleft' || key === 'arrowright'){
+    const section = currentResult.sections[activeSection];
+    sectionAudio.currentTime = Math.min(section.end, Math.max(section.start, sectionAudio.currentTime + (key === 'arrowleft' ? -5 : 5)));
+  } else if (key === 'm'){
+    if (!event.repeat) sectionAudio.muted = !sectionAudio.muted;
+  } else {
+    sectionAudio.volume = Math.min(1, Math.max(0, (sectionAudio.muted ? 0 : sectionAudio.volume) + (key === 'arrowup' ? 0.05 : -0.05)));
+    sectionAudio.muted = false;
+  }
+  playbackTick();
 });
 sectionAudio.addEventListener('error', () => {
   updatePlayers();
@@ -496,7 +510,10 @@ function bindSectionPlayers(){
       sectionAudio.currentTime = section.start + Math.min(section.end-section.start, Math.max(0, Number(event.target.value)));
       playbackTick();
     });
-    player.querySelector('.section-volume').addEventListener('input', event => { sectionAudio.volume = Number(event.target.value); });
+    player.querySelector('.section-volume').addEventListener('input', event => {
+      sectionAudio.volume = Number(event.target.value);
+      sectionAudio.muted = false;
+    });
     player.closest('details').addEventListener('toggle', event => {
       if (!event.target.open && activeSection === index) sectionAudio.pause();
     });
