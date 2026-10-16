@@ -129,7 +129,7 @@ section{margin-bottom:80px}
 .player-volume input[type=range]{width:76px}
 .section-player :focus-visible{outline:2px solid var(--accent2);outline-offset:5px}
 .section-player :disabled{opacity:.4;cursor:default}
-.section-player.is-playing{box-shadow:inset 3px 0 var(--accent2)}
+.section-player.is-active{box-shadow:inset 3px 0 var(--accent2)}
 .player-message{font-size:12px;color:var(--danger);margin-top:8px}
 .player-message:empty{display:none}
 @media(max-width:640px){
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <div class="sec-title"><span class="num">02</span><h3>Sections &amp; instrumentation</h3>
       <span class="model-tag">novelty segmentation + ensemble per section</span></div>
     <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
-    <p class="sec-desc screen-only">After starting a section: Space pauses, ←/→ skip 5 seconds within the section, ↑/↓ adjust volume by 5%, and M toggles mute. Seeking and volume shortcuts also work while paused; focused controls keep their normal keyboard behavior.</p>
+    <p class="sec-desc screen-only">After starting a section: Space plays/pauses, ←/→ skip 5 seconds within the section, ↑/↓ adjust volume by 5%, and M toggles mute. The selected section stays highlighted while paused; focused controls keep their normal keyboard behavior.</p>
     <p class="sec-desc print-only">Section boundaries from loudness-novelty peaks, with instrument rankings, playing techniques, and dynamic markings for each section.</p>
     <div id="sectionList"></div>
   </section>
@@ -420,7 +420,7 @@ function updatePlayers(){
     button.textContent = playing ? 'Ⅱ' : '▶';
     button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' section ' + (index+1));
     button.setAttribute('aria-pressed', String(playing));
-    player.classList.toggle('is-playing', playing);
+    player.classList.toggle('is-active', activeSection === index);
     const seek = player.querySelector('.section-seek');
     seek.disabled = !available;
     seek.value = elapsed;
@@ -478,10 +478,12 @@ window.addEventListener('keydown', event => {
   if (![' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm'].includes(key)
       || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || activeSection === null
-      || (key === ' ' && sectionAudio.paused) || event.target.isContentEditable
+      || event.target.isContentEditable
       || event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')) return;
   event.preventDefault();
-  if (key === ' ') sectionAudio.pause();
+  if (key === ' '){
+    if (!event.repeat) playSection(activeSection);
+  }
   else if (key === 'arrowleft' || key === 'arrowright'){
     const section = currentResult.sections[activeSection];
     sectionAudio.currentTime = Math.min(section.end, Math.max(section.start, sectionAudio.currentTime + (key === 'arrowleft' ? -5 : 5)));

@@ -232,7 +232,7 @@ async function run() {
   const players = [0, 1].map(index => ({
     querySelector(selector) { return element(`player-${index}:${selector}`); },
     closest() { return element(`details-${index}`); },
-    classList: { toggle() {} },
+    classList: { toggle(name, enabled) { this[name] = enabled; } },
   }));
   context.document.querySelectorAll = selector => selector === '.section-player' ? players : [];
   vm.runInContext('currentResult = { sections: [{start: 10, end: 20}, {start: 30, end: 45}] };', context);
@@ -266,8 +266,30 @@ async function run() {
   events.get('sectionAudio:pause')();
   assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Play section 1');
   events.get('keydown')(space);
-  assert.equal(audio.paused, true, 'Space does not start paused audio');
-  assert.equal(prevented, 1, 'Space keeps its default behavior when no audio is playing');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.paused, false, 'Space resumes the selected section after pausing');
+  assert.equal(audio.currentTime, 12, 'Space resumes at the paused position');
+  assert.equal(prevented, 2, 'resuming also prevents page scrolling');
+  events.get('keydown')(space);
+  assert.equal(audio.paused, true, 'Space can pause the resumed section again');
+  assert.equal(players[0].classList['is-active'], true, 'paused section stays visibly selected');
+  const beforeRepeat = prevented;
+  events.get('keydown')(keyEvent(' ', { repeat: true }));
+  assert.equal(audio.paused, true, 'holding Space does not repeatedly toggle playback');
+  assert.equal(prevented, beforeRepeat + 1, 'held Space does not scroll the page');
+  vm.runInContext('activeSection = null', context);
+  const beforeNoSelection = prevented;
+  events.get('keydown')(space);
+  assert.equal(audio.paused, true, 'Space does nothing when no section is selected');
+  assert.equal(prevented, beforeNoSelection, 'Space keeps its normal page behavior without a selected section');
+  vm.runInContext('activeSection = 0', context);
+  audio.currentTime = 20;
+  events.get('keydown')(space);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.paused, false, 'Space starts playback when paused at the section end');
+  assert.equal(audio.currentTime, 10, 'Space at the section end restarts the selected section');
+  events.get('keydown')(space);
+  assert.equal(audio.paused, true, 'Space pauses after restarting from the section end');
   const shortcut = (key, override) => keyEvent(key, override);
   audio.currentTime = 11;
   events.get('keydown')(shortcut('ArrowLeft'));
@@ -356,6 +378,8 @@ async function run() {
   await context.playSection(1);
   assert.equal(audio.currentTime, 30, 'switch to another section using the same audio element');
   assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Play section 1');
+  assert.equal(players[0].classList['is-active'], false, 'switching sections clears the previous selection');
+  assert.equal(players[1].classList['is-active'], true, 'newly selected section is highlighted');
   events.get('player-1:.section-seek:input')({ target: { value: '5' } });
   assert.equal(audio.currentTime, 35, 'seek relative to the section start');
   assert.equal(players[1].querySelector('.player-time').textContent, '0:05 / 0:15');
@@ -414,6 +438,6 @@ async function run() {
   assert.equal(element('progressWrap').style.display, 'none');
   assert.equal(element('statusText').textContent, 'idle');
   assert.equal(element('browseBtn').disabled, false);
-  console.log('Frontend checks passed: report/audio persistence, restoration, storage failures, section playback, Space to pause, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
+  console.log('Frontend checks passed: report/audio persistence, restoration, storage failures, section playback, Space to play/pause, selection, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
