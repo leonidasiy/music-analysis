@@ -1,30 +1,73 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { File } = require('node:buffer');
+const { Blob, File } = require('node:buffer');
 
-const elements = new Map();
-const events = new Map();
-const element = id => {
-  if (!elements.has(id)) elements.set(id, {
-    style: {}, disabled: false, value: '', textContent: '', innerHTML: '',
-    attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
-    paused: true, readyState: 0, currentTime: 0, volume: 1,
-    pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
-    addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, scrollIntoView() {},
-    classList: { add() {}, remove() {}, toggle() {} },
-  });
-  return elements.get(id);
-};
-const context = vm.createContext({
-  document: { title: 'Sonic Microscopy', getElementById: element, querySelector: element, querySelectorAll: () => [] },
-  window: { print() { context.prints++; }, addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
-  setTimeout() {}, console,
-  URL: { createObjectURL: () => 'blob:local-audio', revokeObjectURL(url) { context.revokedUrl = url; } },
-  requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
-});
 const script = fs.readFileSync('index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
-vm.runInContext(script, context);
+function createFrontend(indexedDB){
+  const elements = new Map();
+  const events = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, {
+      style: {}, disabled: false, value: '', textContent: '', innerHTML: '',
+      attributes: {}, setAttribute(name, value) { this.attributes[name] = value; },
+      paused: true, readyState: 0, currentTime: 0, volume: 1,
+      pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
+      addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, scrollIntoView() {},
+      classList: { add() {}, remove() {}, toggle() {} },
+      clientWidth: 600,
+      getContext: () => new Proxy({}, { get: (_, name) => name === 'createLinearGradient'
+        ? () => ({ addColorStop() {} }) : () => {} }),
+    });
+    return elements.get(id);
+  };
+  const context = vm.createContext({
+    document: { title: 'Sonic Microscopy', getElementById: element, querySelector: element, querySelectorAll: () => [] },
+    window: { indexedDB, print() { context.prints++; }, addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
+    Blob,
+    setTimeout() {}, console,
+    URL: { createObjectURL: () => 'blob:local-audio', revokeObjectURL(url) { context.revokedUrl = url; } },
+    requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
+  });
+  vm.runInContext(script, context);
+  return { context, element, events };
+}
+const { context, element, events } = createFrontend();
+
+function memoryStorage(){
+  return {
+    record: undefined, failWrites: false, holdReads: false,
+    open(){
+      const opening = {};
+      queueMicrotask(() => {
+        opening.result = {
+          close() {},
+          transaction: (_, mode) => {
+            const request = {}, transaction = { objectStore: () => ({
+              get: () => request,
+              put: record => { request.value = record; return request; },
+            }) };
+            const complete = () => {
+              if (mode === 'readwrite' && this.failWrites){
+                transaction.error = new Error('quota exceeded');
+                transaction.onabort();
+              } else {
+                if (mode === 'readwrite') this.record = request.value;
+                request.result = this.record;
+                transaction.oncomplete();
+              }
+            };
+            if (mode === 'readonly' && this.holdReads) this.finishRead = complete;
+            else queueMicrotask(complete);
+            return transaction;
+          },
+        };
+        opening.onsuccess();
+      });
+      return opening;
+    },
+  };
+}
 context.prints = 0;
 events.get('exportPdf:click')();
 assert.equal(context.prints, 0, 'no report is exported before analysis');
@@ -120,6 +163,72 @@ events.get('afterprint')();
 assert.equal(context.redraws, 3, 'duplicate cleanup is harmless');
 
 async function run() {
+  const storage = memoryStorage();
+  const firstVisit = createFrontend(storage);
+  await vm.runInContext('restoration', firstVisit.context);
+  assert.equal(vm.runInContext('currentResult', firstVisit.context), null, 'first visit has no report');
+  firstVisit.context.audioFile = new File(['saved audio'], 'clip.mp3');
+  firstVisit.context.fetch = async () => ({ ok: true, json: async () => fixture });
+  await vm.runInContext('runAnalysis(audioFile)', firstVisit.context);
+  assert.equal(storage.record.result.file, fixture.file);
+  assert.equal(await storage.record.audio.text(), 'saved audio');
+  assert.match(firstVisit.element('persistenceNote').textContent, /Report and audio saved/);
+
+  const reopened = createFrontend(storage);
+  const restoredPlayers = fixture.sections.map((_, index) => ({
+    querySelector: selector => reopened.element(`restored-${index}:${selector}`),
+    closest: () => reopened.element(`restored-details-${index}`),
+    classList: { toggle() {} },
+  }));
+  reopened.context.document.querySelectorAll = selector => selector === '.section-player' ? restoredPlayers : [];
+  await vm.runInContext('restoration', reopened.context);
+  assert.equal(reopened.element('report').style.display, 'block', 'startup restores without a request');
+  assert.equal(vm.runInContext('currentResult.file', reopened.context), fixture.file);
+  assert.equal(reopened.element('sectionAudio').src, 'blob:local-audio', 'restored audio feeds the section player');
+  assert.match(reopened.element('persistenceNote').textContent, /including audio for section playback/);
+  reopened.element('sectionAudio').readyState = 1;
+  await reopened.context.playSection(0);
+  assert.equal(reopened.element('sectionAudio').paused, false, 'restored audio can play');
+  assert.equal(reopened.element('sectionAudio').currentTime, fixture.sections[0].start);
+  assert.equal(restoredPlayers[0].querySelector('.section-play').disabled, false);
+
+  const previous = storage.record;
+  firstVisit.context.fetch = async () => ({ ok: false, json: async () => ({ error: 'decoder failed' }) });
+  await vm.runInContext('runAnalysis(audioFile)', firstVisit.context);
+  assert.equal(storage.record, previous, 'failed analysis preserves the saved report and audio');
+  storage.failWrites = true;
+  firstVisit.context.fetch = async () => ({ ok: true, json: async () => ({ ...fixture, file: 'next.mp3' }) });
+  await vm.runInContext('runAnalysis(audioFile)', firstVisit.context);
+  assert.equal(storage.record, previous, 'failed storage preserves the previous pair');
+  assert.equal(vm.runInContext('currentResult.file', firstVisit.context), 'next.mp3');
+  assert.equal(firstVisit.element('statusText').textContent, 'idle', 'storage failure does not fail analysis');
+  assert.match(firstVisit.element('persistenceNote').textContent, /could not save/);
+  storage.failWrites = false;
+  await vm.runInContext('runAnalysis(audioFile)', firstVisit.context);
+  assert.equal(storage.record.result.file, 'next.mp3', 'next success replaces the saved pair');
+
+  for (const result of [{}, { ...fixture, key_candidates: null }]){
+    storage.record = { result, audio: new File(['audio'], 'clip.mp3') };
+    const corrupt = createFrontend(storage);
+    await vm.runInContext('restoration', corrupt.context);
+    assert.equal(vm.runInContext('currentResult', corrupt.context), null);
+    assert.equal(corrupt.element('report').style.display, 'none');
+    assert.match(corrupt.element('persistenceNote').textContent, /could not be restored/);
+  }
+  const unavailable = createFrontend();
+  await vm.runInContext('restoration', unavailable.context);
+  assert.match(unavailable.element('persistenceNote').textContent, /storage may be unavailable/);
+
+  storage.record = previous;
+  storage.holdReads = true;
+  const racing = createFrontend(storage);
+  await new Promise(resolve => setImmediate(resolve));
+  racing.context.newResult = { ...fixture, file: 'newer.mp3' };
+  vm.runInContext('render(newResult)', racing.context);
+  storage.finishRead();
+  await vm.runInContext('restoration', racing.context);
+  assert.equal(vm.runInContext('currentResult.file', racing.context), 'newer.mp3', 'late restore cannot replace a newer analysis');
+
   const players = [0, 1].map(index => ({
     querySelector(selector) { return element(`player-${index}:${selector}`); },
     closest() { return element(`details-${index}`); },
@@ -138,6 +247,27 @@ async function run() {
   assert.equal(audio.currentTime, 10, 'start at the selected section');
   assert.equal(audio.paused, false);
   assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Pause section 1');
+  let prevented = 0;
+  const space = { key: ' ', target: { closest: () => null }, preventDefault() { prevented++; } };
+  for (const override of [
+    { key: 'Enter' }, { defaultPrevented: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+    { target: { isContentEditable: true } },
+    ...['input', 'textarea', 'select', 'button', 'summary', 'a[href]', '[role="button"]', '[role="textbox"]']
+      .map(tag => ({ target: { closest: selector => selector.includes(tag) ? {} : null } })),
+  ]) events.get('keydown')({ ...space, ...override });
+  assert.equal(audio.paused, false, 'typing, control activation, modifier shortcuts, and other keys keep their behavior');
+  assert.equal(prevented, 0);
+  audio.currentTime = 12;
+  events.get('keydown')(space);
+  assert.equal(audio.paused, true, 'Space pauses playing audio');
+  assert.equal(audio.currentTime, 12, 'Space preserves the playback position');
+  assert.equal(prevented, 1, 'pausing prevents page scrolling');
+  events.get('sectionAudio:pause')();
+  assert.equal(players[0].querySelector('.section-play').attributes['aria-label'], 'Play section 1');
+  events.get('keydown')(space);
+  assert.equal(audio.paused, true, 'Space does not start paused audio');
+  assert.equal(prevented, 1, 'Space keeps its default behavior when no audio is playing');
+  await context.playSection(0);
   audio.currentTime = 14;
   await context.playSection(0);
   assert.equal(audio.paused, true, 'click again to pause');
@@ -204,6 +334,6 @@ async function run() {
   assert.equal(element('progressWrap').style.display, 'none');
   assert.equal(element('statusText').textContent, 'idle');
   assert.equal(element('browseBtn').disabled, false);
-  console.log('Frontend checks passed: section playback, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
+  console.log('Frontend checks passed: report/audio persistence, restoration, storage failures, section playback, Space to pause, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

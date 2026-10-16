@@ -66,6 +66,15 @@ that browser. It survives browser restarts and container scale-down. Clearing
 cookies, switching browsers, or changing the username, password, or session key
 requires a fresh login. Browser-cached credentials may log you in automatically.
 
+The last completed report and its audio are saved together in browser IndexedDB
+and restored when you reopen this same URL in the same browser profile, including
+section playback. This survives Modal container scale-down and redeployment at
+that URL without a Modal Volume or server database. It does not sync across
+devices or browsers. Clearing site data or browser storage eviction removes the
+saved analysis; private browsing may discard it when closed. If storage is full
+or unavailable, the current report still works and shows a notice. Anyone using
+the same browser profile can view its saved report and audio after accessing the app.
+
 The initial build downloads the public model weights into the image. Local audio,
 reports, credentials, and model caches are excluded from the uploaded build
 context. Modal injects the login Secret only at runtime. Both the page and analysis

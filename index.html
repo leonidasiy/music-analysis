@@ -291,6 +291,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="progress-label" id="progressLabel" role="status" aria-live="polite">uploading…</div>
   </div>
+  <p class="progress-label screen-only" id="persistenceNote" role="status" aria-live="polite">The last completed report and audio are saved in this browser for your next visit.</p>
 </div>
 
 <div class="empty" id="emptyState">
@@ -322,7 +323,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="sections">
     <div class="sec-title"><span class="num">02</span><h3>Sections &amp; instrumentation</h3>
       <span class="model-tag">novelty segmentation + ensemble per section</span></div>
-    <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking.</p>
+    <p class="sec-desc screen-only">Section boundaries from loudness-novelty peaks. Click any section to expand its own instrument ranking and dynamic marking. Press Space to pause playback.</p>
     <p class="sec-desc print-only">Section boundaries from loudness-novelty peaks, with instrument rankings, playing techniques, and dynamic markings for each section.</p>
     <div id="sectionList"></div>
   </section>
@@ -471,6 +472,13 @@ sectionAudio.addEventListener('timeupdate', playbackTick);
 sectionAudio.addEventListener('ended', updatePlayers);
 sectionAudio.addEventListener('loadedmetadata', updatePlayers);
 sectionAudio.addEventListener('volumechange', updatePlayers);
+window.addEventListener('keydown', event => {
+  if (event.key !== ' ' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || sectionAudio.paused || event.target.isContentEditable
+      || event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')) return;
+  event.preventDefault();
+  sectionAudio.pause();
+});
 sectionAudio.addEventListener('error', () => {
   updatePlayers();
   document.querySelectorAll('.player-message').forEach(message => {
@@ -535,6 +543,48 @@ dropZone.addEventListener('drop', e => {
 
 let analyzing = false;
 
+function analysisStorage(mode, record){
+  return new Promise((resolve, reject) => {
+    const opening = window.indexedDB.open('sonic-microscopy', 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('analysis');
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      db.onversionchange = () => db.close();
+      try {
+        const transaction = db.transaction('analysis', mode);
+        const store = transaction.objectStore('analysis');
+        const request = mode === 'readonly' ? store.get('last') : store.put(record, 'last');
+        transaction.oncomplete = () => { db.close(); resolve(request.result); };
+        transaction.onabort = () => { db.close(); reject(transaction.error); };
+      } catch (error){
+        db.close();
+        reject(error);
+      }
+    };
+  });
+}
+
+async function restoreLastAnalysis(){
+  try {
+    const saved = await analysisStorage('readonly');
+    if (!saved || analyzing || currentResult) return;
+    const { result, audio } = saved;
+    if (!result || typeof result.file !== 'string' || !Array.isArray(result.sections)
+        || !Array.isArray(result.dynamics_curve) || !result.dynamics_curve.length
+        || !(audio instanceof Blob))
+      throw new Error('Saved analysis is incomplete');
+    try { render(result, audio); }
+    catch (error){ currentResult = null; throw error; }
+    $('persistenceNote').textContent = 'Last analysis restored from this browser, including audio for section playback.';
+  } catch {
+    if (analyzing || currentResult) return;
+    $('report').style.display = 'none';
+    $('emptyState').style.display = 'block';
+    $('persistenceNote').textContent = 'The saved analysis could not be restored. Analyze a file to start again. Browser storage may be unavailable.';
+  }
+}
+
 async function runAnalysis(file){
   if (analyzing) return;
   analyzing = true;
@@ -558,6 +608,13 @@ async function runAnalysis(file){
     });
     if (!res.ok) throw new Error(data.error || res.statusText);
     render(data, file);
+    $('persistenceNote').textContent = 'Saving report and audio in this browser…';
+    try {
+      await analysisStorage('readwrite', { result: data, audio: file });
+      $('persistenceNote').textContent = 'Report and audio saved in this browser for your next visit.';
+    } catch {
+      $('persistenceNote').textContent = 'Report ready, but this browser could not save the report and audio. An older analysis may appear next time. Keep the original audio and export a PDF to keep this report.';
+    }
     $('progressWrap').style.display = 'none';
     setStatus('idle', false);
   } catch (err){
@@ -762,6 +819,8 @@ window.addEventListener('scroll', ()=>{
     if (sec && sec.getBoundingClientRect().top < offset) cur = a; });
   navLinks.forEach(a=>a.classList.toggle('active', a===cur));
 }, {passive:true});
+
+const restoration = restoreLastAnalysis();
 </script>
 </body>
 </html>
