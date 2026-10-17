@@ -197,14 +197,6 @@ section{margin-bottom:80px}
 .key-cand .bar-track{height:5px;background:var(--bg2);border-radius:99px;margin-top:10px;overflow:hidden}
 .key-cand .bar{height:100%;background:var(--accent2)}
 
-/* about */
-.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:800px){.about-grid{grid-template-columns:1fr}}
-.about-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
-.about-card h4{font-family:var(--serif);font-size:18px;margin-bottom:10px;color:var(--accent2)}
-.about-card p{font-size:13.5px;color:var(--muted)}
-.about-card code{font-family:var(--mono);font-size:12px;color:var(--accent)}
-
 /* empty state */
 .empty{max-width:1180px;margin:0 auto;padding:30px 32px 100px;text-align:center;color:var(--faint)}
 .empty .big{font-family:var(--serif);font-size:24px;color:var(--muted);margin-bottom:8px}
@@ -238,7 +230,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   .sec-desc{font-size:10pt;max-width:none;margin-bottom:14pt;break-after:avoid}
   .model-tag{font-size:8pt}
   .dyn-chart,.chord-timeline{padding:14pt;border-radius:10pt}
-  .fam-block,.inst-row,.art-term,.key-cand,.about-card,summary{break-inside:avoid}
+  .fam-block,.inst-row,.art-term,.key-cand,summary{break-inside:avoid}
   .inst-name{overflow-wrap:anywhere}
   .section-band{overflow:visible;margin-bottom:12pt}
   .section-band summary{padding:12pt;gap:10pt;break-after:avoid}
@@ -251,8 +243,6 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   .chord-track{min-width:0;width:100%;height:44pt}
   .chord-seg .name{font-size:10pt}
   .key-cands{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .about-grid{grid-template-columns:1fr}
-  .about-card{padding:14pt}
   footer{padding:12pt 0 0;font-size:8pt}
 }
 </style>
@@ -269,7 +259,6 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <a href="#meter">Meter</a>
     <a href="#chords">Harmony</a>
     <a href="#dynamics">Dynamics</a>
-    <a href="#about">Models</a>
   </nav>
   <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">idle</span></div>
 </header>
@@ -367,19 +356,6 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     </div>
   </section>
 
-  <section id="about">
-    <div class="sec-title"><span class="num">07</span><h3>Models &amp; method</h3></div>
-    <div class="about-grid">
-      <div class="about-card">
-        <h4>Instrument recognition — BEATs + EfficientAT ensemble</h4>
-        <p>Two AudioSet-trained taggers fused by rank: <code>BEATs_iter3+ (AS2M cpt2)</code> (~98% mAP-class transformer) and <code>EfficientAT mn40</code> (distilled MobileNetV3). CLAP (<code>clap-htsat-unfused</code>) adds zero-shot open-vocabulary scoring for traditional instruments used in contemporary production (Tabla, Kalimba, Guzheng…). Instruments are scored globally and per section.</p>
-      </div>
-      <div class="about-card">
-        <h4>Musical features — librosa DSP</h4>
-        <p>Dynamics from RMS envelopes, key from chroma + Krumhansl profiles, time signature from repeating beat accents, chords from chroma-CQT template matching, techniques from HPSS percussive ratio + onset statistics, sections from loudness-novelty peaks. All classical signal processing, fully deterministic.</p>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · analysis runs on the app server</footer>
