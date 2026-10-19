@@ -366,7 +366,7 @@ const $ = id => document.getElementById(id);
 let currentResult = null;
 let printState = null;
 const sectionAudio = $('sectionAudio');
-let audioUrl = null, activeSection = null, playbackFrame = null;
+let audioUrl = null, activeSection = null, selectedSection = null, playbackFrame = null;
 
 function audioTime(seconds){
   const value = Math.max(0, Math.floor(seconds));
@@ -375,7 +375,7 @@ function audioTime(seconds){
 
 function setAudioFile(file){
   sectionAudio.pause();
-  activeSection = null;
+  activeSection = selectedSection = null;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(file);
   sectionAudio.src = audioUrl;
@@ -409,6 +409,7 @@ function updatePlayers(){
 
 async function playSection(index){
   if (!audioUrl || sectionAudio.readyState < 1) return;
+  selectedSection = index;
   if (activeSection === index && !sectionAudio.paused){ sectionAudio.pause(); return; }
   const section = currentResult.sections[index];
   if (activeSection !== index){ sectionAudio.pause(); activeSection = index; sectionAudio.currentTime = section.start; }
@@ -425,7 +426,7 @@ async function playSection(index){
 
 function restartSection(index){
   if (!audioUrl || sectionAudio.readyState < 1) return;
-  activeSection = index;
+  activeSection = selectedSection = index;
   sectionAudio.currentTime = currentResult.sections[index].start;
   updatePlayers();
 }
@@ -451,18 +452,24 @@ sectionAudio.addEventListener('loadedmetadata', updatePlayers);
 sectionAudio.addEventListener('volumechange', updatePlayers);
 window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
+  const inPlayer = event.target.closest('.section-player');
+  const sectionIndex = selectedSection === null ? activeSection : selectedSection;
   if (![' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm'].includes(key)
       || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-      || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || activeSection === null
+      || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || sectionIndex === null
       || event.target.isContentEditable
-      || (event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')
-        && !(key === ' ' && event.target.closest('input[type=range]')))) return;
+      || (event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]') && !inPlayer)) return;
   event.preventDefault();
   if (key === ' '){
-    if (!event.repeat) playSection(activeSection);
+    if (!event.repeat) playSection(sectionIndex);
   }
   else if (key === 'arrowleft' || key === 'arrowright'){
-    const section = currentResult.sections[activeSection];
+    const section = currentResult.sections[sectionIndex];
+    if (activeSection !== sectionIndex){
+      sectionAudio.pause();
+      activeSection = sectionIndex;
+      sectionAudio.currentTime = section.start;
+    }
     sectionAudio.currentTime = Math.min(section.end, Math.max(section.start, sectionAudio.currentTime + (key === 'arrowleft' ? -5 : 5)));
   } else if (key === 'm'){
     if (!event.repeat) sectionAudio.muted = !sectionAudio.muted;
@@ -482,19 +489,26 @@ sectionAudio.addEventListener('error', () => {
 function bindSectionPlayers(){
   document.querySelectorAll('.section-player').forEach((player, index) => {
     const section = currentResult.sections[index];
+    player.addEventListener('pointerdown', () => { selectedSection = index; });
+    player.addEventListener('focusin', () => { selectedSection = index; });
     player.querySelector('.section-play').addEventListener('click', () => playSection(index));
     player.querySelector('.section-restart').addEventListener('click', () => restartSection(index));
     player.querySelector('.section-seek').addEventListener('input', event => {
+      selectedSection = index;
       if (activeSection !== index){ sectionAudio.pause(); activeSection = index; }
       sectionAudio.currentTime = section.start + Math.min(section.end-section.start, Math.max(0, Number(event.target.value)));
       playbackTick();
     });
     player.querySelector('.section-volume').addEventListener('input', event => {
+      selectedSection = index;
       sectionAudio.volume = Number(event.target.value);
       sectionAudio.muted = false;
     });
     player.closest('details').addEventListener('toggle', event => {
-      if (!event.target.open && activeSection === index) sectionAudio.pause();
+      if (!event.target.open){
+        if (activeSection === index) sectionAudio.pause();
+        if (selectedSection === index) selectedSection = null;
+      }
     });
   });
   updatePlayers();
@@ -659,7 +673,7 @@ function familyGroups(container, groups){
 
 function render(d, file){
   sectionAudio.pause();
-  activeSection = null;
+  activeSection = selectedSection = null;
   if (file) setAudioFile(file);
   currentResult = d;
   $('emptyState').style.display = 'none';

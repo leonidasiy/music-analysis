@@ -177,6 +177,7 @@ async function run() {
   const reopened = createFrontend(storage);
   const restoredPlayers = fixture.sections.map((_, index) => ({
     querySelector: selector => reopened.element(`restored-${index}:${selector}`),
+    addEventListener() {},
     closest: () => reopened.element(`restored-details-${index}`),
     classList: { toggle() {} },
   }));
@@ -231,6 +232,7 @@ async function run() {
 
   const players = [0, 1].map(index => ({
     querySelector(selector) { return element(`player-${index}:${selector}`); },
+    addEventListener(name, callback) { events.set(`player-${index}:${name}`, callback); },
     closest() { return element(`details-${index}`); },
     classList: { toggle(name, enabled) { this[name] = enabled; } },
   }));
@@ -278,7 +280,7 @@ async function run() {
   events.get('keydown')(keyEvent(' ', { repeat: true }));
   assert.equal(audio.paused, true, 'holding Space does not repeatedly toggle playback');
   assert.equal(prevented, beforeRepeat + 1, 'held Space does not scroll the page');
-  vm.runInContext('activeSection = null', context);
+  vm.runInContext('activeSection = selectedSection = null', context);
   const beforeNoSelection = prevented;
   events.get('keydown')(space);
   assert.equal(audio.paused, true, 'Space does nothing when no section is selected');
@@ -291,7 +293,9 @@ async function run() {
   assert.equal(audio.currentTime, 10, 'Space at the section end restarts the selected section');
   events.get('keydown')(space);
   assert.equal(audio.paused, true, 'Space pauses after restarting from the section end');
-  const seekSpace = keyEvent(' ', { target: { closest: selector => selector === 'input[type=range]' || selector.startsWith('input,') ? {} : null } });
+  const seekTarget = { closest: selector => selector === '.section-player' ? players[0]
+    : selector === 'input[type=range]' || selector.startsWith('input,') ? {} : null };
+  const seekSpace = keyEvent(' ', { target: seekTarget });
   const beforeSeekSpace = prevented;
   events.get('keydown')(seekSpace);
   await new Promise(resolve => setImmediate(resolve));
@@ -300,9 +304,29 @@ async function run() {
   assert.equal(prevented, beforeSeekSpace + 1, 'Space on the seek bar prevents page scrolling');
   events.get('keydown')(seekSpace);
   assert.equal(audio.paused, true, 'Space on the seek bar pauses playback');
-  const beforeRangeArrow = [audio.currentTime, audio.paused, prevented];
+  audio.currentTime = 15;
+  const beforeRangeArrow = prevented;
   events.get('keydown')(keyEvent('ArrowLeft', { target: seekSpace.target }));
-  assert.deepEqual([audio.currentTime, audio.paused, prevented], beforeRangeArrow, 'range arrow keys keep native seeking behavior');
+  assert.equal(audio.currentTime, 10, 'range arrow shortcut seeks the selected section');
+  assert.equal(audio.paused, true, 'range arrow shortcut does not start playback');
+  assert.equal(prevented, beforeRangeArrow + 1, 'range arrow shortcut prevents native slider movement');
+  const resetTarget = { closest: selector => selector === '.section-player' ? players[0]
+    : selector === '.section-player button' || selector.startsWith('input, textarea') ? {} : null };
+  events.get('player-0:pointerdown')();
+  events.get('player-0:.section-restart:click')();
+  assert.equal(audio.currentTime, 10, 'clicking reset selects and restarts its section');
+  audio.volume = 0.5;
+  events.get('keydown')(keyEvent('ArrowRight', { target: resetTarget }));
+  assert.equal(audio.currentTime, 15, 'arrow shortcuts work after clicking reset');
+  events.get('keydown')(keyEvent('ArrowUp', { target: resetTarget }));
+  assert.equal(audio.volume, 0.55, 'volume shortcuts work after clicking reset');
+  events.get('keydown')(keyEvent('m', { target: resetTarget }));
+  assert.equal(audio.muted, true, 'mute shortcut works after clicking reset');
+  events.get('keydown')(keyEvent(' ', { target: resetTarget }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.paused, false, 'Space starts playback after clicking reset');
+  audio.pause();
+  audio.muted = false;
   const shortcut = (key, override) => keyEvent(key, override);
   audio.currentTime = 11;
   events.get('keydown')(shortcut('ArrowLeft'));
@@ -360,7 +384,7 @@ async function run() {
 
   // No shortcut should consume the key or mutate playback until the player is usable and selected.
   const unselected = { key: 'ArrowRight', target: { closest: () => null }, preventDefault() { prevented++; } };
-  vm.runInContext('activeSection = null', context);
+  vm.runInContext('activeSection = selectedSection = null', context);
   const beforeUnselected = [audio.currentTime, audio.volume, audio.muted, prevented];
   events.get('keydown')(unselected);
   assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], beforeUnselected, 'shortcuts are ignored without a selected section');
