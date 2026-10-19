@@ -10,7 +10,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY requirements.txt .
-# Use CPU wheels on both Oracle ARM and ordinary x86 Linux hosts.
+# Use CPU wheels on ARM64 and x86-64 Linux hosts.
 RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
         torch==2.14.1 torchaudio==2.11.0 torchvision==0.29.1 \
     && python -m pip install --no-cache-dir -r requirements.txt gunicorn==26.2.0

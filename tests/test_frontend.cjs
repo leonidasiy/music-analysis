@@ -254,7 +254,8 @@ async function run() {
     { key: 'Enter' }, { defaultPrevented: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
     { target: { isContentEditable: true, closest: () => null } },
     ...['input', 'textarea', 'select', 'button', 'summary', 'a[href]', '[role="button"]', '[role="textbox"]']
-      .map(tag => ({ target: { closest: selector => selector.includes(tag) ? {} : null } })),
+      .map(tag => ({ target: { closest: selector => tag === 'input'
+        ? selector.startsWith('input,') ? {} : null : selector.includes(tag) ? {} : null } })),
   ]) events.get('keydown')({ ...space, ...override });
   assert.equal(audio.paused, false, 'typing, control activation, modifier shortcuts, and other keys keep their behavior');
   assert.equal(prevented, 0);
@@ -290,6 +291,18 @@ async function run() {
   assert.equal(audio.currentTime, 10, 'Space at the section end restarts the selected section');
   events.get('keydown')(space);
   assert.equal(audio.paused, true, 'Space pauses after restarting from the section end');
+  const seekSpace = keyEvent(' ', { target: { closest: selector => selector === 'input[type=range]' || selector.startsWith('input,') ? {} : null } });
+  const beforeSeekSpace = prevented;
+  events.get('keydown')(seekSpace);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(audio.paused, false, 'Space on the section seek bar starts its selected section');
+  assert.equal(audio.currentTime, 10, 'Space on the seek bar restarts at the section start');
+  assert.equal(prevented, beforeSeekSpace + 1, 'Space on the seek bar prevents page scrolling');
+  events.get('keydown')(seekSpace);
+  assert.equal(audio.paused, true, 'Space on the seek bar pauses playback');
+  const beforeRangeArrow = [audio.currentTime, audio.paused, prevented];
+  events.get('keydown')(keyEvent('ArrowLeft', { target: seekSpace.target }));
+  assert.deepEqual([audio.currentTime, audio.paused, prevented], beforeRangeArrow, 'range arrow keys keep native seeking behavior');
   const shortcut = (key, override) => keyEvent(key, override);
   audio.currentTime = 11;
   events.get('keydown')(shortcut('ArrowLeft'));
@@ -364,7 +377,8 @@ async function run() {
   vm.runInContext('activeSection = 0', context);
   for (const override of [{ isComposing: true }, { defaultPrevented: true }, { altKey: true }, { ctrlKey: true }, { metaKey: true }, { shiftKey: true },
     ...['input', 'textarea', 'select', 'button', 'summary', 'a[href]', '[role="button"]', '[role="textbox"]']
-      .map(tag => ({ target: { closest: selector => selector.includes(tag) ? {} : null } }))]) {
+      .map(tag => ({ target: { closest: selector => tag === 'input'
+        ? selector.startsWith('input,') ? {} : null : selector.includes(tag) ? {} : null } }))]) {
     const before = [audio.currentTime, audio.volume, audio.muted, prevented];
     events.get('keydown')(shortcut(override.key || 'ArrowRight', override));
     assert.deepEqual([audio.currentTime, audio.volume, audio.muted, prevented], before, `shortcut ignored for ${override.isComposing ? 'IME' : override.key === 'm' ? 'repeated M' : 'focused control'}`);

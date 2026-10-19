@@ -455,7 +455,8 @@ window.addEventListener('keydown', event => {
       || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || activeSection === null
       || event.target.isContentEditable
-      || event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')) return;
+      || (event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]')
+        && !(key === ' ' && event.target.closest('input[type=range]')))) return;
   event.preventDefault();
   if (key === ' '){
     if (!event.repeat) playSection(activeSection);
