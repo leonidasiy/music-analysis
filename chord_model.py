@@ -13,7 +13,6 @@ import math
 import librosa
 import numpy as np
 import torch
-from harte.harte import Harte
 from torch import nn
 from torchaudio.models import Conformer
 
@@ -25,7 +24,6 @@ CHUNK_SAMPLES = int(SAMPLE_RATE * CHUNK_SECONDS)
 THRESHOLD = 0.5
 MIN_CHORD_SECONDS = 0.5
 _NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-_INTERVALS = ("1", "b9", "9", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7")
 _MODEL: nn.Module | None = None
 
 _EXPECTED_HPARAMS = {
@@ -199,29 +197,14 @@ def _cqt_features(chunk: np.ndarray) -> torch.Tensor:
 
 
 def _decode_chord(root: int, bass: int, chord: np.ndarray, threshold: float = THRESHOLD) -> str:
-    """Decode one frame using ACE's root-relative Harte chord convention."""
+    """Emit major/minor only; X is unsupported harmony, N is model no-chord."""
     if root == 12:
         return "N"
-
-    bass_degree = ""
-    if bass != 12 and bass != root:
-        bass_degree = f"/{_INTERVALS[(bass - root) % 12]}"
-
-    chord_degrees = []
-    for interval in np.flatnonzero(np.roll(chord, -root) > threshold):
-        if interval >= 12:
-            return "N"
-        chord_degrees.append(_INTERVALS[int(interval)])
-
-    suffix = f":({','.join(chord_degrees)})" if chord_degrees else ""
-    if ("1,3" in suffix or "1,b3" in suffix) and "5" not in suffix:
-        suffix = suffix.replace(")", ",5)")
-    label = f"{_NOTE_NAMES[root]}{suffix}{bass_degree}"
-    if ":/" in label:
-        label = label.replace(":/", ":maj/")
-    if label.endswith(":"):
-        label += "maj"
-    return Harte(label).prettify()
+    notes = np.roll(chord, -root) > threshold
+    # Keep the existing missing-fifth tolerance, but never force sus/dim/aug into major/minor.
+    if not notes[0] or notes[3] == notes[4] or notes[6] or notes[8]:
+        return "X"
+    return f"{_NOTE_NAMES[root]}:{'maj' if notes[4] else 'min'}"
 
 
 def _remove_short_chords(

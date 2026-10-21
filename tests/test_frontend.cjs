@@ -22,7 +22,7 @@ function createFrontend(indexedDB){
       pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
       addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, focus() {}, scrollIntoView() {},
       classList: { add() {}, remove() {}, toggle() {} },
-      clientWidth: 600, scrollLeft: 0, offsetWidth: 160, offsetHeight: 30,
+      clientWidth: 600, scrollLeft: 0, scrollTop: 0, offsetWidth: 160, offsetHeight: 30,
       getBoundingClientRect() { return { left: 20, top: 200, width: 600 }; },
       getContext: () => new Proxy({}, { get: (_, name) => name === 'createLinearGradient'
         ? () => ({ addColorStop() {} }) : () => {} }),
@@ -487,7 +487,10 @@ async function run() {
   pilot.element('sectionAudio').readyState = 1;
   vm.runInContext('activeSection = selectedSection = 0;', pilot.context);
   pilot.events.get('timedChordTrack:click')({ target: { closest: () => ({ dataset: { chordIndex: '1' } }) } });
-  assert.equal(vm.runInContext('activeSection', pilot.context), -1, 'chord selection switches to full recording bounds');
+  assert.equal(vm.runInContext('activeSection', pilot.context), 'chord:1', 'chord selection switches to its looping interval');
+  assert.equal(pilot.element('chordInterval1').open, true, 'selection opens that chord’s own player');
+  assert.match(pilot.element('chordPlayers').innerHTML, /id="chordPlayer0" data-chord-index="0"/);
+  assert.match(pilot.element('chordPlayers').innerHTML, /id="chordPlayer1" data-chord-index="1"/);
   assert.equal(pilot.element('sectionAudio').currentTime, 2);
   assert.equal(JSON.stringify(timed), original, 'selection leaves predictions unchanged');
   assert.match(pilot.element('keyfacts').innerHTML, /^\s*<div class="fact"><div class="k">Time signature/);
@@ -551,11 +554,16 @@ async function run() {
   vm.runInContext('render(noChord)', pilot.context);
   for (const track of ['timedChordTrack', 'chordTrack']) {
     const html = pilot.element(track).innerHTML;
-    assert.match(html, /--chord-color:#fff/);
-    assert.match(html, /<span class="name"><\/span>/, 'no chord is an empty white rectangle');
+    assert.match(html, /--chord-color:var\(--bg2\)/);
+    assert.match(html, /<span class="name"><\/span>/, 'no chord is an empty muted rectangle');
     assert.match(html, /data-chord-tooltip="No chord · /, 'empty rectangle keeps its accessible interval');
   }
   assert.equal(parseFloat(pilot.element('timedChordTrack').style.width), 560, 'tiny no-chord gap does not overzoom the default view');
+  pilot.context.unknownChord = {...timed, chords:[{chord:'X',start:0,dur:8}]};
+  vm.runInContext('render(unknownChord)', pilot.context);
+  assert.match(pilot.element('timedChordTrack').innerHTML, /data-chord-tooltip="Unclear · 0.00–8.00s"/);
+  assert.match(pilot.element('timedChordTrack').innerHTML, /<span class="name">Unclear<\/span>/);
+  assert.notEqual(pilot.context.chordColor('N'), pilot.context.chordColor('X'), 'unsupported harmony is distinct from no chord');
   {
     const viewport = pilot.element('chordTrackViewport');
     Object.defineProperty(viewport, 'clientWidth', {configurable:true, get() {return this.hidden ? 0 : 600;}});
@@ -716,6 +724,87 @@ async function run() {
     assert.equal(Number(harmony.querySelector('.section-seek').max), 12, 'new recording uses its current duration');
     whole.events.get('harmony:.section-seek:input')({target:{value:'99'}});
     assert.equal(audio.currentTime, 12, 'bound controls cannot retain the previous recording range');
+  }
+
+  {
+    const loop = createFrontend();
+    loop.context.report = {...fixture, duration_s:8, sections:[{...fixture.sections[0],start:0,end:8}], chords:[
+      {chord:'C:maj',start:0,dur:1.25}, {chord:'X',start:1.25,dur:2.75}, {chord:'N',start:4,dur:4},
+    ]};
+    loop.context.audioFile = new File(['audio'], 'loops.wav');
+    const section = loop.element('sectionPlayer');
+    const harmony = loop.element('harmonyPlayer');
+    const chordPlayers = [0,1,2].map(index => loop.element('chordPlayer'+index));
+    for (const [index, player] of [section, harmony, ...chordPlayers].entries()){
+      player.id = index === 0 ? 'sectionPlayer' : index === 1 ? 'harmonyPlayer' : 'chordPlayer'+(index-2);
+      player.dataset = index >= 2 ? {chordIndex:String(index-2)} : {};
+      player.querySelector = selector => loop.element(player.id+':'+selector);
+      player.closest = () => loop.element(player.id+'Details');
+    }
+    loop.context.document.querySelectorAll = selector => selector === '.section-player'
+      ? [section, harmony, ...chordPlayers] : [];
+    vm.runInContext('render(report, audioFile)', loop.context);
+    const audio = loop.element('sectionAudio');
+    assert.equal(chordPlayers[0].querySelector('.section-play').disabled, true);
+    loop.context.selectChord(0);
+    audio.readyState = 1; audio.duration = 8;
+    loop.events.get('sectionAudio:loadedmetadata')();
+    assert.equal(chordPlayers[0].querySelector('.section-play').disabled, false);
+    assert.equal(chordPlayers[0].querySelector('.player-time').textContent, '0.00s / 1.25s');
+    await loop.context.playSection('chord:0');
+    audio.currentTime = 1.26;
+    loop.context.playbackTick();
+    assert.equal(audio.currentTime, 0, 'playing chord returns to its own start at its end');
+    assert.equal(audio.paused, false, 'loop continues playing');
+    audio.currentTime = .6;
+    await loop.context.playSection('chord:0');
+    assert.equal(audio.paused, true);
+    await loop.context.playSection('chord:0');
+    assert.equal(audio.currentTime, .6, 'pause/resume retains position within the interval');
+    await loop.context.playSection('chord:1');
+    assert.equal(audio.currentTime, 1.25, 'another chord starts at its own beginning');
+    assert.equal(chordPlayers[0].querySelector('.section-play').attributes['aria-pressed'], 'false');
+    audio.currentTime = 4;
+    loop.context.playbackTick();
+    assert.equal(audio.currentTime, 1.25, 'nonzero loop start is preserved');
+    const key = key => ({key, target:{closest:selector => selector === '.section-player' ? chordPlayers[1] : null}, preventDefault(){}});
+    loop.events.get('keydown')(key('ArrowRight'));
+    assert.equal(audio.currentTime, 1.25, 'keyboard seeking stays within a playing loop');
+    loop.events.get('keydown')(key(' '));
+    assert.equal(audio.paused, true);
+    loop.events.get('chordPlayer1:.section-seek:input')({target:{value:'99'}});
+    assert.equal(audio.currentTime, 4, 'paused seek clamps to interval end without starting playback');
+    loop.events.get('keydown')(key(' '));
+    assert.equal(audio.currentTime, 1.25, 'play at the end restarts the loop');
+    loop.events.get('chordPlayer1:.section-restart:click')();
+    assert.equal(audio.currentTime, 1.25);
+    loop.events.get('chordPlayer1:.section-volume:input')({target:{value:'.4'}});
+    assert.equal(audio.volume, .4);
+    loop.events.get('keydown')({key:'ArrowDown', target:{closest:selector => selector === '#chordPlayers' ? {} : null},
+      preventDefault(){throw new Error('The interval list must keep native keyboard scrolling');}});
+    assert.equal(audio.volume, .4);
+    loop.events.get('chordPlayer0Details:toggle')({target:{open:false}});
+    assert.equal(audio.paused, false, 'closing another chord does not interrupt the active loop');
+    loop.events.get('chordPlayer1Details:toggle')({target:{open:false}});
+    assert.equal(audio.paused, true, 'closing the active interval stops playback');
+    await loop.context.playSection('chord:2');
+    audio.currentTime = 8; audio.paused = true; audio.ended = true;
+    loop.events.get('sectionAudio:ended')();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(audio.currentTime, 4, 'the last interval loops even at the native audio end');
+    assert.equal(audio.paused, false);
+    audio.ended = false;
+    await loop.context.playSection(-1);
+    audio.currentTime = 5;
+    loop.context.playbackTick();
+    assert.equal(audio.currentTime, 5, 'full recording playback releases the chord loop');
+    await loop.context.playSection(0);
+    audio.currentTime = 8;
+    loop.context.playbackTick();
+    assert.equal(audio.paused, true, 'ordinary section playback still stops at its boundary');
+    audio.play = async () => {throw new Error('codec failure');};
+    await loop.context.playSection('chord:0');
+    assert.match(chordPlayers[0].querySelector('.player-message').textContent, /Playback failed/);
   }
 
   const players = [0, 1].map(index => ({

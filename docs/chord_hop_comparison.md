@@ -1,5 +1,10 @@
 # Chord CQT-hop comparison — 2026-10-21
 
+Subsequent local change: decoding is now limited to major/minor plus unclear
+and no-chord states. This historical comparison used native richer labels;
+its scores do not measure the reduced decoder. See the
+[seventh-chord limitation and decision](chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).
+
 The fixed 60-recording local comparison supports retaining a **2,048-sample CQT
 hop** in `chord_model.py`. Performed-reference triad agreement improves from
 46.1629% to **55.7723%**, a 9.6094 percentage-point or **20.8162% relative** gain.

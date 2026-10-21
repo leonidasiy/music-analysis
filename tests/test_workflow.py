@@ -194,8 +194,9 @@ class ChordProgressionTests(unittest.TestCase):
         self.assertEqual(result['status'], 'no_repeat')
 
     def test_silence_and_nonrepeating_harmony(self):
-        for labels in ([], ['N'], ['Cmaj', 'Gmaj', 'Amin'],
-                       ['Cmaj', 'N', 'Gmaj', 'Cmaj', 'N', 'Gmaj']):
+        for labels in ([], ['N'], ['X'], ['N', 'X', 'X', 'N'], ['Cmaj', 'Gmaj', 'Amin'],
+                       ['Cmaj', 'N', 'Gmaj', 'Cmaj', 'N', 'Gmaj'],
+                       ['Cmaj', 'X', 'Gmaj', 'Cmaj', 'X', 'Gmaj']):
             runs = self.runs(labels, [2] * len(labels))
             self.assertEqual(analyzer._main_chord_progression(runs, 12)['chords'], [])
         result = analyzer._main_chord_progression(self.runs(['Cmaj'], [20]), 20)

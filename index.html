@@ -166,6 +166,7 @@ section{margin-bottom:80px}
 .harmony-subsection{margin-top:30px;min-width:0}
 .harmony-subsection h4{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:10px}
 .harmony-subsection .sec-desc{margin-bottom:16px}
+#chordPlayers{max-height:420px;overflow-y:auto;margin-top:14px;overscroll-behavior-y:contain}
 .chord-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chord-controls button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
 .chord-controls button:disabled{opacity:.4;cursor:default}
@@ -179,7 +180,7 @@ section{margin-bottom:80px}
 .chord-seg:hover{filter:brightness(1.3)}
 .chord-seg .name{font-family:var(--serif);font-size:14px;white-space:nowrap;padding:0 8px}
 .timed-chord{border:0;border-right:2px solid var(--bg);cursor:pointer;padding:0;margin:0;border-radius:0}
-.chord-seg:focus-visible,.chord-timeline:focus-visible,.chord-controls button:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px}
+.chord-seg:focus-visible,.chord-timeline:focus-visible,.chord-controls button:focus-visible,#chordPlayers:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px}
 .timed-chord[aria-pressed="true"]{box-shadow:inset 0 -4px var(--accent2)}
 #chordTooltip{position:fixed;z-index:60;max-width:calc(100vw - 24px);background:var(--bg2);color:var(--ink);border:1px solid var(--accent2);border-radius:7px;padding:6px 10px;font:12px var(--mono);pointer-events:none;overflow-wrap:anywhere}
 
@@ -348,7 +349,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="chords">
     <div class="sec-title"><span class="num">04</span><h3>Harmony</h3>
       <span class="model-tag">Consonance-ACE</span></div>
-    <p class="sec-desc screen-only">Click a chord to seek. Hover or focus to see its time interval.</p>
+    <p class="sec-desc screen-only">Select a chord for its looping player. Hover or focus to see its interval.</p>
     <audio id="sectionAudio" preload="metadata" hidden></audio>
     <div class="section-player harmony-player" id="harmonyPlayer">
       <button type="button" class="section-play" aria-label="Play recording" disabled>▶</button>
@@ -373,6 +374,7 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
         <div class="chord-track" id="timedChordTrack" aria-label="Estimated chord timeline"></div>
       </div>
       <p class="player-help" id="chordMessage" role="status" aria-live="polite"></p>
+      <div id="chordPlayers" class="screen-only" role="region" aria-label="Chord interval players" tabindex="0"></div>
     </div>
     <div class="harmony-subsection" aria-labelledby="progressionTitle">
       <h4 id="progressionTitle">Recurring progression</h4>
@@ -431,20 +433,33 @@ function setAudioFile(file){
   sectionAudio.load();
 }
 
-// -1 selects the full recording; nonnegative indices select bounded sections.
+// -1 selects the recording, numbers select sections, chord: indices select looping intervals.
 function playbackRange(index){
+  if (typeof index === 'string'){
+    const run = timedChords()[Number(index.slice(6))];
+    return {start: run.start, end: Math.min(run.start + run.dur, chordTimelineDuration(),
+      Number.isFinite(sectionAudio.duration) ? sectionAudio.duration : Infinity)};
+  }
   return index === -1
     ? { start: 0, end: Number.isFinite(sectionAudio.duration) ? sectionAudio.duration : chordTimelineDuration() }
     : currentResult.sections[index];
 }
 function playbackPlayer(index){
+  if (typeof index === 'string') return $('chordPlayer'+index.slice(6));
   return index === -1 ? $('harmonyPlayer') : document.querySelectorAll('.section-player')[index];
+}
+function playbackIndex(player, index){
+  return player.id === 'harmonyPlayer' ? -1
+    : player.dataset?.chordIndex !== undefined ? 'chord:'+player.dataset.chordIndex : index;
+}
+function playerTime(seconds, index){
+  return typeof index === 'string' ? seconds.toFixed(2)+'s' : audioTime(seconds);
 }
 
 function updatePlayers(){
   if (!currentResult) return;
   document.querySelectorAll('.section-player').forEach((player, index) => {
-    if (player.id === 'harmonyPlayer') index = -1;
+    index = playbackIndex(player, index);
     const section = playbackRange(index);
     const duration = section.end - section.start;
     const elapsed = activeSection === index ? Math.min(duration, Math.max(0, sectionAudio.currentTime-section.start)) : 0;
@@ -455,7 +470,8 @@ function updatePlayers(){
     button.disabled = !available;
     restart.disabled = !available;
     button.textContent = playing ? 'Ⅱ' : '▶';
-    button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + (index === -1 ? ' recording' : ' section '+(index+1)));
+    button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + (index === -1 ? ' recording'
+      : typeof index === 'string' ? ' chord interval '+(Number(index.slice(6))+1) : ' section '+(index+1)));
     button.setAttribute('aria-pressed', String(playing));
     player.classList.toggle('is-active', activeSection === index);
     const seek = player.querySelector('.section-seek');
@@ -463,8 +479,8 @@ function updatePlayers(){
     seek.max = duration;
     seek.value = elapsed;
     seek.style.background = `linear-gradient(to right, var(--accent2) ${(duration > 0 ? elapsed/duration*100 : 0)}%, var(--line) ${(duration > 0 ? elapsed/duration*100 : 0)}%)`;
-    seek.setAttribute('aria-valuetext', audioTime(elapsed) + ' of ' + audioTime(duration));
-    player.querySelector('.player-time').textContent = audioTime(elapsed) + ' / ' + audioTime(duration);
+    seek.setAttribute('aria-valuetext', playerTime(elapsed, index) + ' of ' + playerTime(duration, index));
+    player.querySelector('.player-time').textContent = playerTime(elapsed, index) + ' / ' + playerTime(duration, index);
     player.querySelector('.section-volume').value = sectionAudio.muted ? 0 : sectionAudio.volume;
   });
 }
@@ -495,9 +511,16 @@ function restartSection(index){
 
 function playbackTick(){
   if (activeSection !== null && currentResult){
-    const end = playbackRange(activeSection).end;
-    // shortcut: browser-timed stopping, use decoded audio if sample-accurate cuts become necessary.
-    if (sectionAudio.currentTime >= end){ sectionAudio.pause(); sectionAudio.currentTime = end; }
+    const {start, end} = playbackRange(activeSection);
+    // shortcut: browser-timed bounds can leave a small loop gap; use decoded audio for sample-accurate loops.
+    if (sectionAudio.currentTime >= end){
+      if (typeof activeSection === 'string'){
+        if (!sectionAudio.paused || sectionAudio.ended){
+          sectionAudio.currentTime = start;
+          if (sectionAudio.paused) playSection(activeSection);
+        }
+      } else { sectionAudio.pause(); sectionAudio.currentTime = end; }
+    }
     updatePlayers();
   }
 }
@@ -509,7 +532,7 @@ function animatePlayback(){
 sectionAudio.addEventListener('play', () => { cancelAnimationFrame(playbackFrame); animatePlayback(); });
 sectionAudio.addEventListener('pause', () => { cancelAnimationFrame(playbackFrame); updatePlayers(); });
 sectionAudio.addEventListener('timeupdate', playbackTick);
-sectionAudio.addEventListener('ended', updatePlayers);
+sectionAudio.addEventListener('ended', playbackTick);
 sectionAudio.addEventListener('loadedmetadata', () => {
   updatePlayers();
   if (selectedChord !== null) selectChord(selectedChord);
@@ -522,7 +545,7 @@ window.addEventListener('keydown', event => {
   if (![' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm'].includes(key)
       || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || sectionIndex === null
-      || event.target.closest('.chord-timeline') || event.target.isContentEditable
+      || event.target.closest('.chord-timeline') || (event.target.closest('#chordPlayers') && !inPlayer) || event.target.isContentEditable
       || (event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]') && !inPlayer)) return;
   event.preventDefault();
   if (key === ' '){
@@ -553,8 +576,8 @@ sectionAudio.addEventListener('error', () => {
 
 function bindSectionPlayers(){
   document.querySelectorAll('.section-player').forEach((player, index) => {
+    index = playbackIndex(player, index);
     if (player.id === 'harmonyPlayer'){
-      index = -1;
       if (player.dataset.bound) return;
       player.dataset.bound = 'true';
     }
@@ -795,9 +818,11 @@ function validChordRun(run){
 function chordColor(label){
   let hash = 0;
   for (const char of label) hash = ((hash << 5) - hash + char.charCodeAt(0)) | 0;
-  if (label === 'N') return '--chord-color:#fff';
+  if (label === 'N') return '--chord-color:var(--bg2)';
+  if (label === 'X') return '--chord-color:var(--line)';
   return `--chord-color:hsl(${((hash % 360) + 360) % 360} 35% 25%)`;
 }
+function chordName(label){ return label === 'N' ? 'No chord' : label === 'X' ? 'Unclear' : label; }
 
 const chordZoom = new Map();
 function resetChordZoom(trackId, chords, duration){
@@ -805,7 +830,7 @@ function resetChordZoom(trackId, chords, duration){
   viewport.hidden = !chords.length;
   // No-chord gaps keep their timing but do not drive the label-reading scale.
   const pixelsPerSecond = chords.filter(chord => chord.chord !== 'N').reduce((scale, chord) =>
-    Math.max(scale, (24 + String(chord.chord).length * 11) / chord.dur), 0);
+    Math.max(scale, (24 + chordName(chord.chord).length * 11) / chord.dur), 0);
   const baseWidth = Math.min(16000000, Math.max(viewport.clientWidth - 40, duration * pixelsPerSecond, 1));
   chordZoom.set(trackId, { baseWidth, hasChords: chords.length > 0 });
   track.style.width = baseWidth+'px';
@@ -877,23 +902,42 @@ function renderTimedChords(){
   $('timedChordTrack').innerHTML = timedChords().map((run, index) => {
     if (!validChordRun(run)) return '';
     const end = Math.min(duration, run.start + run.dur);
-    const interval = `${run.chord === 'N' ? 'No chord' : run.chord} · ${run.start.toFixed(2)}–${end.toFixed(2)}s`;
+    const interval = `${chordName(run.chord)} · ${run.start.toFixed(2)}–${end.toFixed(2)}s`;
     return `<button type="button" class="chord-seg timed-chord" data-chord-index="${index}"
-      aria-pressed="${index === selectedChord}" aria-label="${escapeHtml(run.chord === 'N' ? 'No chord' : run.chord)}, ${run.start.toFixed(2)} to ${end.toFixed(2)} seconds"
+      aria-pressed="${index === selectedChord}" aria-controls="chordInterval${index}" aria-label="${escapeHtml(chordName(run.chord))}, ${run.start.toFixed(2)} to ${end.toFixed(2)} seconds"
       aria-describedby="chordTooltip" data-chord-tooltip="${escapeHtml(interval)}"
-      style="flex:0 0 ${100*(end-run.start)/duration}%;${chordColor(run.chord)}"><span class="name">${run.chord === 'N' ? '' : escapeHtml(run.chord)}</span></button>`;
+      style="flex:0 0 ${100*(end-run.start)/duration}%;${chordColor(run.chord)}"><span class="name">${run.chord === 'N' ? '' : escapeHtml(chordName(run.chord))}</span></button>`;
   }).join('');
   $('timedChordTrack').style.display = chords.length ? 'flex' : 'none';
   $('chordMessage').textContent = chords.length ? '' : 'No timed chords available. Reanalyze to estimate them.';
   resetChordZoom('timedChordTrack', chords, duration || 0);
+  $('chordPlayers').innerHTML = timedChords().map((run, index) => {
+    if (!validChordRun(run)) return '';
+    const end = Math.min(duration, run.start + run.dur);
+    return `<details class="section-band chord-interval" id="chordInterval${index}">
+      <summary><span class="sec-label">${escapeHtml(chordName(run.chord))}</span><span class="sec-time">${run.start.toFixed(2)}–${end.toFixed(2)}s</span><span class="sec-top-inst">Loop interval</span></summary>
+      <div class="section-player" id="chordPlayer${index}" data-chord-index="${index}">
+        <button type="button" class="section-play" aria-label="Play chord interval ${index+1}" disabled>▶</button>
+        <button type="button" class="section-restart" aria-label="Restart chord interval ${index+1}" title="Restart interval" disabled>↺</button>
+        <div class="player-main">
+          <div class="player-caption"><span>Loop · ${escapeHtml(chordName(run.chord))}</span><span class="player-time">0.00s / ${(end-run.start).toFixed(2)}s</span></div>
+          <input class="section-seek" type="range" min="0" max="${end-run.start}" step="0.01" value="0" aria-label="Seek within chord interval ${index+1}" disabled>
+          <p class="player-message" role="status" aria-live="polite"></p>
+        </div>
+        <label class="player-volume">Volume<input class="section-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume for chord interval ${index+1}"></label>
+      </div></details>`;
+  }).join('');
 }
 
 function selectChord(index){
   const run = timedChords()[index];
   if (!Number.isInteger(index) || !validChordRun(run)) return;
   selectedChord = index;
+  const details = $('chordInterval'+index), players = $('chordPlayers');
+  details.open = true;
+  players.scrollTop += details.getBoundingClientRect().top - players.getBoundingClientRect().top;
   if (audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error){
-    activeSection = selectedSection = -1;
+    activeSection = selectedSection = 'chord:'+index;
     sectionAudio.currentTime = run.start;
     updatePlayers();
     $('chordMessage').textContent = '';
@@ -1002,14 +1046,14 @@ function render(d, file){
   const totalDur = mainChords.reduce((a,c)=>a+c.dur,0);
   $('chordTrack').style.display = mainChords.length ? 'flex' : 'none';
   $('chordTrack').innerHTML = mainChords.map(c=>`
-    <div class="chord-seg" tabindex="0" role="img" aria-label="${escapeHtml(c.chord === 'N' ? 'No chord' : c.chord)}, ${c.dur.toFixed(1)} seconds per cycle" aria-describedby="chordTooltip" data-chord-tooltip="${escapeHtml(c.chord === 'N' ? 'No chord' : c.chord)} · ${c.dur.toFixed(2)}s per cycle"
+    <div class="chord-seg" tabindex="0" role="img" aria-label="${escapeHtml(chordName(c.chord))}, ${c.dur.toFixed(1)} seconds per cycle" aria-describedby="chordTooltip" data-chord-tooltip="${escapeHtml(chordName(c.chord))} · ${c.dur.toFixed(2)}s per cycle"
          style="flex:0 0 ${100*c.dur/totalDur}%;${chordColor(c.chord)}">
-      <span class="name">${c.chord === 'N' ? '' : escapeHtml(c.chord)}</span>
+      <span class="name">${c.chord === 'N' ? '' : escapeHtml(chordName(c.chord))}</span>
     </div>`).join('');
   resetChordZoom('chordTrack', mainChords, totalDur);
   $('chordSummary').textContent = !progression ? 'Reanalyze this audio to estimate its main progression.'
     : !mainChords.length ? 'No recurring chord progression detected.'
-    : `${mainChords.map(c=>`${c.chord === 'N' ? 'No chord' : c.chord} (${c.dur.toFixed(1)}s)`).join(' → ')} · ${progression.status === 'sustained' ? 'Sustained harmony' : `${progression.repetitions} non-overlapping repetitions`} · ${(progression.coverage*100).toFixed(0)}% of song time`;
+    : `${mainChords.map(c=>`${chordName(c.chord)} (${c.dur.toFixed(1)}s)`).join(' → ')} · ${progression.status === 'sustained' ? 'Sustained harmony' : `${progression.repetitions} non-overlapping repetitions`} · ${(progression.coverage*100).toFixed(0)}% of song time`;
 
   // key — correlation is on a -1..1 scale; 1.0 = perfect profile match = full bar
   $('keyCands').innerHTML = d.key_candidates.map((k,i)=>`

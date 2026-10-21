@@ -3,8 +3,51 @@
 **Review date:** 2026-10-21  
 **Status:** pretrained Consonance-ACE remains in the analysis pipeline; no training or fine-tuning was performed or authorized. This report records the evidence and limits; it is not a legal certification or a general-accuracy claim.
 
-**Latest follow-up:** the completed [hop comparison](chord_hop_comparison.md)
-retains hop 2,048 locally. Current performed triads/tetrads are **55.77%/51.12%**,
+**Vocabulary follow-up:** local decoding now emits major/minor labels only,
+with `X` (displayed **Unclear**) for unsupported harmony and `N` for the model's
+no-chord prediction. Seventh chords, suspensions, extensions and bass inversions
+are no longer emitted as distinct predictions. The pretrained checkpoint is
+unchanged. The scores below describe the earlier native-label decoder; they
+must not be presented as measured accuracy of the reduced vocabulary.
+
+## Preliminary limitation: seventh and extended chords
+
+The latest retained hop-2,048 run's
+[native reference-quality slices](../output/chord-hop-2026-10-21/quality-slices.json)
+show the following duration-weighted tetrad agreement on performed references:
+
+| Reference quality | Recordings containing quality | Labeled seconds | Tetrad agreement |
+| --- | ---: | ---: | ---: |
+| Plain major | 45 | 691.990 | 83.32% |
+| Plain minor | 25 | 210.614 | 81.86% |
+| Major seventh | 16 | 132.124 | 40.75% |
+| Dominant seventh | 28 | 197.865 | 35.16% |
+| Minor seventh | 17 | 122.996 | 17.75% |
+| Half-diminished seventh | 13 | 51.919 | 31.40% |
+| Suspended second | 11 | 46.404 | 0.00% |
+| Suspended fourth | 9 | 24.304 | 5.33% |
+
+These results support omitting seventh detail as well as sus/voicing detail in
+the product. They measure agreement over **reference-labeled time**, not the
+precision of every emitted seventh label. They come from the same inspected
+60-recording, guitar-only corpus, with dependent performances and notation and
+reference-construction limitations; they do not establish mixed-instrument
+accuracy or justify a new universal reliability threshold.
+
+The reduction retains the predicted root and requires a detected root pitch and
+exactly one major/minor third above the existing 0.5 pitch threshold. A detected
+altered fifth, conflicting thirds, or insufficient evidence returns `X` rather
+than forcing a major/minor reading or treating unsupported harmony as no chord.
+The existing missing-fifth tolerance remains. Extensions/inversions are omitted
+when a supported major/minor reading exists, so an actual seventh may be shown
+only as its underlying major/minor chord. `X` is excluded from recurring
+progressions. This sacrifices sometimes-correct seventh information, does not
+repair root or timing errors, and may increase abstention. Simpler labels alone
+are **not evidence of improved recognition accuracy**; historical tetrad scores
+remain preserved and cannot validate the reduced output's seventh recognition.
+
+**Pre-reduction hop follow-up:** the completed [hop comparison](chord_hop_comparison.md)
+retains hop 2,048. Its native-label performed triads/tetrads are **55.77%/51.12%**,
 versus this report's original hop-512 result of 46.16%/40.46%. All 60 cases and
 720 independent score checks complete. The historical model comparison below
 is preserved; six recordings and some reference-quality slices regress in the

@@ -1008,7 +1008,7 @@ def _main_chord_progression(runs, duration):
         occurrences = {}
         for start in range(len(runs) - length + 1):
             phrase = labels[start:start + length]
-            if 'N' in phrase:
+            if 'N' in phrase or 'X' in phrase:
                 continue
             positions = occurrences.setdefault(phrase, [])
             positions.append(start)
@@ -1040,7 +1040,7 @@ def _main_chord_progression(runs, duration):
         if not repeated:
             break
     if best is None:
-        tonal = [r for r in runs if r['chord'] != 'N']
+        tonal = [r for r in runs if r['chord'] not in ('N', 'X')]
         if tonal and len({r['chord'] for r in tonal}) == 1:
             covered = sum(r['dur'] for r in tonal)
             return {'chords': [{'chord': tonal[0]['chord'], 'dur': covered}],
@@ -1341,7 +1341,7 @@ def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
             "lead_instruments": ("Not run: digital silence" if instrument_silence else
                                  "LAION CLAP (clap-htsat-unfused, melody/solo role prompts)"),
             "chords": ("Not run: digital silence" if digital_silence else
-                       "Consonance-ACE pretrained decomposed Conformer (native Harte chord labels)"),
+                       "Consonance-ACE pretrained decomposed Conformer (major/minor reduction; X=unclear, N=no chord)"),
             "dynamics/techniques/key/sections/meter": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty and beat accents)"
         }
     }

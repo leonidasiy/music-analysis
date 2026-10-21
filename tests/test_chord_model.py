@@ -108,12 +108,35 @@ class CqtFeatureTests(unittest.TestCase):
 
 
 class ChordDecodingTests(unittest.TestCase):
-    def test_extension_inversion_and_no_chord(self):
-        chord = np.zeros(12, dtype=np.float32)
-        chord[[0, 4, 7, 11]] = 0.9
-        self.assertEqual(chord_model._decode_chord(0, 0, chord), "C:maj7")
-        self.assertEqual(chord_model._decode_chord(0, 7, chord), "C:maj7/5")
-        self.assertEqual(chord_model._decode_chord(12, 0, chord), "N")
+    def test_major_minor_reduction_removes_extensions_and_inversions_in_every_key(self):
+        for root, name in enumerate(chord_model._NOTE_NAMES):
+            for degrees, quality in (((0, 4, 7, 11), 'maj'), ((0, 4, 7, 10), 'maj'),
+                                     ((0, 3, 7, 10), 'min'), ((0, 4, 7, 2, 9), 'maj'),
+                                     ((0, 3), 'min')):
+                chord = np.zeros(12, dtype=np.float32)
+                chord[(np.asarray(degrees) + root) % 12] = .9
+                with self.subTest(root=root, degrees=degrees):
+                    self.assertEqual(chord_model._decode_chord(root, (root+7) % 12, chord),
+                                     f'{name}:{quality}')
+                    self.assertEqual(chord_model._decode_chord(12, root, chord), 'N')
+
+    def test_sus_power_dim_aug_and_ambiguous_thirds_are_unclear_not_no_chord(self):
+        for degrees in ((0, 2, 7), (0, 5, 7), (0, 7), (0, 3, 6, 10),
+                        (0, 4, 8), (0, 3, 4, 7), (4, 7), ()):
+            chord = np.zeros(12, dtype=np.float32)
+            chord[list(degrees)] = .9
+            with self.subTest(degrees=degrees):
+                self.assertEqual(chord_model._decode_chord(0, 0, chord), 'X')
+        chord = np.full(12, .2, dtype=np.float32)
+        chord[4] = .5
+        self.assertEqual(chord_model._decode_chord(0, 0, chord), 'X')
+
+    def test_extension_changes_merge_before_short_event_filtering(self):
+        model = _FixedFrames([0]*4, [0, 7, 0, 7],
+                             [(0, 4, 7), (0, 4, 7, 11), (0, 4, 7, 10), (0, 4, 7)])
+        intervals, labels = chord_model._predict_segment(model, torch.zeros(1, 1, 144, 4))
+        self.assertEqual(labels, ['C:maj'])
+        np.testing.assert_allclose(intervals, [[0., 20.]])
 
     def test_short_first_frame_is_removed_using_official_forward_merge(self):
         roots = [12] + [0] * 99
