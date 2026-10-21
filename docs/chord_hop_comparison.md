@@ -1,6 +1,6 @@
 # Chord CQT-hop comparison — 2026-10-21
 
-Subsequent local change: decoding is now limited to major/minor plus unclear
+Subsequent decoder change: decoding is now limited to major/minor plus unclear
 and no-chord states. This historical comparison used native richer labels;
 its scores do not measure the reduced decoder. See the
 [seventh-chord limitation and decision](chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).

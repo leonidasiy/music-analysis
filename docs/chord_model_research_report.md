@@ -3,7 +3,7 @@
 **Review date:** 2026-10-21  
 **Status:** pretrained Consonance-ACE remains in the analysis pipeline; no training or fine-tuning was performed or authorized. This report records the evidence and limits; it is not a legal certification or a general-accuracy claim.
 
-**Vocabulary follow-up:** local decoding now emits major/minor labels only,
+**Vocabulary follow-up (Modal v11, runtime `a1e9319`):** product decoding now emits major/minor labels only,
 with `X` (displayed **Unclear**) for unsupported harmony and `N` for the model's
 no-chord prediction. Seventh chords, suspensions, extensions and bass inversions
 are no longer emitted as distinct predictions. The pretrained checkpoint is
