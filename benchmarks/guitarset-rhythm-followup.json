@@ -1,0 +1,460 @@
+{
+  "created_at": "2026-10-20T13:57:44.864039+00:00",
+  "selection": "Published Beat This v1.0 fold with largest number of previously uninspected comping identities, excluding the 58 known GuitarSet identities and three published errata. Ties select lowest fold. Counts by fold: {0: 14, 1: 18, 2: 17, 3: 18, 4: 17, 5: 18, 6: 20, 7: 16}. Select all 20 eligible identities in fold6. Frozen before new model predictions; no outcomes used. Current audio microphone versus candidate list mix variants. New performances, not independent composition families or independent test data. All meter references 4/4; no meter claim.",
+  "attribution": "GuitarSet v1.1.0 \u2014 Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye, Juan P. Bello; GuitarSet: A Dataset for Guitar Transcription, ISMIR 2018; https://doi.org/10.5281/zenodo.3371780",
+  "license": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/ ; original dataset grant: https://zenodo.org/api/records/3371780",
+  "license_evidence": {
+    "path": "evidence/guitarset-zenodo-3371780.json",
+    "sha256": "e92eba4fae06ff0e86ea51949fd8c6005f83317a3bbe29a9d3147e0566db7089"
+  },
+  "prior_manifests": {
+    "benchmarks/guitarset-dsp.json": "3401ebdc3d29ff62f42bc079b58e6cc0063afaabc1f0376fdbac8c64a786f0be",
+    "benchmarks/guitarset-rhythm-validation.json": "3d1c1c0c87c6798d0742907951674acc55a6de7cc33d1ee3391db218e70a29f5"
+  },
+  "candidate_split": {
+    "url": "https://raw.githubusercontent.com/CPJKU/beat_this_annotations/c3c47fd37d3074d9f8119f18bbf460f909609f22/guitarset/8-folds.split",
+    "sha256": "f89662e69dd27f586feec238f2e9f8f0da58841f8143460667b929e09a0f5bfc",
+    "text": "00_BN1-129-Eb_comp_mix\t3\n00_BN1-147-Gb_comp_mix\t7\n00_BN2-131-B_comp_mix\t2\n00_BN2-166-Ab_comp_mix\t5\n00_BN3-119-G_comp_mix\t3\n00_BN3-154-E_comp_mix\t5\n00_Funk1-114-Ab_comp_mix\t3\n00_Funk1-97-C_comp_mix\t5\n00_Funk2-108-Eb_comp_mix\t6\n00_Funk2-119-G_comp_mix\t1\n00_Funk3-112-C#_comp_mix\t3\n00_Funk3-98-A_comp_mix\t3\n00_Jazz1-130-D_comp_mix\t1\n00_Jazz1-200-B_comp_mix\t6\n00_Jazz2-110-Bb_comp_mix\t7\n00_Jazz2-187-F#_comp_mix\t0\n00_Jazz3-137-Eb_comp_mix\t0\n00_Jazz3-150-C_comp_mix\t6\n00_Rock1-130-A_comp_mix\t1\n00_Rock1-90-C#_comp_mix\t0\n00_Rock2-142-D_comp_mix\t7\n00_Rock2-85-F_comp_mix\t6\n00_Rock3-117-Bb_comp_mix\t2\n00_Rock3-148-C_comp_mix\t4\n00_SS1-100-C#_comp_mix\t0\n00_SS1-68-E_comp_mix\t4\n00_SS2-107-Ab_comp_mix\t2\n00_SS2-88-F_comp_mix\t3\n00_SS3-84-Bb_comp_mix\t3\n00_SS3-98-C_comp_mix\t1\n01_BN1-129-Eb_comp_mix\t1\n01_BN1-147-Gb_comp_mix\t1\n01_BN2-131-B_comp_mix\t3\n01_BN2-166-Ab_comp_mix\t4\n01_BN3-119-G_comp_mix\t5\n01_BN3-154-E_comp_mix\t5\n01_Funk1-114-Ab_comp_mix\t2\n01_Funk1-97-C_comp_mix\t7\n01_Funk2-108-Eb_comp_mix\t2\n01_Funk2-119-G_comp_mix\t4\n01_Funk3-112-C#_comp_mix\t3\n01_Funk3-98-A_comp_mix\t1\n01_Jazz1-130-D_comp_mix\t0\n01_Jazz1-200-B_comp_mix\t4\n01_Jazz2-110-Bb_comp_mix\t3\n01_Jazz2-187-F#_comp_mix\t0\n01_Jazz3-137-Eb_comp_mix\t2\n01_Jazz3-150-C_comp_mix\t4\n01_Rock1-130-A_comp_mix\t6\n01_Rock1-90-C#_comp_mix\t5\n01_Rock2-142-D_comp_mix\t6\n01_Rock2-85-F_comp_mix\t0\n01_Rock3-117-Bb_comp_mix\t7\n01_Rock3-148-C_comp_mix\t5\n01_SS1-100-C#_comp_mix\t6\n01_SS1-68-E_comp_mix\t1\n01_SS2-107-Ab_comp_mix\t0\n01_SS2-88-F_comp_mix\t6\n01_SS3-84-Bb_comp_mix\t6\n01_SS3-98-C_comp_mix\t6\n02_BN1-129-Eb_comp_mix\t1\n02_BN1-147-Gb_comp_mix\t4\n02_BN2-131-B_comp_mix\t5\n02_BN2-166-Ab_comp_mix\t6\n02_BN3-119-G_comp_mix\t3\n02_BN3-154-E_comp_mix\t1\n02_Funk1-114-Ab_comp_mix\t1\n02_Funk1-97-C_comp_mix\t1\n02_Funk2-108-Eb_comp_mix\t0\n02_Funk2-119-G_comp_mix\t0\n02_Funk3-112-C#_comp_mix\t3\n02_Funk3-98-A_comp_mix\t7\n02_Jazz1-130-D_comp_mix\t6\n02_Jazz1-200-B_comp_mix\t4\n02_Jazz2-110-Bb_comp_mix\t7\n02_Jazz2-187-F#_comp_mix\t2\n02_Jazz3-137-Eb_comp_mix\t2\n02_Jazz3-150-C_comp_mix\t5\n02_Rock1-130-A_comp_mix\t0\n02_Rock1-90-C#_comp_mix\t4\n02_Rock2-142-D_comp_mix\t5\n02_Rock2-85-F_comp_mix\t4\n02_Rock3-117-Bb_comp_mix\t2\n02_Rock3-148-C_comp_mix\t5\n02_SS1-100-C#_comp_mix\t4\n02_SS1-68-E_comp_mix\t2\n02_SS2-107-Ab_comp_mix\t4\n02_SS2-88-F_comp_mix\t7\n02_SS3-84-Bb_comp_mix\t6\n02_SS3-98-C_comp_mix\t5\n03_BN1-129-Eb_comp_mix\t2\n03_BN1-147-Gb_comp_mix\t5\n03_BN2-131-B_comp_mix\t7\n03_BN2-166-Ab_comp_mix\t0\n03_BN3-119-G_comp_mix\t4\n03_BN3-154-E_comp_mix\t3\n03_Funk1-114-Ab_comp_mix\t0\n03_Funk1-97-C_comp_mix\t0\n03_Funk2-108-Eb_comp_mix\t2\n03_Funk2-119-G_comp_mix\t7\n03_Funk3-112-C#_comp_mix\t1\n03_Funk3-98-A_comp_mix\t3\n03_Jazz1-130-D_comp_mix\t7\n03_Jazz1-200-B_comp_mix\t7\n03_Jazz2-110-Bb_comp_mix\t2\n03_Jazz2-187-F#_comp_mix\t5\n03_Jazz3-137-Eb_comp_mix\t7\n03_Jazz3-150-C_comp_mix\t6\n03_Rock1-130-A_comp_mix\t4\n03_Rock1-90-C#_comp_mix\t1\n03_Rock2-142-D_comp_mix\t5\n03_Rock2-85-F_comp_mix\t2\n03_Rock3-117-Bb_comp_mix\t3\n03_Rock3-148-C_comp_mix\t0\n03_SS1-100-C#_comp_mix\t3\n03_SS1-68-E_comp_mix\t2\n03_SS2-107-Ab_comp_mix\t7\n03_SS2-88-F_comp_mix\t1\n03_SS3-84-Bb_comp_mix\t0\n03_SS3-98-C_comp_mix\t5\n04_BN1-129-Eb_comp_mix\t0\n04_BN1-147-Gb_comp_mix\t7\n04_BN2-131-B_comp_mix\t5\n04_BN2-166-Ab_comp_mix\t3\n04_BN3-119-G_comp_mix\t1\n04_BN3-154-E_comp_mix\t0\n04_Funk1-114-Ab_comp_mix\t1\n04_Funk1-97-C_comp_mix\t4\n04_Funk2-108-Eb_comp_mix\t3\n04_Funk2-119-G_comp_mix\t7\n04_Funk3-112-C#_comp_mix\t7\n04_Funk3-98-A_comp_mix\t6\n04_Jazz1-130-D_comp_mix\t1\n04_Jazz1-200-B_comp_mix\t3\n04_Jazz2-110-Bb_comp_mix\t6\n04_Jazz2-187-F#_comp_mix\t4\n04_Jazz3-137-Eb_comp_mix\t3\n04_Jazz3-150-C_comp_mix\t4\n04_Rock1-130-A_comp_mix\t3\n04_Rock1-90-C#_comp_mix\t3\n04_Rock2-142-D_comp_mix\t1\n04_Rock2-85-F_comp_mix\t4\n04_Rock3-117-Bb_comp_mix\t0\n04_Rock3-148-C_comp_mix\t0\n04_SS1-100-C#_comp_mix\t4\n04_SS1-68-E_comp_mix\t0\n04_SS2-107-Ab_comp_mix\t3\n04_SS2-88-F_comp_mix\t2\n04_SS3-84-Bb_comp_mix\t1\n04_SS3-98-C_comp_mix\t7\n05_BN1-129-Eb_comp_mix\t6\n05_BN1-147-Gb_comp_mix\t7\n05_BN2-131-B_comp_mix\t2\n05_BN2-166-Ab_comp_mix\t0\n05_BN3-119-G_comp_mix\t6\n05_BN3-154-E_comp_mix\t2\n05_Funk1-114-Ab_comp_mix\t2\n05_Funk1-97-C_comp_mix\t7\n05_Funk2-108-Eb_comp_mix\t5\n05_Funk2-119-G_comp_mix\t0\n05_Funk3-112-C#_comp_mix\t6\n05_Funk3-98-A_comp_mix\t1\n05_Jazz1-130-D_comp_mix\t5\n05_Jazz1-200-B_comp_mix\t5\n05_Jazz2-110-Bb_comp_mix\t2\n05_Jazz2-187-F#_comp_mix\t6\n05_Jazz3-137-Eb_comp_mix\t4\n05_Jazz3-150-C_comp_mix\t5\n05_Rock1-130-A_comp_mix\t4\n05_Rock1-90-C#_comp_mix\t2\n05_Rock2-142-D_comp_mix\t7\n05_Rock2-85-F_comp_mix\t2\n05_Rock3-117-Bb_comp_mix\t1\n05_Rock3-148-C_comp_mix\t1\n05_SS1-100-C#_comp_mix\t6\n05_SS1-68-E_comp_mix\t4\n05_SS2-107-Ab_comp_mix\t2\n05_SS2-88-F_comp_mix\t6\n05_SS3-84-Bb_comp_mix\t5\n05_SS3-98-C_comp_mix\t7\n",
+    "fold": 6
+  },
+  "archives": [
+    {
+      "path": "../output/guitarset/source/annotation.zip",
+      "sha256": "8daa02e6417ccca1685feb44b135e95928ad7037e5032ecb326b5791856fda99",
+      "url": "https://zenodo.org/api/records/3371780/files/annotation.zip/content",
+      "publisher_checksum": "md5:b39b78e63d3446f2e54ddb7a54df9b10",
+      "members": [
+        {
+          "name": "00_Funk2-108-Eb_comp.jams",
+          "path": "../output/rhythm-followup/00_Funk2-108-Eb_comp.jams",
+          "sha256": "2d0786127549389b9076680b114900e802569740f1ea276d5711298988c2b53d"
+        },
+        {
+          "name": "00_Jazz1-200-B_comp.jams",
+          "path": "../output/rhythm-followup/00_Jazz1-200-B_comp.jams",
+          "sha256": "6538d534852c90dba8bc7420b84bb1946bfbe1d3760dd3c3915381191bcf1bf6"
+        },
+        {
+          "name": "00_Jazz3-150-C_comp.jams",
+          "path": "../output/rhythm-followup/00_Jazz3-150-C_comp.jams",
+          "sha256": "f0b9bf859eb9fd46ce1a98b921ce8bc03bcbff86a6e1d2ac3783129482d194f0"
+        },
+        {
+          "name": "00_Rock2-85-F_comp.jams",
+          "path": "../output/rhythm-followup/00_Rock2-85-F_comp.jams",
+          "sha256": "cdf7a9bf2756222a4042e896a4aff40959cc17f6990dd2b705350505e063815f"
+        },
+        {
+          "name": "01_Rock2-142-D_comp.jams",
+          "path": "../output/rhythm-followup/01_Rock2-142-D_comp.jams",
+          "sha256": "879dfc8039b8598fdd9db59041ab23f028b4e19cbcae2754732640ed71dc4800"
+        },
+        {
+          "name": "01_SS1-100-C#_comp.jams",
+          "path": "../output/rhythm-followup/01_SS1-100-C#_comp.jams",
+          "sha256": "556990d214788813d5088d1e8c9a933d6b34e8f64b3bf2747e396c476e3c2aec"
+        },
+        {
+          "name": "01_SS2-88-F_comp.jams",
+          "path": "../output/rhythm-followup/01_SS2-88-F_comp.jams",
+          "sha256": "ec82fc8642e81e8c5679d46356bba160a3ad34dd702fa50faf21ecdd0b9c8abe"
+        },
+        {
+          "name": "01_SS3-84-Bb_comp.jams",
+          "path": "../output/rhythm-followup/01_SS3-84-Bb_comp.jams",
+          "sha256": "d32f411c3bcef170ec0c8baf9e13991c5d442ddf79728dc0bbb08e07cc0bf24f"
+        },
+        {
+          "name": "01_SS3-98-C_comp.jams",
+          "path": "../output/rhythm-followup/01_SS3-98-C_comp.jams",
+          "sha256": "53bbbc1c8d04f3a896307551e798c784ec1725d3fa0e8ba4da038da752f6e8c2"
+        },
+        {
+          "name": "02_BN2-166-Ab_comp.jams",
+          "path": "../output/rhythm-followup/02_BN2-166-Ab_comp.jams",
+          "sha256": "54b3fd1468233e0a204db50c4b4b9b6863e895e6e1798ec0f46a39b7f48afe80"
+        },
+        {
+          "name": "02_Jazz1-130-D_comp.jams",
+          "path": "../output/rhythm-followup/02_Jazz1-130-D_comp.jams",
+          "sha256": "e06bd1f4e088b0a0892366193a2d951420288cd9709bfaaacdafd320bf55489e"
+        },
+        {
+          "name": "02_SS3-84-Bb_comp.jams",
+          "path": "../output/rhythm-followup/02_SS3-84-Bb_comp.jams",
+          "sha256": "d2bb497030da8c15aaa2205f76047e2fa0abf65d748f3ac7c8b1234b4f307e11"
+        },
+        {
+          "name": "03_Jazz3-150-C_comp.jams",
+          "path": "../output/rhythm-followup/03_Jazz3-150-C_comp.jams",
+          "sha256": "f6582b8b45efe6661354788330a64a2f6a148134976d8f7f71a86cdaaddf92b5"
+        },
+        {
+          "name": "04_Funk3-98-A_comp.jams",
+          "path": "../output/rhythm-followup/04_Funk3-98-A_comp.jams",
+          "sha256": "f6ad83b6916f6af3f126924c877d1376e32b0d08062f7e2f21050b682100318c"
+        },
+        {
+          "name": "04_Jazz2-110-Bb_comp.jams",
+          "path": "../output/rhythm-followup/04_Jazz2-110-Bb_comp.jams",
+          "sha256": "f93cdec6210d5c7cdba6b4c61f75d5c641a5c8a6b3ef0cb847cd043c5e3ab13a"
+        },
+        {
+          "name": "05_BN1-129-Eb_comp.jams",
+          "path": "../output/rhythm-followup/05_BN1-129-Eb_comp.jams",
+          "sha256": "e79cad99fdcc086ae3faf75e0d91c736d2baab98429b66973095f819b7f7b24d"
+        },
+        {
+          "name": "05_BN3-119-G_comp.jams",
+          "path": "../output/rhythm-followup/05_BN3-119-G_comp.jams",
+          "sha256": "f2dd06d6685a72be5f105122a1ffaa470062b9c73409523db13db58aae62ded7"
+        },
+        {
+          "name": "05_Funk3-112-C#_comp.jams",
+          "path": "../output/rhythm-followup/05_Funk3-112-C#_comp.jams",
+          "sha256": "cca9c816cdbda7bfbbf078413420f283fee4a887f9f4d0da76f1931fff4959c3"
+        },
+        {
+          "name": "05_SS1-100-C#_comp.jams",
+          "path": "../output/rhythm-followup/05_SS1-100-C#_comp.jams",
+          "sha256": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65"
+        },
+        {
+          "name": "05_SS2-88-F_comp.jams",
+          "path": "../output/rhythm-followup/05_SS2-88-F_comp.jams",
+          "sha256": "871e3da7016e5c472e0abf351bcd4aea8f041924ea1afbf9f18b1d460f86550e"
+        }
+      ]
+    },
+    {
+      "path": "../output/guitarset/source/audio_mono-mic.zip",
+      "sha256": "237cdc58353d25c3c9683f4565a0f1cf2db30a9051abca545a919f8f1296dc28",
+      "url": "https://zenodo.org/api/records/3371780/files/audio_mono-mic.zip/content",
+      "publisher_checksum": "md5:275966d6610ac34999b58426beb119c3",
+      "members": [
+        {
+          "name": "00_Funk2-108-Eb_comp_mic.wav",
+          "path": "../output/rhythm-followup/00_Funk2-108-Eb_comp.wav",
+          "sha256": "8e6a1c38db071723f91444c597e39adf8ced5e980ecf21bf9f61f2c1464e9010"
+        },
+        {
+          "name": "00_Jazz1-200-B_comp_mic.wav",
+          "path": "../output/rhythm-followup/00_Jazz1-200-B_comp.wav",
+          "sha256": "eb4be0b56d1100fc0b168a11c2f4dc6c7e5090a11847b3967e8b21ac2cd05252"
+        },
+        {
+          "name": "00_Jazz3-150-C_comp_mic.wav",
+          "path": "../output/rhythm-followup/00_Jazz3-150-C_comp.wav",
+          "sha256": "c98aeec857a65e4b25b97431558a894f4dad84e1f5104efc799846df91ca50a4"
+        },
+        {
+          "name": "00_Rock2-85-F_comp_mic.wav",
+          "path": "../output/rhythm-followup/00_Rock2-85-F_comp.wav",
+          "sha256": "5d5882f6fcdcb7f87fec383be08fed1fe69e650a855d4bea6481c092454a5181"
+        },
+        {
+          "name": "01_Rock2-142-D_comp_mic.wav",
+          "path": "../output/rhythm-followup/01_Rock2-142-D_comp.wav",
+          "sha256": "93df9d80cbba876d6fb0ff45c92b9978ae072d205436a738b3bd813cfdf05973"
+        },
+        {
+          "name": "01_SS1-100-C#_comp_mic.wav",
+          "path": "../output/rhythm-followup/01_SS1-100-C#_comp.wav",
+          "sha256": "c8b3cb71fa42be463da53bc2114f42741366a9b1e5b80a158a38402961a3c5a2"
+        },
+        {
+          "name": "01_SS2-88-F_comp_mic.wav",
+          "path": "../output/rhythm-followup/01_SS2-88-F_comp.wav",
+          "sha256": "0e2f0a2b957f8a9224d06bfe5c446f7488266c7fb4cc82f3264fa1e5c1105a86"
+        },
+        {
+          "name": "01_SS3-84-Bb_comp_mic.wav",
+          "path": "../output/rhythm-followup/01_SS3-84-Bb_comp.wav",
+          "sha256": "67fe454c6afc1ecc59ffeb47932ebf4a2c3ecff00c1340fe26a5b95484be0201"
+        },
+        {
+          "name": "01_SS3-98-C_comp_mic.wav",
+          "path": "../output/rhythm-followup/01_SS3-98-C_comp.wav",
+          "sha256": "325cdcbb3adfac8c68f1b98b6c3e15a6746f063d3043d04af5dcbcb63925fedc"
+        },
+        {
+          "name": "02_BN2-166-Ab_comp_mic.wav",
+          "path": "../output/rhythm-followup/02_BN2-166-Ab_comp.wav",
+          "sha256": "4e3b4f683b1bb9dc106570e56189ec1c555b644aefaf1c13ca510cd04479908e"
+        },
+        {
+          "name": "02_Jazz1-130-D_comp_mic.wav",
+          "path": "../output/rhythm-followup/02_Jazz1-130-D_comp.wav",
+          "sha256": "7b769c278bb3d44440420a79cba1e486119f823a33f78465aa9acdcdef277df5"
+        },
+        {
+          "name": "02_SS3-84-Bb_comp_mic.wav",
+          "path": "../output/rhythm-followup/02_SS3-84-Bb_comp.wav",
+          "sha256": "85de753f245d0dc14bf3ba1cb9285631f4a973b6e67d8872c581f773332cbe97"
+        },
+        {
+          "name": "03_Jazz3-150-C_comp_mic.wav",
+          "path": "../output/rhythm-followup/03_Jazz3-150-C_comp.wav",
+          "sha256": "f6640808cd13b2f0a0f7ed4c4f6ae460ee9d05aaa7ce6ca0f9edc3ff0bfdf000"
+        },
+        {
+          "name": "04_Funk3-98-A_comp_mic.wav",
+          "path": "../output/rhythm-followup/04_Funk3-98-A_comp.wav",
+          "sha256": "3d7fb64713873bc9fdaeb30b2e126ecdc45bbf210e77df40c9aad16a894c44cc"
+        },
+        {
+          "name": "04_Jazz2-110-Bb_comp_mic.wav",
+          "path": "../output/rhythm-followup/04_Jazz2-110-Bb_comp.wav",
+          "sha256": "5f028fbe1bde26d30494b2075a7c967812e866a33f5554a00078887336b14668"
+        },
+        {
+          "name": "05_BN1-129-Eb_comp_mic.wav",
+          "path": "../output/rhythm-followup/05_BN1-129-Eb_comp.wav",
+          "sha256": "a55c99690ece8135baa9b05ffc42ee13ee408bcd3c2b0ef01fe373f69e844c3a"
+        },
+        {
+          "name": "05_BN3-119-G_comp_mic.wav",
+          "path": "../output/rhythm-followup/05_BN3-119-G_comp.wav",
+          "sha256": "2638b52a15bd12acfa5ffefacf0fa8bff4d37c8b11294151f3ce54a4bb874ab1"
+        },
+        {
+          "name": "05_Funk3-112-C#_comp_mic.wav",
+          "path": "../output/rhythm-followup/05_Funk3-112-C#_comp.wav",
+          "sha256": "982934136c3e882b42c20995a3d96d523810137c5605f9bfe4e748d75ab2f392"
+        },
+        {
+          "name": "05_SS1-100-C#_comp_mic.wav",
+          "path": "../output/rhythm-followup/05_SS1-100-C#_comp.wav",
+          "sha256": "a8299b8c499cc67eb2e81e9e3afcc8382680d8a51150ce928407bb492e39c5fd"
+        },
+        {
+          "name": "05_SS2-88-F_comp_mic.wav",
+          "path": "../output/rhythm-followup/05_SS2-88-F_comp.wav",
+          "sha256": "c6e469ea28ec2b3def19d17c9498db09fd9a7b095ea44cea3313cf424e323220"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "00_Funk2-108-Eb_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Funk2-108-Eb",
+      "audio_path": "output/rhythm-followup/00_Funk2-108-Eb_comp.wav",
+      "audio_sha256": "8e6a1c38db071723f91444c597e39adf8ced5e980ecf21bf9f61f2c1464e9010",
+      "annotation_path": "output/rhythm-followup/00_Funk2-108-Eb_comp.jams",
+      "annotation_sha256": "2d0786127549389b9076680b114900e802569740f1ea276d5711298988c2b53d",
+      "expected_tempo": 108.0,
+      "candidate_validation_identity": "00_Funk2-108-Eb_comp_mix"
+    },
+    {
+      "id": "00_Jazz1-200-B_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Jazz1-200-B",
+      "audio_path": "output/rhythm-followup/00_Jazz1-200-B_comp.wav",
+      "audio_sha256": "eb4be0b56d1100fc0b168a11c2f4dc6c7e5090a11847b3967e8b21ac2cd05252",
+      "annotation_path": "output/rhythm-followup/00_Jazz1-200-B_comp.jams",
+      "annotation_sha256": "6538d534852c90dba8bc7420b84bb1946bfbe1d3760dd3c3915381191bcf1bf6",
+      "expected_tempo": 200.0,
+      "candidate_validation_identity": "00_Jazz1-200-B_comp_mix"
+    },
+    {
+      "id": "00_Jazz3-150-C_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Jazz3-150-C",
+      "audio_path": "output/rhythm-followup/00_Jazz3-150-C_comp.wav",
+      "audio_sha256": "c98aeec857a65e4b25b97431558a894f4dad84e1f5104efc799846df91ca50a4",
+      "annotation_path": "output/rhythm-followup/00_Jazz3-150-C_comp.jams",
+      "annotation_sha256": "f0b9bf859eb9fd46ce1a98b921ce8bc03bcbff86a6e1d2ac3783129482d194f0",
+      "expected_tempo": 150.0,
+      "candidate_validation_identity": "00_Jazz3-150-C_comp_mix"
+    },
+    {
+      "id": "00_Rock2-85-F_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Rock2-85-F",
+      "audio_path": "output/rhythm-followup/00_Rock2-85-F_comp.wav",
+      "audio_sha256": "5d5882f6fcdcb7f87fec383be08fed1fe69e650a855d4bea6481c092454a5181",
+      "annotation_path": "output/rhythm-followup/00_Rock2-85-F_comp.jams",
+      "annotation_sha256": "cdf7a9bf2756222a4042e896a4aff40959cc17f6990dd2b705350505e063815f",
+      "expected_tempo": 85.0,
+      "candidate_validation_identity": "00_Rock2-85-F_comp_mix"
+    },
+    {
+      "id": "01_Rock2-142-D_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Rock2-142-D",
+      "audio_path": "output/rhythm-followup/01_Rock2-142-D_comp.wav",
+      "audio_sha256": "93df9d80cbba876d6fb0ff45c92b9978ae072d205436a738b3bd813cfdf05973",
+      "annotation_path": "output/rhythm-followup/01_Rock2-142-D_comp.jams",
+      "annotation_sha256": "879dfc8039b8598fdd9db59041ab23f028b4e19cbcae2754732640ed71dc4800",
+      "expected_tempo": 142.0,
+      "candidate_validation_identity": "01_Rock2-142-D_comp_mix"
+    },
+    {
+      "id": "01_SS1-100-C#_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS1-100-C#",
+      "audio_path": "output/rhythm-followup/01_SS1-100-C#_comp.wav",
+      "audio_sha256": "c8b3cb71fa42be463da53bc2114f42741366a9b1e5b80a158a38402961a3c5a2",
+      "annotation_path": "output/rhythm-followup/01_SS1-100-C#_comp.jams",
+      "annotation_sha256": "556990d214788813d5088d1e8c9a933d6b34e8f64b3bf2747e396c476e3c2aec",
+      "expected_tempo": 100.0,
+      "candidate_validation_identity": "01_SS1-100-C#_comp_mix"
+    },
+    {
+      "id": "01_SS2-88-F_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS2-88-F",
+      "audio_path": "output/rhythm-followup/01_SS2-88-F_comp.wav",
+      "audio_sha256": "0e2f0a2b957f8a9224d06bfe5c446f7488266c7fb4cc82f3264fa1e5c1105a86",
+      "annotation_path": "output/rhythm-followup/01_SS2-88-F_comp.jams",
+      "annotation_sha256": "ec82fc8642e81e8c5679d46356bba160a3ad34dd702fa50faf21ecdd0b9c8abe",
+      "expected_tempo": 88.0,
+      "candidate_validation_identity": "01_SS2-88-F_comp_mix"
+    },
+    {
+      "id": "01_SS3-84-Bb_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS3-84-Bb",
+      "audio_path": "output/rhythm-followup/01_SS3-84-Bb_comp.wav",
+      "audio_sha256": "67fe454c6afc1ecc59ffeb47932ebf4a2c3ecff00c1340fe26a5b95484be0201",
+      "annotation_path": "output/rhythm-followup/01_SS3-84-Bb_comp.jams",
+      "annotation_sha256": "d32f411c3bcef170ec0c8baf9e13991c5d442ddf79728dc0bbb08e07cc0bf24f",
+      "expected_tempo": 84.0,
+      "candidate_validation_identity": "01_SS3-84-Bb_comp_mix"
+    },
+    {
+      "id": "01_SS3-98-C_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS3-98-C",
+      "audio_path": "output/rhythm-followup/01_SS3-98-C_comp.wav",
+      "audio_sha256": "325cdcbb3adfac8c68f1b98b6c3e15a6746f063d3043d04af5dcbcb63925fedc",
+      "annotation_path": "output/rhythm-followup/01_SS3-98-C_comp.jams",
+      "annotation_sha256": "53bbbc1c8d04f3a896307551e798c784ec1725d3fa0e8ba4da038da752f6e8c2",
+      "expected_tempo": 98.0,
+      "candidate_validation_identity": "01_SS3-98-C_comp_mix"
+    },
+    {
+      "id": "02_BN2-166-Ab_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "BN2-166-Ab",
+      "audio_path": "output/rhythm-followup/02_BN2-166-Ab_comp.wav",
+      "audio_sha256": "4e3b4f683b1bb9dc106570e56189ec1c555b644aefaf1c13ca510cd04479908e",
+      "annotation_path": "output/rhythm-followup/02_BN2-166-Ab_comp.jams",
+      "annotation_sha256": "54b3fd1468233e0a204db50c4b4b9b6863e895e6e1798ec0f46a39b7f48afe80",
+      "expected_tempo": 166.0,
+      "candidate_validation_identity": "02_BN2-166-Ab_comp_mix"
+    },
+    {
+      "id": "02_Jazz1-130-D_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Jazz1-130-D",
+      "audio_path": "output/rhythm-followup/02_Jazz1-130-D_comp.wav",
+      "audio_sha256": "7b769c278bb3d44440420a79cba1e486119f823a33f78465aa9acdcdef277df5",
+      "annotation_path": "output/rhythm-followup/02_Jazz1-130-D_comp.jams",
+      "annotation_sha256": "e06bd1f4e088b0a0892366193a2d951420288cd9709bfaaacdafd320bf55489e",
+      "expected_tempo": 130.0,
+      "candidate_validation_identity": "02_Jazz1-130-D_comp_mix"
+    },
+    {
+      "id": "02_SS3-84-Bb_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS3-84-Bb",
+      "audio_path": "output/rhythm-followup/02_SS3-84-Bb_comp.wav",
+      "audio_sha256": "85de753f245d0dc14bf3ba1cb9285631f4a973b6e67d8872c581f773332cbe97",
+      "annotation_path": "output/rhythm-followup/02_SS3-84-Bb_comp.jams",
+      "annotation_sha256": "d2bb497030da8c15aaa2205f76047e2fa0abf65d748f3ac7c8b1234b4f307e11",
+      "expected_tempo": 84.0,
+      "candidate_validation_identity": "02_SS3-84-Bb_comp_mix"
+    },
+    {
+      "id": "03_Jazz3-150-C_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Jazz3-150-C",
+      "audio_path": "output/rhythm-followup/03_Jazz3-150-C_comp.wav",
+      "audio_sha256": "f6640808cd13b2f0a0f7ed4c4f6ae460ee9d05aaa7ce6ca0f9edc3ff0bfdf000",
+      "annotation_path": "output/rhythm-followup/03_Jazz3-150-C_comp.jams",
+      "annotation_sha256": "f6582b8b45efe6661354788330a64a2f6a148134976d8f7f71a86cdaaddf92b5",
+      "expected_tempo": 150.0,
+      "candidate_validation_identity": "03_Jazz3-150-C_comp_mix"
+    },
+    {
+      "id": "04_Funk3-98-A_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Funk3-98-A",
+      "audio_path": "output/rhythm-followup/04_Funk3-98-A_comp.wav",
+      "audio_sha256": "3d7fb64713873bc9fdaeb30b2e126ecdc45bbf210e77df40c9aad16a894c44cc",
+      "annotation_path": "output/rhythm-followup/04_Funk3-98-A_comp.jams",
+      "annotation_sha256": "f6ad83b6916f6af3f126924c877d1376e32b0d08062f7e2f21050b682100318c",
+      "expected_tempo": 98.0,
+      "candidate_validation_identity": "04_Funk3-98-A_comp_mix"
+    },
+    {
+      "id": "04_Jazz2-110-Bb_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Jazz2-110-Bb",
+      "audio_path": "output/rhythm-followup/04_Jazz2-110-Bb_comp.wav",
+      "audio_sha256": "5f028fbe1bde26d30494b2075a7c967812e866a33f5554a00078887336b14668",
+      "annotation_path": "output/rhythm-followup/04_Jazz2-110-Bb_comp.jams",
+      "annotation_sha256": "f93cdec6210d5c7cdba6b4c61f75d5c641a5c8a6b3ef0cb847cd043c5e3ab13a",
+      "expected_tempo": 110.0,
+      "candidate_validation_identity": "04_Jazz2-110-Bb_comp_mix"
+    },
+    {
+      "id": "05_BN1-129-Eb_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "BN1-129-Eb",
+      "audio_path": "output/rhythm-followup/05_BN1-129-Eb_comp.wav",
+      "audio_sha256": "a55c99690ece8135baa9b05ffc42ee13ee408bcd3c2b0ef01fe373f69e844c3a",
+      "annotation_path": "output/rhythm-followup/05_BN1-129-Eb_comp.jams",
+      "annotation_sha256": "e79cad99fdcc086ae3faf75e0d91c736d2baab98429b66973095f819b7f7b24d",
+      "expected_tempo": 129.0,
+      "candidate_validation_identity": "05_BN1-129-Eb_comp_mix"
+    },
+    {
+      "id": "05_BN3-119-G_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "BN3-119-G",
+      "audio_path": "output/rhythm-followup/05_BN3-119-G_comp.wav",
+      "audio_sha256": "2638b52a15bd12acfa5ffefacf0fa8bff4d37c8b11294151f3ce54a4bb874ab1",
+      "annotation_path": "output/rhythm-followup/05_BN3-119-G_comp.jams",
+      "annotation_sha256": "f2dd06d6685a72be5f105122a1ffaa470062b9c73409523db13db58aae62ded7",
+      "expected_tempo": 119.0,
+      "candidate_validation_identity": "05_BN3-119-G_comp_mix"
+    },
+    {
+      "id": "05_Funk3-112-C#_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "Funk3-112-C#",
+      "audio_path": "output/rhythm-followup/05_Funk3-112-C#_comp.wav",
+      "audio_sha256": "982934136c3e882b42c20995a3d96d523810137c5605f9bfe4e748d75ab2f392",
+      "annotation_path": "output/rhythm-followup/05_Funk3-112-C#_comp.jams",
+      "annotation_sha256": "cca9c816cdbda7bfbbf078413420f283fee4a887f9f4d0da76f1931fff4959c3",
+      "expected_tempo": 112.0,
+      "candidate_validation_identity": "05_Funk3-112-C#_comp_mix"
+    },
+    {
+      "id": "05_SS1-100-C#_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS1-100-C#",
+      "audio_path": "output/rhythm-followup/05_SS1-100-C#_comp.wav",
+      "audio_sha256": "a8299b8c499cc67eb2e81e9e3afcc8382680d8a51150ce928407bb492e39c5fd",
+      "annotation_path": "output/rhythm-followup/05_SS1-100-C#_comp.jams",
+      "annotation_sha256": "199a6a8ac159c11eeaaae75cedb51d0e1ab4a383eaf03d3763d9b81167dfba65",
+      "expected_tempo": 100.0,
+      "candidate_validation_identity": "05_SS1-100-C#_comp_mix"
+    },
+    {
+      "id": "05_SS2-88-F_comp",
+      "split": "fresh_performance_validation",
+      "source_track": "SS2-88-F",
+      "audio_path": "output/rhythm-followup/05_SS2-88-F_comp.wav",
+      "audio_sha256": "c6e469ea28ec2b3def19d17c9498db09fd9a7b095ea44cea3313cf424e323220",
+      "annotation_path": "output/rhythm-followup/05_SS2-88-F_comp.jams",
+      "annotation_sha256": "871e3da7016e5c472e0abf351bcd4aea8f041924ea1afbf9f18b1d460f86550e",
+      "expected_tempo": 88.0,
+      "candidate_validation_identity": "05_SS2-88-F_comp_mix"
+    }
+  ]
+}

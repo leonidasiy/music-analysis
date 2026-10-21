@@ -4,6 +4,13 @@
 !requirements.txt
 !server.py
 !analyzer.py
+!chord_model.py
+!licenses/
+licenses/*
+!licenses/consonance-ACE-LICENSE
+!model_assets.py
+!model_assets.json
+!generate_analysis.py
 !index.html
 !audioset_ontology.json
 !world_instruments.json
@@ -11,6 +18,7 @@
 beats/*
 !beats/*.py
 !beats/*.csv
+!beats/LICENSE
 !efficientat_repo/
 efficientat_repo/*
 !efficientat_repo/LICENSE

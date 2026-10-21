@@ -75,6 +75,28 @@ main{max-width:1180px;margin:0 auto;padding:0 32px 100px;display:none}
 .export-btn{margin:0;padding:10px 18px;font-size:13px}
 .export-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
 .export-help{font-size:12px;color:var(--muted);margin-top:6px}
+.reference-panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;margin:26px 0 50px}
+.reference-panel h3,.reference-energy h4{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:6px}
+.reference-panel .sec-desc{margin-bottom:16px}
+.reference-import{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px}
+.reference-import input{max-width:100%;color:var(--muted)}
+.reference-import button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+.reference-import button:disabled{opacity:.5;cursor:default}
+.reference-status,.reference-note{color:var(--muted);font-size:13px;margin:8px 0}
+.reference-table-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:10px}
+.reference-table{width:100%;min-width:560px;border-collapse:collapse;background:var(--panel);font-size:13px}
+.reference-table th,.reference-table td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.reference-table thead th{font-family:var(--mono);font-size:11px;color:var(--accent2);font-weight:500}
+.reference-table tbody th{width:150px;color:var(--muted);font-weight:500}
+.reference-table tr:last-child th,.reference-table tr:last-child td{border-bottom:0}
+.reference-energy{margin-top:22px}
+.reference-energy canvas{display:block;width:100%;height:160px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.reference-legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-family:var(--mono);font-size:11px;margin:8px 0}
+.reference-legend span{display:flex;align-items:center;gap:7px}
+.reference-legend i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.reference-current-swatch{background:var(--accent)}
+.reference-source-swatch{background:var(--accent2)}
+.reference-delta{color:var(--muted);font-size:12px;margin-top:4px}
 .print-only{display:none}
 .keyfacts{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;
   background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:26px 0 60px}
@@ -98,6 +120,7 @@ section{margin-bottom:80px}
 .dyn-chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
 .dyn-legend{display:flex;gap:22px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
 .dyn-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.dyn-unavailable{margin:0;color:var(--muted);font-size:14px}
 
 /* sections */
 .section-band{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--panel)}
@@ -109,6 +132,7 @@ section{margin-bottom:80px}
 .sec-marking{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--accent);min-width:50px}
 .sec-dyn-bar{flex:1;min-width:140px;height:6px;border-radius:99px;background:var(--bg2);position:relative;overflow:hidden}
 .sec-dyn-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3a4a5e,var(--accent))}
+.sec-dyn-unavailable{flex:1;min-width:140px;font-size:12px;color:var(--muted)}
 .sec-top-inst{font-size:13px;color:var(--muted)}
 .sec-detail{border-top:1px solid var(--line);padding:22px 24px;display:grid;
   grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
@@ -167,6 +191,13 @@ section{margin-bottom:80px}
 .chord-seg.alt{background:linear-gradient(180deg,rgba(111,211,199,.25),rgba(111,211,199,.1))}
 .chord-seg.alt:hover{background:rgba(111,211,199,.4)}
 .chord-seg .name{font-family:var(--serif);font-size:14px;color:var(--ink);white-space:nowrap;padding:0 6px}
+.timed-chord{border:0;border-right:2px solid var(--bg);cursor:pointer;padding:0;margin:0;border-radius:0}
+.timed-chord:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px}
+.timed-chord[aria-pressed="true"]{box-shadow:inset 0 -4px var(--accent2)}
+.chord-editor{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.chord-editor input,.chord-editor select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px;max-width:180px}
+#sectionAudio{width:100%;margin:12px 0}
+#correctionSummary{white-space:pre-line}
 .chord-ruler{display:flex;width:max-content;margin-top:8px;position:relative}
 .chord-ruler .tick{font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap;position:relative}
 
@@ -264,15 +295,17 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
 </header>
 
 <div class="hero" id="upload">
-  <h1>Every instrument. Every note.<br><span class="accent-line">Read like a score.</span></h1>
-  <p class="sub">Drop an audio clip and get a forensic breakdown — instruments per section, dynamics, playing techniques, key, time signature, chord progression and tempo — processed on the server running this app. The app deletes temporary upload files after processing.</p>
+  <h1>Explore the sound.<br><span class="accent-line">Hear the details.</span></h1>
+  <p class="sub">Drop an audio clip and get an estimated breakdown — instruments per section, dynamics, playing techniques, key, time signature, chord progression and tempo — processed on the server running this app. Temporary analysis files are removed when the request finishes; host or process failures can delay cleanup.</p>
   <div class="model-chips">
     <div class="chip">instruments — <b>BEATs + EfficientAT + CLAP</b></div>
-    <div class="chip">dynamics · key · chords · techniques — <b>librosa DSP</b></div>
+    <div class="chip">dynamics · key · techniques — <b>librosa DSP</b></div>
+    <div class="chip">chords — <b>Consonance-ACE · pretrained model</b></div>
   </div>
   <div class="upload-zone" id="dropZone">
     <h3>Drop an MP3 / WAV here</h3>
-    <p>or click to browse — models load on first analysis (~10–30 s on Apple silicon)</p>
+    <p>Up to 50 MiB per request · 5-minute audio · 10-minute processing limit</p>
+    <p>Choose audio you are authorized to upload and analyze. Hosted use sends it to the app server.</p>
     <input type="file" id="fileInput" accept="audio/*" hidden>
     <button class="upload-btn" id="browseBtn">Choose a file</button>
   </div>
@@ -295,16 +328,53 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
     <span class="file" id="fileLabel"></span>
     <div class="report-actions">
       <button type="button" class="upload-btn export-btn" id="exportPdf" aria-describedby="exportHelp">Export PDF</button>
+      <button type="button" class="upload-btn export-btn" id="exportJson">Export JSON</button>
       <p class="export-help" id="exportHelp">Choose “Save as PDF” in the print dialog.</p>
     </div>
   </div>
+
+  <p class="sec-desc">Experimental estimates: a small acoustic tempo/key benchmark found substantial errors. Accuracy across musical styles and tasks has not been established. Listen to verify instrument, key, chord, tempo and meter estimates.</p>
+
+  <section class="reference-panel screen-only" id="referenceComparison" aria-labelledby="referenceTitle" hidden>
+    <h3 id="referenceTitle">Reference comparison</h3>
+    <p class="sec-desc">Compare this report with a JSON report you saved earlier. The comparison is descriptive; these estimates do not establish musical similarity or accuracy.</p>
+    <p class="reference-note">The file is read in this browser only and is not sent to the server, saved with this report, or included in exports. Key scores are profile correlations, not probabilities. Family labels can use different model vocabularies; chord labels are shown as written. Energy curves show each recording relative to its own peak, not absolute loudness.</p>
+    <div class="reference-import">
+      <label for="referenceFile">Reference report JSON</label>
+      <input id="referenceFile" type="file" accept=".json,application/json" aria-describedby="referenceStatus">
+      <button type="button" id="clearReference" disabled>Clear reference</button>
+    </div>
+    <p class="reference-status" id="referenceStatus" role="status" aria-live="polite">Choose a previously exported JSON report to compare.</p>
+    <div id="referenceResults" hidden>
+      <div class="reference-table-wrap">
+        <table class="reference-table">
+          <thead><tr><th scope="col">Measure</th><th scope="col">Current report</th><th scope="col">Reference report</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Duration</th><td id="comparisonDurationCurrent"></td><td id="comparisonDurationReference"></td></tr>
+            <tr><th scope="row">Tempo</th><td id="comparisonTempoCurrent"></td><td id="comparisonTempoReference"></td></tr>
+            <tr><th scope="row">Key candidates</th><td id="comparisonKeyCurrent"></td><td id="comparisonKeyReference"></td></tr>
+            <tr><th scope="row">Instrument family labels</th><td id="comparisonFamiliesCurrent"></td><td id="comparisonFamiliesReference"></td></tr>
+            <tr><th scope="row">Recurring harmony</th><td id="comparisonHarmonyCurrent"></td><td id="comparisonHarmonyReference"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reference-delta" id="comparisonDurationDelta"></p>
+      <div class="reference-energy">
+        <h4>Relative energy profile</h4>
+        <p class="reference-note">Track positions are normalized from start to end. The vertical axis shows relative dB and is visually limited to −50–0 dB.</p>
+        <div class="reference-legend" id="referenceEnergyLegend"></div>
+        <canvas id="referenceEnergyCanvas" width="600" height="160" role="img" aria-label="Relative energy profile comparison"></canvas>
+        <p class="reference-status" id="referenceEnergyNote" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
 
   <div class="keyfacts" id="keyfacts"></div>
 
   <section id="overview">
     <div class="sec-title"><span class="num">01</span><h3>Instruments in the mix</h3>
       <span class="model-tag">BEATs + EfficientAT ensemble · CLAP open-vocab</span></div>
-    <p class="sec-desc">AudioSet-trained taggers (BEATs iter3+, EfficientAT) + CLAP zero-shot with a traditional instrument shortlist for electronic production, reconciled into one ranking and grouped into instrument families. Family bar = <b>the strongest member's probability</b>; specific instruments listed beneath each family.</p>
+    <p class="sec-desc">AudioSet-trained taggers (BEATs iter3+, EfficientAT) + CLAP zero-shot with a traditional instrument shortlist for electronic production, reconciled into one ranking and grouped into instrument families. Family bar = <b>the strongest member’s model score</b>. Scores range from 0 to 1 and are not calibrated probabilities or directly comparable across model sources. Listen to verify detections.</p>
     <div class="dyn-chart" id="globalInst"></div>
     <p class="sec-desc" style="margin-top:14px" id="clapOpinion"></p>
   </section>
@@ -319,10 +389,12 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </section>
 
   <section id="key">
-    <div class="sec-title"><span class="num">03</span><h3>Key &amp; scale</h3>
+    <div class="sec-title"><span class="num">03</span><h3>Key &amp; tempo</h3>
       <span class="model-tag">Krumhansl profile correlation</span></div>
-    <p class="sec-desc">Correlation of the time-averaged chroma vector against all 24 major/minor key profiles.</p>
+    <p class="sec-desc">Chroma is compared with 24 major/minor key profiles. Correlation measures profile similarity, not confidence. A second chroma representation can flag competing key readings. Silence or unusable profiles return “Unclear”; other unpitched or ambiguous audio can still produce misleading keys. Rhythm candidates can represent different pulse levels. Listen to check both estimates.</p>
     <div class="key-cands" id="keyCands"></div>
+    <p class="sec-desc" id="keyEstimateNote"></p>
+    <p class="sec-desc" id="tempoEstimateNote"></p>
   </section>
 
   <section id="meter">
@@ -336,9 +408,22 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   </section>
 
   <section id="chords">
-    <div class="sec-title"><span class="num">05</span><h3>Main chord progression</h3>
-      <span class="model-tag">chroma-CQT template matching</span></div>
-    <p class="sec-desc">One cycle of the recurring sequence covering the most song time. Chord width reflects its average duration per cycle. Major/minor estimate; variations elsewhere may differ.</p>
+    <div class="sec-title"><span class="num">05</span><h3>Harmony and playback</h3>
+      <span class="model-tag">Consonance-ACE · pretrained chord model</span></div>
+    <p class="sec-desc">Select a timed chord to seek to its approximate start, then use the player to listen. The pretrained Consonance-ACE model can return extended chord qualities and inversions; these labels are estimates. Your corrections stay separate from the predictions and do not retrain the model.</p>
+    <audio id="sectionAudio" class="screen-only" controls preload="metadata" aria-label="Recording playback"></audio>
+    <div class="chord-timeline"><div class="chord-track" id="timedChordTrack" aria-label="Estimated chord timeline"></div></div>
+    <p class="chord-editor screen-only"><label for="chordPicker">Chord interval</label> <select id="chordPicker" aria-describedby="chordSelection"><option value="">Choose an interval</option></select></p>
+    <p class="sec-desc" id="chordSelection">Select a chord to inspect or correct it.</p>
+    <form class="chord-editor screen-only" id="chordEditor">
+      <label for="correctedChord">Your chord label</label>
+      <input id="correctedChord" type="text" required disabled autocomplete="off">
+      <button type="submit" class="upload-btn export-btn" id="saveChord" disabled>Save correction</button>
+      <button type="button" class="upload-btn export-btn" id="resetChord" disabled>Use prediction</button>
+    </form>
+    <p class="sec-desc screen-only" id="chordMessage" role="status" aria-live="polite"></p>
+    <p class="sec-desc" id="correctionSummary"></p>
+    <p class="sec-desc">Recurring progression: one cycle of the recurring sequence covering the most song time. Chord width reflects its average duration per cycle. Labels may include extended qualities and bass inversions; older reports may retain compact major/minor labels. Variations elsewhere may differ.</p>
     <div class="chord-timeline"><div class="chord-track" id="chordTrack"></div></div>
     <div class="sec-desc" style="margin-top:14px" id="chordSummary"></div>
   </section>
@@ -348,22 +433,24 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
       <span class="model-tag">librosa RMS</span></div>
     <p class="sec-desc">Loudness over time (dB, peak-normalised) with section shading and marking bands.</p>
     <div class="dyn-chart">
-      <div class="dyn-legend">
+      <div class="dyn-legend" id="dynLegend">
         <span><span class="sw" style="background:var(--accent)"></span>RMS loudness</span>
         <span><span class="sw" style="background:rgba(111,211,199,.35)"></span>section boundaries</span>
       </div>
+      <p class="dyn-unavailable" id="dynUnavailable" role="status" aria-live="polite" style="display:none">Dynamics unavailable: digital silence.</p>
       <canvas id="dynCanvas" height="260" style="width:100%"></canvas>
     </div>
   </section>
 
 </main>
 
-<footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa · analysis runs on the app server</footer>
-<audio id="sectionAudio" preload="metadata" hidden></audio>
+<footer>Sonic Microscopy · BEATs + EfficientAT + CLAP + librosa + Consonance-ACE · analysis runs on the app server</footer>
 
 <script>
 const $ = id => document.getElementById(id);
-let currentResult = null;
+let currentResult = null, currentAudio = null, chordCorrections = [], selectedChord = null;
+let referenceResult = null, referenceLoadId = 0;
+let storageWrite = Promise.resolve();
 let printState = null;
 const sectionAudio = $('sectionAudio');
 let audioUrl = null, activeSection = null, selectedSection = null, playbackFrame = null;
@@ -374,15 +461,17 @@ function audioTime(seconds){
 }
 
 function setAudioFile(file){
+  currentAudio = file || null;
   sectionAudio.pause();
   activeSection = selectedSection = null;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
-  audioUrl = URL.createObjectURL(file);
-  sectionAudio.src = audioUrl;
+  audioUrl = file ? URL.createObjectURL(file) : null;
+  sectionAudio.src = audioUrl || '';
   sectionAudio.load();
 }
 
 function updatePlayers(){
+  if (!currentResult) return;
   document.querySelectorAll('.section-player').forEach((player, index) => {
     const section = currentResult.sections[index];
     const duration = section.end - section.start;
@@ -448,7 +537,14 @@ sectionAudio.addEventListener('play', () => { cancelAnimationFrame(playbackFrame
 sectionAudio.addEventListener('pause', () => { cancelAnimationFrame(playbackFrame); updatePlayers(); });
 sectionAudio.addEventListener('timeupdate', playbackTick);
 sectionAudio.addEventListener('ended', updatePlayers);
-sectionAudio.addEventListener('loadedmetadata', updatePlayers);
+sectionAudio.addEventListener('loadedmetadata', () => {
+  updatePlayers();
+  if (selectedChord !== null) selectChord(selectedChord);
+});
+['pointerdown', 'focusin'].forEach(event => sectionAudio.addEventListener(event, () => {
+  activeSection = selectedSection = null;
+  updatePlayers();
+}));
 sectionAudio.addEventListener('volumechange', updatePlayers);
 window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
@@ -515,6 +611,50 @@ function bindSectionPlayers(){
 }
 
 $('exportPdf').addEventListener('click', () => { if (currentResult) window.print(); });
+$('referenceFile').addEventListener('change', async event => {
+  const loadId = ++referenceLoadId;
+  referenceResult = null;
+  $('referenceResults').hidden = true;
+  $('clearReference').disabled = true;
+  const file = event.target.files?.[0];
+  if (!file){
+    $('referenceStatus').textContent = 'Choose a previously exported JSON report to compare.';
+    return;
+  }
+  $('referenceStatus').textContent = 'Reading reference report…';
+  try {
+    const report = validateReferenceReport(JSON.parse(await file.text()));
+    if (loadId !== referenceLoadId) return;
+    referenceResult = report;
+    $('referenceStatus').textContent = `Loaded ${file.name || 'Reference report JSON'}. Comparison stays in this browser session.`;
+    $('clearReference').disabled = false;
+    renderReferenceComparison();
+  } catch (error){
+    if (loadId !== referenceLoadId) return;
+    referenceResult = null;
+    $('referenceFile').value = '';
+    $('referenceStatus').textContent = `Could not load reference report: ${error.message}`;
+    renderReferenceComparison();
+  }
+});
+$('clearReference').addEventListener('click', () => {
+  referenceLoadId++;
+  referenceResult = null;
+  $('referenceFile').value = '';
+  $('clearReference').disabled = true;
+  $('referenceResults').hidden = true;
+  $('referenceStatus').textContent = 'Reference cleared. The current report is unchanged.';
+});
+$('exportJson').addEventListener('click', () => {
+  if (!currentResult) return;
+  const report = { ...currentResult, user_corrections: { chords: correctionRecord() } };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'sonic-microscopy-report.json';
+  link.click();
+  URL.revokeObjectURL(url);
+});
 window.addEventListener('beforeprint', () => {
   if (!currentResult || printState) return;
   sectionAudio.pause();
@@ -575,6 +715,178 @@ function analysisStorage(mode, record){
   });
 }
 
+function correctionRecord(){ return { version: 1, entries: chordCorrections.map(entry => ({ ...entry })) }; }
+
+function isRecord(value){ return value !== null && typeof value === 'object' && !Array.isArray(value); }
+function finiteNumber(value){ return typeof value === 'number' && Number.isFinite(value); }
+function hasField(value, field){ return Object.prototype.hasOwnProperty.call(value, field); }
+
+function validateReferenceReport(report){
+  if (!isRecord(report)) throw new Error('Expected a JSON report object.');
+  const known = ['duration_s','tempo_bpm','key','key_candidates','tempo_candidates','family_groups',
+    'main_chord_progression','dynamics_curve'];
+  if (!known.some(field => hasField(report, field))) throw new Error('This JSON has no recognizable report fields.');
+  if (hasField(report, 'duration_s') && report.duration_s !== null
+      && (!finiteNumber(report.duration_s) || report.duration_s <= 0))
+    throw new Error('duration_s must be a positive finite number or null.');
+  if (hasField(report, 'tempo_bpm') && report.tempo_bpm !== null
+      && (!finiteNumber(report.tempo_bpm) || report.tempo_bpm <= 0))
+    throw new Error('tempo_bpm must be a positive finite number or null.');
+  if (hasField(report, 'key') && report.key !== null
+      && (!isRecord(report.key) || typeof report.key.key !== 'string' || !report.key.key.trim()
+        || !finiteNumber(report.key.score)))
+    throw new Error('key must contain a label and finite score.');
+  if (hasField(report, 'key_candidates')){
+    if (!Array.isArray(report.key_candidates) || report.key_candidates.some(candidate =>
+      !isRecord(candidate) || typeof candidate.key !== 'string' || !candidate.key.trim()
+      || !finiteNumber(candidate.score)))
+      throw new Error('key_candidates must contain labels with finite scores.');
+  }
+  if (hasField(report, 'tempo_candidates')){
+    if (!Array.isArray(report.tempo_candidates) || report.tempo_candidates.some(candidate =>
+      !isRecord(candidate) || !finiteNumber(candidate.bpm) || candidate.bpm <= 0
+      || !finiteNumber(candidate.strength)))
+      throw new Error('tempo_candidates must contain finite BPM and strength values.');
+  }
+  if (hasField(report, 'family_groups') && (!Array.isArray(report.family_groups)
+      || report.family_groups.some(group => !isRecord(group) || typeof group.family !== 'string' || !group.family.trim())))
+    throw new Error('family_groups must contain family labels.');
+  if (hasField(report, 'main_chord_progression') && report.main_chord_progression !== null){
+    const chords = report.main_chord_progression?.chords;
+    if (!isRecord(report.main_chord_progression) || !Array.isArray(chords) || chords.some(chord =>
+      !isRecord(chord) || typeof chord.chord !== 'string' || !chord.chord.trim()
+      || (hasField(chord, 'dur') && (!finiteNumber(chord.dur) || chord.dur <= 0))))
+      throw new Error('main_chord_progression.chords must contain chord labels and positive durations.');
+  }
+  if (hasField(report, 'dynamics_curve') && report.dynamics_curve !== null){
+    if (!Array.isArray(report.dynamics_curve)) throw new Error('dynamics_curve must be an array or null.');
+    let previous = -Infinity;
+    for (const point of report.dynamics_curve){
+      if (!isRecord(point) || !finiteNumber(point.t) || point.t < 0
+          || !(point.db === null || finiteNumber(point.db)) || point.t < previous)
+        throw new Error('dynamics_curve needs ordered finite times and finite or null dB values.');
+      previous = point.t;
+    }
+  }
+  return report;
+}
+
+function comparisonDuration(report){
+  return finiteNumber(report?.duration_s) && report.duration_s > 0 ? `${report.duration_s.toFixed(1)} s` : 'Unavailable';
+}
+
+function comparisonTempo(report){
+  const primary = finiteNumber(report?.tempo_bpm) && report.tempo_bpm > 0
+    ? `${report.tempo_bpm} BPM` : 'Unclear';
+  const alternatives = Array.isArray(report?.tempo_candidates)
+    ? report.tempo_candidates.filter(candidate => finiteNumber(candidate?.bpm) && candidate.bpm > 0)
+        .map(candidate => `${candidate.bpm} BPM`) : [];
+  return alternatives.length ? `${primary} · alternatives: ${alternatives.join(', ')}` : primary;
+}
+
+function comparisonKeys(report){
+  const candidates = Array.isArray(report?.key_candidates) ? report.key_candidates.filter(candidate =>
+    typeof candidate?.key === 'string' && finiteNumber(candidate.score)) : [];
+  if (candidates.length) return candidates.map(candidate => `${candidate.key} (${candidate.score.toFixed(2)})`).join(' · ');
+  return typeof report?.key?.key === 'string' ? report.key.key : 'Unavailable';
+}
+
+function comparisonFamilies(report){
+  if (!Array.isArray(report?.family_groups)) return 'Unavailable';
+  return report.family_groups.length ? report.family_groups.map(group => group.family).join(' · ') : 'None reported';
+}
+
+function comparisonHarmony(report){
+  const chords = report?.main_chord_progression?.chords;
+  if (!Array.isArray(chords)) return 'Unavailable';
+  return chords.length ? chords.map(chord => chord.chord).join(' → ') : 'No recurring progression reported';
+}
+
+function energyProfile(report){
+  const points = report?.dynamics_curve;
+  if (!Array.isArray(points) || !points.length) return { points: [], reason: 'No energy profile is available.' };
+  if (!points.some(point => finiteNumber(point?.db)))
+    return { points: [], reason: 'Unavailable for digital silence or null-only measurements.' };
+  const end = finiteNumber(report.duration_s) && report.duration_s > 0
+    ? report.duration_s : points[points.length - 1].t;
+  return { points, end };
+}
+
+function drawReferenceEnergy(current, reference){
+  const canvas = $('referenceEnergyCanvas');
+  const currentCurve = energyProfile(current), referenceCurve = energyProfile(reference);
+  const available = [currentCurve, referenceCurve].filter(curve => curve.points.length);
+  $('referenceEnergyLegend').innerHTML = [
+    `<span><i class="reference-current-swatch"></i>Current: ${currentCurve.reason || 'available'}</span>`,
+    `<span><i class="reference-source-swatch"></i>Reference: ${referenceCurve.reason || 'available'}</span>`,
+  ].join('');
+  $('referenceEnergyNote').textContent = available.length
+    ? 'Profiles are aligned by normalized track position; this is a visual comparison, not an accuracy or similarity score.'
+    : 'No relative energy curve can be drawn because both reports lack usable measurements.';
+  canvas.style.display = available.length ? 'block' : 'none';
+  if (!available.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(320, canvas.clientWidth || 600), H = 160, pad = {l:42,r:12,t:12,b:22};
+  canvas.width = W*dpr; canvas.height = H*dpr; canvas.style.height = `${H}px`;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(dpr,dpr); ctx.clearRect(0,0,W,H);
+  const x = time => pad.l + Math.max(0,Math.min(1,time))*(W-pad.l-pad.r);
+  const y = db => H-pad.b - (Math.max(-50,Math.min(0,db))+50)/50*(H-pad.t-pad.b);
+  ctx.strokeStyle='rgba(138,151,168,.3)'; ctx.fillStyle='#8a97a8'; ctx.font='10px monospace';
+  [-50,-25,0].forEach(value => {
+    const yy=y(value); ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(W-pad.r,yy); ctx.stroke();
+    ctx.fillText(`${value} dB`,2,yy+3);
+  });
+  ctx.fillText('start',pad.l,H-5); ctx.fillText('end',W-pad.r-20,H-5);
+  for (const [curve,color,dash] of [[currentCurve,'#e8b04b',[]],[referenceCurve,'#6fd3c7',[5,3]]]){
+    if (!curve.points.length) continue;
+    ctx.strokeStyle=color; ctx.lineWidth=1.8; ctx.setLineDash(dash); ctx.beginPath();
+    let drawing=false;
+    for (const point of curve.points){
+      if (!finiteNumber(point.db)){ drawing=false; continue; }
+      const px=x(curve.end > 0 ? point.t/curve.end : 0), py=y(point.db);
+      if (drawing) ctx.lineTo(px,py); else ctx.moveTo(px,py);
+      drawing=true;
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+}
+
+function renderReferenceComparison(){
+  $('referenceComparison').hidden = !currentResult;
+  if (!currentResult || !referenceResult){ $('referenceResults').hidden = true; return; }
+  $('referenceResults').hidden = false;
+  $('comparisonDurationCurrent').textContent = comparisonDuration(currentResult);
+  $('comparisonDurationReference').textContent = comparisonDuration(referenceResult);
+  $('comparisonTempoCurrent').textContent = comparisonTempo(currentResult);
+  $('comparisonTempoReference').textContent = comparisonTempo(referenceResult);
+  $('comparisonKeyCurrent').textContent = comparisonKeys(currentResult);
+  $('comparisonKeyReference').textContent = comparisonKeys(referenceResult);
+  $('comparisonFamiliesCurrent').textContent = comparisonFamilies(currentResult);
+  $('comparisonFamiliesReference').textContent = comparisonFamilies(referenceResult);
+  $('comparisonHarmonyCurrent').textContent = comparisonHarmony(currentResult);
+  $('comparisonHarmonyReference').textContent = comparisonHarmony(referenceResult);
+  const currentDuration = currentResult.duration_s, referenceDuration = referenceResult.duration_s;
+  $('comparisonDurationDelta').textContent = finiteNumber(currentDuration) && currentDuration > 0
+    && finiteNumber(referenceDuration) && referenceDuration > 0
+    ? currentDuration === referenceDuration ? 'Duration difference: same length.'
+      : `Duration difference: current report is ${Math.abs(currentDuration-referenceDuration).toFixed(1)} s ${currentDuration > referenceDuration ? 'longer' : 'shorter'}.`
+    : 'Duration difference: unavailable.';
+  drawReferenceEnergy(currentResult, referenceResult);
+}
+
+function isDigitalSilenceDynamics(dynamics){
+  return dynamics?.status === 'unavailable' && dynamics?.reason === 'digital_silence';
+}
+
+function saveAnalysis(){
+  const record = { result: currentResult, audio: currentAudio, chord_corrections: correctionRecord() };
+  storageWrite = storageWrite.catch(() => {}).then(() => analysisStorage('readwrite', record));
+  return storageWrite;
+}
+
 async function restoreLastAnalysis(){
   try {
     const saved = await analysisStorage('readonly');
@@ -584,8 +896,8 @@ async function restoreLastAnalysis(){
         || !Array.isArray(result.dynamics_curve) || !result.dynamics_curve.length
         || !(audio instanceof Blob))
       throw new Error('Saved analysis is incomplete');
-    try { render(result, audio); }
-    catch (error){ currentResult = null; throw error; }
+    try { render(result, audio, saved.chord_corrections); }
+    catch (error){ currentResult = null; setAudioFile(null); throw error; }
     $('persistenceNote').textContent = 'Last analysis restored from this browser, including audio for section playback.';
   } catch {
     if (analyzing || currentResult) return;
@@ -620,7 +932,7 @@ async function runAnalysis(file){
     render(data, file);
     $('persistenceNote').textContent = 'Saving report and audio in this browser…';
     try {
-      await analysisStorage('readwrite', { result: data, audio: file });
+      await saveAnalysis();
       $('persistenceNote').textContent = 'Report and audio saved in this browser for your next visit.';
     } catch {
       $('persistenceNote').textContent = 'Report ready, but this browser could not save the report and audio. An older analysis may appear next time. Keep the original audio and export a PDF to keep this report.';
@@ -639,18 +951,25 @@ async function runAnalysis(file){
 }
 
 // ---------- rendering ----------
-// Absolute bar scale: 100% = score of 1.0. Bars are directly comparable across
-// charts and sections — a 0.63 fills 63% of the track.
+// Bar width maps a model score of 0..1 to 0..100%; this is not a probability.
 function instrumentName(name){ return name.charAt(0).toUpperCase() + name.slice(1); }
+
+function leadInstrumentText(report){
+  if (report.lead_instruments === undefined) return 'Reanalyze';
+  const names = report.lead_instruments;
+  if (!Array.isArray(names) || names.length > 3 || names.some(name => typeof name !== 'string' || !name.trim()))
+    throw new Error('Invalid lead-instrument result. Analyze the file again.');
+  return names.map(instrumentName).join(' · ') || '-';
+}
 
 function barPct(score){ return Math.min(100, Math.max(0, Math.round(score*100))); }
 
 function instRows(container, rows, indent){
   container.innerHTML = rows.map(r => `
-    <div class="inst-row${indent?' inst-sub':''}" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in the clip">
+    <div class="inst-row${indent?' inst-sub':''}" title="${instrumentName(r.instrument)} — uncalibrated model score for this clip">
       <span class="inst-name">${instrumentName(r.instrument)}</span>
       <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
-      <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+      <span class="inst-score">${r.score.toFixed(2)}</span>
     </div>`).join('');
 }
 
@@ -660,65 +979,198 @@ function familyGroups(container, groups){
       <div class="inst-row fam-head" title="${g.family} — best score of any instrument in this family">
         <span class="inst-name fam-name">${g.family}</span>
         <span class="inst-bar-track"><span class="inst-bar fam-bar" style="width:${barPct(g.score).toFixed(1)}%"></span></span>
-        <span class="inst-score">${(g.score*100).toFixed(0)}%</span>
+        <span class="inst-score">${g.score.toFixed(2)}</span>
       </div>
       ${(g.instruments.length === 1 && g.family.toLowerCase() === g.instruments[0].instrument.toLowerCase() ? [] : g.instruments).map(r => `
-      <div class="inst-row inst-sub" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in the clip">
+      <div class="inst-row inst-sub" title="${instrumentName(r.instrument)} — uncalibrated model score for this clip">
         <span class="inst-name">${instrumentName(r.instrument)}</span>
         <span class="inst-bar-track"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
-        <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+        <span class="inst-score">${r.score.toFixed(2)}</span>
       </div>`).join('')}
     </div>`).join('');
 }
 
-function render(d, file){
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+
+function timedChords(){
+  return Array.isArray(currentResult?.chords) ? currentResult.chords : [];
+}
+
+function chordTimelineDuration(){
+  const duration = currentResult?.duration_s;
+  const runs = timedChords(), last = runs[runs.length - 1];
+  const end = last?.start + last?.dur;
+  // The duration card rounds to tenths; preserve a compatible precise chord endpoint.
+  return Number.isFinite(duration) && duration > 0
+    && typeof last?.chord === 'string' && Number.isFinite(last.start) && last.start >= 0
+    && Number.isFinite(last.dur) && last.dur > 0
+    && Number.isFinite(end) && Math.abs(end - duration) <= 0.05 + Number.EPSILON * Math.max(1, end, duration)
+    ? end : duration;
+}
+
+function validChordRun(run){
+  return Number.isFinite(currentResult?.duration_s) && currentResult.duration_s > 0
+    && run && typeof run.chord === 'string' && Number.isFinite(run.start) && run.start >= 0
+    && Number.isFinite(run.dur) && run.dur > 0 && run.start < chordTimelineDuration();
+}
+
+function restoreCorrections(saved){
+  if (saved?.version !== 1 || !Array.isArray(saved.entries)) return [];
+  const valid = new Map();
+  for (const entry of saved.entries){
+    const run = timedChords()[entry?.run_index];
+    if (!Number.isInteger(entry?.run_index) || !validChordRun(run)
+        || entry.start !== run.start || entry.dur !== run.dur || entry.predicted_chord !== run.chord
+        || typeof entry.chord !== 'string' || !entry.chord.trim()
+        || typeof entry.updated_at !== 'string' || !Number.isFinite(Date.parse(entry.updated_at))) continue;
+    valid.set(entry.run_index, { run_index: entry.run_index, start: run.start, dur: run.dur,
+      predicted_chord: run.chord, chord: entry.chord.trim(), updated_at: entry.updated_at });
+  }
+  return [...valid.values()];
+}
+
+function renderTimedChords(){
+  const duration = chordTimelineDuration();
+  $('timedChordTrack').innerHTML = timedChords().map((run, index) => {
+    if (!validChordRun(run)) return '';
+    const correction = chordCorrections.find(entry => entry.run_index === index);
+    const label = correction?.chord || run.chord;
+    const end = Math.min(duration, run.start + run.dur);
+    return `<button type="button" class="chord-seg timed-chord ${index%2?'alt':''}" data-chord-index="${index}"
+      aria-pressed="${index === selectedChord}" aria-label="${escapeHtml(label)}, ${run.start.toFixed(2)} to ${end.toFixed(2)} seconds${correction ? ', your correction' : ', predicted'}"
+      title="${escapeHtml(label)} · ${run.start.toFixed(2)}–${end.toFixed(2)}s${correction ? ' · your correction; predicted '+escapeHtml(run.chord) : ' · predicted'}"
+      style="flex:0 0 ${100*(end-run.start)/duration}%"><span class="name">${escapeHtml(label)}${correction ? '*' : ''}</span></button>`;
+  }).join('');
+  $('timedChordTrack').style.display = $('timedChordTrack').innerHTML ? 'flex' : 'none';
+  $('chordPicker').innerHTML = '<option value="">Choose an interval</option>' + timedChords().map((run, index) => {
+    if (!validChordRun(run)) return '';
+    const correction = chordCorrections.find(entry => entry.run_index === index);
+    return `<option value="${index}">${run.start.toFixed(2)}–${Math.min(duration, run.start+run.dur).toFixed(2)}s · ${escapeHtml(correction?.chord || run.chord)}${correction ? ' (your correction)' : ''}</option>`;
+  }).join('');
+  $('chordPicker').disabled = !$('timedChordTrack').innerHTML;
+  $('chordPicker').value = selectedChord === null ? '' : String(selectedChord);
+  const run = timedChords()[selectedChord];
+  const correction = chordCorrections.find(entry => entry.run_index === selectedChord);
+  const selected = selectedChord !== null && validChordRun(run);
+  $('chordSelection').textContent = selected
+    ? `${run.start.toFixed(2)}–${Math.min(duration, run.start+run.dur).toFixed(2)}s · Predicted: ${run.chord}${correction ? ' · Your correction: '+correction.chord : ''}`
+    : $('timedChordTrack').innerHTML ? 'Select a chord to inspect or correct it.' : 'No timed chord estimates are available in this report.';
+  $('correctedChord').disabled = $('saveChord').disabled = !selected;
+  $('resetChord').disabled = !selected || !correction;
+  $('correctedChord').value = selected ? correction?.chord || run.chord : '';
+  $('correctionSummary').textContent = chordCorrections.length
+    ? 'Your corrections (*), stored separately from model predictions:\n' + chordCorrections.map(entry => `${entry.start.toFixed(2)}s: ${entry.predicted_chord} → ${entry.chord}`).join('\n')
+    : 'No user corrections. Predictions are unchanged.';
+}
+
+function selectChord(index){
+  const run = timedChords()[index];
+  if (!Number.isInteger(index) || !validChordRun(run)) return;
+  selectedChord = index;
+  if (audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error){
+    activeSection = selectedSection = null;
+    sectionAudio.currentTime = run.start;
+    updatePlayers();
+    $('chordMessage').textContent = 'Playback positioned at the selected chord. Use the player to listen.';
+  } else $('chordMessage').textContent = 'Chord selected. Playback becomes available when this recording has loaded.';
+  renderTimedChords();
+}
+$('timedChordTrack').addEventListener('click', event => {
+  const button = event.target.closest('[data-chord-index]');
+  if (button){
+    const index = Number(button.dataset.chordIndex);
+    selectChord(index);
+    document.querySelector(`#timedChordTrack [data-chord-index="${index}"]`)?.focus();
+  }
+});
+$('chordPicker').addEventListener('change', event => {
+  if (event.target.value !== '') selectChord(Number(event.target.value));
+});
+
+async function updateChordCorrection(reset){
+  const run = timedChords()[selectedChord];
+  if (selectedChord === null || !validChordRun(run)) return;
+  const label = $('correctedChord').value.trim();
+  if (!reset && !label){
+    $('chordMessage').textContent = 'Enter a chord label.';
+    return;
+  }
+  chordCorrections = chordCorrections.filter(entry => entry.run_index !== selectedChord);
+  if (!reset && label !== run.chord) chordCorrections.push({ run_index: selectedChord, start: run.start,
+    dur: run.dur, predicted_chord: run.chord, chord: label, updated_at: new Date().toISOString() });
+  renderTimedChords();
+  const result = currentResult;
+  $('chordMessage').textContent = 'Saving your corrections in this browser…';
+  try {
+    await saveAnalysis();
+    if (currentResult === result) $('chordMessage').textContent = 'Corrections saved in this browser. Original predictions are unchanged.';
+  } catch {
+    if (currentResult === result) $('chordMessage').textContent = 'Correction shown, but browser storage failed. Export JSON to keep it; reloading may restore older corrections.';
+  }
+}
+$('chordEditor').addEventListener('submit', event => { event.preventDefault(); updateChordCorrection(false); });
+$('resetChord').addEventListener('click', () => updateChordCorrection(true));
+
+function render(d, file, savedCorrections){
   sectionAudio.pause();
   activeSection = selectedSection = null;
-  if (file) setAudioFile(file);
+  setAudioFile(file);
   currentResult = d;
+  selectedChord = null;
+  chordCorrections = restoreCorrections(savedCorrections);
+  $('chordMessage').textContent = '';
+  renderTimedChords();
   $('emptyState').style.display = 'none';
   $('report').style.display = 'block';
+  renderReferenceComparison();
   drawDyn(d);
   drawDyn(d); // second pass: correct width now that layout is done
-  setTimeout(() => drawDyn(d), 250); // redraw after smooth scroll settles
+  setTimeout(() => { if (currentResult === d) drawDyn(d); }, 250); // redraw after smooth scroll settles
   document.querySelector('.report-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('fileLabel').textContent = d.file + ' · ' + d.duration_s + ' s';
 
   const marks = {pp:'pp — pianissimo',p:'p — piano',mp:'mp — mezzo-piano',mf:'mf — mezzo-forte',f:'f — forte',ff:'ff — fortissimo'};
-  const instrumentTotals = new Map();
-  d.sections.forEach(section => section.instruments.forEach(({instrument, score}) => {
-    const name = instrumentName(instrument);
-    instrumentTotals.set(name, (instrumentTotals.get(name) || 0) + score);
-  }));
-  const lead = [...instrumentTotals].sort((a, b) => b[1] - a[1])[0];
+  const globalDynamicsUnavailable = isDigitalSilenceDynamics(d.global_dynamics);
+  const instrumentAnalysisUnavailable = d.instrument_analysis?.status === 'unavailable'
+    && d.instrument_analysis?.reason === 'digital_silence';
+  const lead = instrumentAnalysisUnavailable ? 'Unavailable' : leadInstrumentText(d);
   $('keyfacts').innerHTML = `
-    <div class="fact"><div class="k">Key</div><div class="v">${d.key.key}</div></div>
-    <div class="fact"><div class="k">Tempo</div><div class="v">${d.tempo_bpm}<small>BPM</small></div></div>
-    <div class="fact"><div class="k">Dynamic range</div><div class="v">${d.global_dynamics.range_db}<small>dB</small></div></div>
+    <div class="fact"><div class="k">Key${d.key_status === 'ambiguous' ? ' · ambiguous' : ''}</div><div class="v">${escapeHtml(d.key.key)}</div></div>
+    <div class="fact"><div class="k">Tempo</div><div class="v">${Number.isFinite(d.tempo_bpm) ? d.tempo_bpm+'<small>BPM</small>' : 'Unclear'}</div></div>
+    <div class="fact"><div class="k">Dynamic range</div><div class="v">${globalDynamicsUnavailable ? 'Unavailable' : `${d.global_dynamics.range_db}<small>dB</small>`}</div></div>
     <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div></div>
-    <div class="fact"><div class="k">Lead instrument</div><div class="v">${lead?.[0] || 'None detected'}</div></div>
-    <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div></div>`;
+    <div class="fact"><div class="k">Lead instrument</div><div class="v">${escapeHtml(lead)}</div></div>
+    <div class="fact"><div class="k">Articulation</div><div class="v" style="font-size:20px">${instrumentAnalysisUnavailable ? 'Unavailable' : d.techniques.percussive_harmonic_ratio>0.2?'detached':'mixed'}</div></div>`;
 
-  if (d.family_groups && d.family_groups.length) {
+  if (instrumentAnalysisUnavailable) {
+    $('globalInst').innerHTML = '<p class="sec-desc" role="status">No instrument evidence is available: digital silence. Instrument models were not run.</p>';
+  } else if (d.family_groups && d.family_groups.length) {
     familyGroups($('globalInst'), d.family_groups);
   } else {
     instRows($('globalInst'), d.global_instruments);
   }
 
   // sections
-  const lo = d.sections.map(s=>s.dynamics.mean_db).reduce((a,b)=>Math.min(a,b),1e9);
-  const hi = d.sections.map(s=>s.dynamics.mean_db).reduce((a,b)=>Math.max(a,b),-1e9);
+  const dynamicMeans = d.sections.map(s=>s.dynamics.mean_db).filter(Number.isFinite);
+  const lo = dynamicMeans.length ? dynamicMeans.reduce((a,b)=>Math.min(a,b),1e9) : null;
+  const hi = dynamicMeans.length ? dynamicMeans.reduce((a,b)=>Math.max(a,b),-1e9) : null;
   $('sectionList').innerHTML = d.sections.map((s,i)=>{
-    const frac = hi===lo?1:((s.dynamics.mean_db-lo)/(hi-lo)*80+20).toFixed(0);
-    const top3 = s.instruments.slice(0,3).map(x=>instrumentName(x.instrument)).join(' · ');
+    const sectionDynamicsUnavailable = globalDynamicsUnavailable || isDigitalSilenceDynamics(s.dynamics);
+    const frac = Number.isFinite(s.dynamics.mean_db) && lo !== null && hi !== null
+      ? (hi===lo ? 1 : ((s.dynamics.mean_db-lo)/(hi-lo)*80+20).toFixed(0)) : null;
+    const sectionInstrumentSummary = instrumentAnalysisUnavailable ? 'No instrument evidence: digital silence'
+      : 'Lead: ' + escapeHtml(leadInstrumentText(s));
+    const sectionInstrumentEvidence = instrumentAnalysisUnavailable
+      ? '<p class="sec-desc" role="status">No instrument evidence is available: digital silence. Instrument models were not run.</p>'
+      : instRowsEl(s.instruments);
     return `
     <details class="section-band">
       <summary>
         <span class="sec-label">Section ${i+1}</span>
         <span class="sec-time">${s.start}–${s.end}s</span>
-        <span class="sec-marking" title="${marks[s.dynamics.marking]}">${s.dynamics.marking}</span>
-        <span class="sec-dyn-bar"><span class="sec-dyn-fill" style="width:${frac}%"></span></span>
-        <span class="sec-top-inst">${top3}</span>
+        <span class="sec-marking" title="${sectionDynamicsUnavailable ? 'Dynamics unavailable: digital silence.' : (marks[s.dynamics.marking] || '')}">${sectionDynamicsUnavailable ? 'Unavailable' : escapeHtml(s.dynamics.marking ?? '')}</span>
+        ${sectionDynamicsUnavailable ? '<span class="sec-dyn-unavailable">Dynamics unavailable: digital silence.</span>' : `<span class="sec-dyn-bar"${frac === null ? ' style="display:none"' : ''}><span class="sec-dyn-fill" style="width:${frac ?? 0}%"></span></span>`}
+        <span class="sec-top-inst">${sectionInstrumentSummary}</span>
       </summary>
       <div class="section-player">
         <button type="button" class="section-play" aria-label="Play section ${i+1}" disabled>▶</button>
@@ -733,15 +1185,15 @@ function render(d, file){
       <div class="sec-detail">
         <div>
           <div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:4px">INSTRUMENTS</div>
-          ${instRowsEl(s.instruments)}
+          ${sectionInstrumentEvidence}
         </div>
         <div>
           <div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:12px">PLAYING TECHNIQUES</div>
-          ${(s.articulation&&s.articulation.terms)?s.articulation.terms.map(t=>`<div class="art-term"><span class="term">${t.term}</span><span class="detail">${t.detail}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--muted)">no distinctive articulation detected</div>'}
-          ${(s.instrument_techniques&&s.instrument_techniques.length)?`<div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin:14px 0 8px">TAGGER-DETECTED TECHNIQUES</div><div style="font-size:12.5px;color:var(--muted)">${s.instrument_techniques.map(x=>x.technique+' ('+x.score.toFixed(2)+')').join(' · ')}</div>`:''}
+          ${s.articulation?.terms?.length?s.articulation.terms.map(t=>`<div class="art-term"><span class="term">${t.term}</span><span class="detail">${t.detail}</span></div>`).join(''):`<div style="font-size:12.5px;color:var(--muted)">${escapeHtml(s.articulation?.verdict || 'no distinctive articulation detected')}</div>`}
+          ${(!instrumentAnalysisUnavailable&&s.instrument_techniques&&s.instrument_techniques.length)?`<div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin:14px 0 8px">TAGGER-DETECTED TECHNIQUES</div><div style="font-size:12.5px;color:var(--muted)">${s.instrument_techniques.map(x=>x.technique+' ('+x.score.toFixed(2)+')').join(' · ')}</div>`:''}
         </div>
         <div><div class="k" style="font-family:var(--mono);font-size:11px;color:var(--faint);margin-bottom:12px">DYNAMICS</div>
-          <p style="font-size:13.5px;color:var(--muted)">mean <b style="color:var(--ink)">${s.dynamics.mean_db} dB</b> (${marks[s.dynamics.marking]}), range ${s.dynamics.min_db} → ${s.dynamics.max_db} dB</p></div>
+          ${sectionDynamicsUnavailable ? '<p style="font-size:13.5px;color:var(--muted)">Dynamics unavailable: digital silence.</p>' : `<p style="font-size:13.5px;color:var(--muted)">mean <b style="color:var(--ink)">${s.dynamics.mean_db} dB</b> (${marks[s.dynamics.marking]}), range ${s.dynamics.min_db} → ${s.dynamics.max_db} dB</p>`}</div>
       </div>
     </details>`;
   }).join('');
@@ -755,9 +1207,9 @@ function render(d, file){
   const totalDur = mainChords.reduce((a,c)=>a+c.dur,0);
   $('chordTrack').style.display = mainChords.length ? 'flex' : 'none';
   $('chordTrack').innerHTML = mainChords.map((c,i)=>`
-    <div class="chord-seg ${i%2?'alt':''}" role="img" aria-label="${c.chord}, ${c.dur.toFixed(1)} seconds per cycle" title="${c.chord} — ${c.dur.toFixed(1)}s per cycle"
+    <div class="chord-seg ${i%2?'alt':''}" role="img" aria-label="${escapeHtml(c.chord)}, ${c.dur.toFixed(1)} seconds per cycle" title="${escapeHtml(c.chord)} — ${c.dur.toFixed(1)}s per cycle"
          style="flex:0 0 ${100*c.dur/totalDur}%">
-      <span class="name">${c.chord}</span>
+      <span class="name">${escapeHtml(c.chord)}</span>
     </div>`).join('');
   $('chordSummary').textContent = !progression ? 'Reanalyze this audio to estimate its main progression.'
     : !mainChords.length ? 'No recurring chord progression detected. The song may change harmony throughout or have no clear tonal chords.'
@@ -770,19 +1222,31 @@ function render(d, file){
       <div class="bar-track"><div class="bar" style="width:${Math.max(1,k.score*100).toFixed(0)}%"></div></div>
     </div>`).join('');
   $('meterValue').textContent = d.time_signature || 'Unclear';
+  $('keyEstimateNote').textContent = d.key_reason
+    ? d.key_reason + (d.key_status === 'ambiguous' && d.key_alternative ? ' Alternative reading: '+d.key_alternative.key+'.' : '')
+    : 'Key candidates are profile similarities, not probabilities. Listen to check the tonal center.';
+  const tempoAlternatives = (d.tempo_candidates || []).filter(candidate => Number.isFinite(candidate.bpm));
+  $('tempoEstimateNote').textContent = (d.tempo_reason || 'Tempo is an estimate; different pulse levels may be plausible.')
+    + (tempoAlternatives.length ? ' Rhythm candidates: '+tempoAlternatives.map(candidate => candidate.bpm+' BPM').join(', ')+'. These are rhythmic peaks, not confidence percentages.' : '');
 }
 
 function instRowsEl(rows){
   return rows.map(r=>`
-    <div class="inst-row" title="${instrumentName(r.instrument)} — probability the instrument appears somewhere in this section">
+    <div class="inst-row" title="${instrumentName(r.instrument)} — uncalibrated model score for this section">
       <span class="inst-name" style="width:130px;font-size:12.5px">${instrumentName(r.instrument)}</span>
       <span class="inst-bar-track" style="height:5px"><span class="inst-bar" style="width:${barPct(r.score).toFixed(1)}%"></span></span>
-      <span class="inst-score">${(r.score*100).toFixed(0)}%</span>
+      <span class="inst-score">${r.score.toFixed(2)}</span>
     </div>`).join('');
 }
 
 function drawDyn(d){
-  const cv = $('dynCanvas'), dpr = window.devicePixelRatio||1;
+  const cv = $('dynCanvas');
+  const unavailable = isDigitalSilenceDynamics(d.global_dynamics);
+  $('dynLegend').style.display = unavailable ? 'none' : '';
+  $('dynUnavailable').style.display = unavailable ? 'block' : 'none';
+  cv.style.display = unavailable ? 'none' : '';
+  if (unavailable) return;
+  const dpr = window.devicePixelRatio||1;
   const W = cv.clientWidth, H = 260;
   cv.width = W*dpr; cv.height = H*dpr;
   cv.style.height = H+'px';
@@ -790,7 +1254,7 @@ function drawDyn(d){
   const pts = d.dynamics_curve;
   const t0 = pts[0].t, t1 = pts[pts.length-1].t;
   const pad = {l:38,r:12,t:14,b:24};
-  const x = t => pad.l + (t-t0)/(t1-t0)*(W-pad.l-pad.r);
+  const x = t => pad.l + (t1===t0 ? 0 : (t-t0)/(t1-t0))*(W-pad.l-pad.r);
   const y = db => H-pad.b - (db+50)/50*(H-pad.t-pad.b); // louder values plot higher
   ctx.clearRect(0,0,W,H);
   // section shading (alternate)
@@ -813,12 +1277,19 @@ function drawDyn(d){
   const g = ctx.createLinearGradient(0,pad.t,0,H-pad.b);
   g.addColorStop(0,'rgba(232,176,75,.22)'); g.addColorStop(1,'rgba(232,176,75,0)');
   ctx.fillStyle=g; ctx.fill();
+  if (pts.length===1){
+    ctx.beginPath(); ctx.arc(x(t0),y(Math.max(-50,pts[0].db)),2,0,2*Math.PI);
+    ctx.fillStyle='#e8b04b'; ctx.fill();
+  }
   // time axis
   ctx.fillStyle='#8a97a8';
   for (let tt=0; tt<=t1; tt+=15){ ctx.fillText(tt+'s', x(Math.max(tt,0.01)), H-6); }
 }
 
-window.addEventListener('resize', () => { if (currentResult) drawDyn(currentResult); });
+window.addEventListener('resize', () => {
+  if (currentResult) drawDyn(currentResult);
+  if (currentResult && referenceResult) drawReferenceEnergy(currentResult, referenceResult);
+});
 
 // nav active state
 const navLinks = document.querySelectorAll('nav a');

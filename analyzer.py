@@ -1,7 +1,9 @@
 """Audio analysis pipeline: BEATs + EfficientAT ensemble for instruments,
-CLAP zero-shot as open-vocab second opinion, librosa DSP for the rest.
+CLAP zero-shot as open-vocab second opinion, Consonance-ACE chords and librosa DSP.
 analyze(path) -> dict for the frontend."""
 import warnings, os, json, sys
+from copy import deepcopy
+from decimal import Decimal
 warnings.filterwarnings("ignore")
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 os.environ.setdefault("MKL_NUM_THREADS", "2")
@@ -9,6 +11,8 @@ import torch
 torch.set_num_threads(2)
 import librosa, numpy as np
 import scipy.signal as ss
+from model_assets import ASSETS, checkpoint, clap_snapshot
+from chord_model import predict_chords
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(APP_DIR, "beats"))
@@ -16,27 +20,7 @@ _EFF_DIR = os.path.join(APP_DIR, "efficientat_repo")
 
 SR = 48000  # CLAP sr; BEATs uses 16k, EfficientAT 32k — resample per model
 
-# ---------- AudioSet tid -> instrument cluster ----------
-_TID_NAME = {
-    "/m/04rlf": "Music", "/m/04szw": "Musical instrument", "/m/025td0t": "Background music",
-    "/m/0l14gg": "Soundtrack music", "/m/02cjck": "Theme music", "/m/01z7dr": "Video game music",
-    "/m/0ggq0m": "Classical music", "/m/05pd6": "Orchestra",
-    "/m/05r5c": "Piano", "/m/01s0ps": "Electric piano", "/m/05148p4": "Keyboard (musical)",
-    "/m/0dwtp": "Glockenspiel", "/m/0dwsp": "Marimba, xylophone", "/m/0dwt5": "Vibraphone",
-    "/m/0j45pbj": "Mallet percussion", "/m/0l14md": "Percussion", "/m/011k_j": "Timpani",
-    "/m/07y_7": "Drum kit", "/m/046dlr": "Drum", "/m/02_ll5": "Snare drum",
-    "/m/026t6": "Bass drum", "/m/0j45pbn": "Cymbal", "/m/013_9z": "Hi-hat", "/m/03qtq": "Gong",
-    "/m/0l14j_": "Flute", "/m/01wy6": "Clarinet", "/m/06ncr": "Saxophone", "/m/0319l": "French horn",
-    "/m/07gql": "Trumpet", "/m/07c6l": "Trombone", "/m/01kcd": "Brass instrument",
-    "/m/085jw": "Wind instrument, woodwind instrument", "/m/0l156k": "Whistle",
-    "/m/02v2lh": "New-age music", "/m/07pkxdp": "Lullaby", "/m/05fw6t": "Music for children",
-    "/m/0d8_n": "Pizzicato", "/m/07r67yg": "Ding-dong", "/m/01qbl": "String section",
-    "/m/025_fy": "Harp", "/m/03m5k": "Guitar", "/m/042v_gx": "Plucked string instrument",
-    "/m/0j44_9t": "Strum", "/t/dd00034": "Tender music", "/m/0k65p": "Singing",
-    "/m/0m39_": "Speech", "/m/01bfjm": "Voice", "/m/05148p5": "Organ",
-    "/m/05kms": "Oboe", "/m/0l14_3": "Bowed string instrument", "/m/02qmj0d": "String section",
-    "/m/018j2": "Banjo", "/m/0d8_2": "Bagpipe", "/m/023vsd": "Sanding",
-}
+# ---------- AudioSet instrument classification ----------
 # tags that are genre/scene, not instruments — demoted
 _NON_INSTRUMENT = {"Music", "Musical instrument", "Background music", "Soundtrack music",
                    "Theme music", "Video game music", "Classical music", "Orchestra",
@@ -57,8 +41,7 @@ _NON_INSTRUMENT = {"Music", "Musical instrument", "Background music", "Soundtrac
                    "vocals singing", "Yodeling", "Rapping",
                    "Beatboxing", "Speech synthesizer", "Cry, babbling",
                    "Musical ensemble", "Bass (instrument role)"}
-# Vocal terms are NOT instruments and NOT a family (user decision 2026-10-12):
-# all singing/choir/chant variants are excluded from Section 1 entirely.
+# Vocal subtypes above are aliases, not separate instrument rows.
 _GENRE_KEYWORDS = ("music", "genre", "traditional", "sad", "happy", "tender", "classical",
                    "folk", "jazz", "rock", "pop", "blues", "country", "electronic", "dance",
                    "soundtrack", "theme", "lullaby", "ballad", "opera", "worship", "opening",
@@ -89,26 +72,43 @@ def _load_ontology():
     global _ONTOLOGY_MAP
     if _ONTOLOGY_MAP is None:
         path = os.path.join(APP_DIR, "audioset_ontology.json")
-        try:
-            onto = json.load(open(path))
-        except Exception:
-            import urllib.request
-            url = "https://raw.githubusercontent.com/audioset/ontology/master/ontology.json"
-            onto = json.load(urllib.request.urlopen(url, timeout=30))
-            json.dump(onto, open(path, "w"))
+        with open(path) as source:
+            onto = json.load(source)
         _ONTOLOGY_MAP = {e["id"]: e["name"] for e in onto}
     return _ONTOLOGY_MAP
 
 _ONTOLOGY_MAP = None
 
+_VOCAL_ALIASES = None
+
+def _vocal_aliases():
+    """Collapse musical voice labels to Vocal, preserving the separate Choir label."""
+    global _VOCAL_ALIASES
+    if _VOCAL_ALIASES is None:
+        with open(os.path.join(APP_DIR, "audioset_ontology.json")) as source:
+            nodes = {node["id"]: node for node in json.load(source)}
+        aliases = {"vocals singing": "Vocal", "vocal": "Vocal"}
+        def walk(nid):
+            if nid == "/m/0l14jd":  # Choir retains its own instrument and family.
+                return
+            node = nodes[nid]
+            aliases[node["name"].lower()] = "Vocal"
+            for child in node["child_ids"]:
+                walk(child)
+        walk("/m/015lz1")  # Singing and its ontology-defined subtypes.
+        walk("/m/02fxyj")  # Humming is a musical voice, outside the Singing subtree.
+        _VOCAL_ALIASES = aliases
+    return _VOCAL_ALIASES
+
 def _instrument_whitelist():
     """Every AudioSet ontology name under the 'Musical instrument' node (/m/04szw),
     lowercased. Hard whitelist: anything not here is not displayed as an instrument,
-    no matter what the taggers emit. Plus 'Singing' (user decision) and a few
+    no matter what the taggers emit. Plus canonical Vocal aliases and a few
     CLAP-wording variants that have no AudioSet node but are real instruments."""
     global _INSTRUMENT_WHITELIST
     if _INSTRUMENT_WHITELIST is None:
-        by_id = {e["id"]: e for e in json.load(open(os.path.join(APP_DIR, "audioset_ontology.json")))}
+        with open(os.path.join(APP_DIR, "audioset_ontology.json")) as source:
+            by_id = {e["id"]: e for e in json.load(source)}
         names = set()
         def walk(nid):
             n = by_id.get(nid)
@@ -128,14 +128,9 @@ def _instrument_whitelist():
             names.add(_w["name"].lower())
             if _w.get("desc_prompt"):
                 names.add(_w["desc_prompt"].lower())
-        # vocal terms other than Choir are excluded from instruments entirely
-        # (user 2026-10-12). Choir IS a genuine AudioSet instrument-tree node, so
-        # it stays whitelisted as a stand-alone instrument — displayed as its own
-        # family with nothing nested beneath it.
-        names -= {"singing", "chant", "male singing", "female singing",
-                  "child singing", "vocals singing", "yodeling", "rapping",
-                  "beatboxing", "humming", "a capella",
+        names -= {"beatboxing", "a capella",
                   "bass (instrument role)", "musical ensemble"}
+        names.update(_vocal_aliases())
         _INSTRUMENT_WHITELIST = names
     return _INSTRUMENT_WHITELIST
 
@@ -146,7 +141,8 @@ def _load_world_instruments():
     global _WORLD_INSTRUMENTS
     if _WORLD_INSTRUMENTS is None:
         path = os.path.join(APP_DIR, "world_instruments.json")
-        data = json.load(open(path))
+        with open(path) as source:
+            data = json.load(source)
         _WORLD_INSTRUMENTS = data["instruments"]
     return _WORLD_INSTRUMENTS
 
@@ -171,7 +167,7 @@ def _load_beats():
     global _BEATS
     if _BEATS is None:
         from BEATs import BEATs, BEATsConfig
-        ckpt = torch.load(os.path.join(APP_DIR, "beats", "BEATs_iter3_plus_AS2M_finetuned_on_AS2M_cpt2.pt"),
+        ckpt = torch.load(checkpoint("beats"),
                           map_location="cpu", weights_only=False)
         cfg = BEATsConfig(ckpt["cfg"])
         model = BEATs(cfg); model.load_state_dict(ckpt["model"]); model.eval()
@@ -184,12 +180,18 @@ def _load_efficientat():
     if _EFF is None:
         if _EFF_DIR not in sys.path:
             sys.path.insert(0, _EFF_DIR)
-        os.chdir(_EFF_DIR)  # helpers.utils reads relative metadata path
-        from models.mn.model import get_model as get_mobilenet
-        from models.preprocess import AugmentMelSTFT
-        from helpers.utils import NAME_TO_WIDTH, labels
-        model = get_mobilenet(width_mult=NAME_TO_WIDTH("mn40_as_ext"),
-                              pretrained_name="mn40_as_ext", strides=[2, 2, 2, 2], head_type="mlp")
+        weights = checkpoint("efficientat")
+        previous_directory = os.getcwd()
+        try:
+            os.chdir(_EFF_DIR)  # helpers.utils reads relative metadata path
+            from models.mn.model import get_model as get_mobilenet
+            from models.preprocess import AugmentMelSTFT
+            from helpers.utils import NAME_TO_WIDTH, labels
+            model = get_mobilenet(width_mult=NAME_TO_WIDTH("mn40_as_ext"),
+                                  strides=[2, 2, 2, 2], head_type="mlp")
+        finally:
+            os.chdir(previous_directory)
+        model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
         model.eval()
         mel = AugmentMelSTFT(n_mels=128, sr=32000, win_length=800, hopsize=320)
         mel.eval()
@@ -197,18 +199,36 @@ def _load_efficientat():
         _EFF = (model, mel, labels)
     return _EFF
 
-def _load_clap():
+def _load_clap(*, load_text=True):
     global _CLAP
-    if _CLAP is None:
+    if _CLAP is None or (load_text and _CLAP[1] is None):
         from transformers import ClapProcessor, ClapTextModelWithProjection, ClapAudioModelWithProjection
-        import transformers, logging as _lg
+        import transformers
+        snapshot = str(clap_snapshot())
         _prev = transformers.logging.get_verbosity()
         transformers.logging.set_verbosity_error()
-        proc = ClapProcessor.from_pretrained("laion/clap-htsat-unfused")
-        tm = ClapTextModelWithProjection.from_pretrained("laion/clap-htsat-unfused"); tm.eval()
-        am = ClapAudioModelWithProjection.from_pretrained("laion/clap-htsat-unfused"); am.eval()
-        tm.to(_device()); am.to(_device())
-        transformers.logging.set_verbosity(_prev)
+        try:
+            if _CLAP is None:
+                proc = ClapProcessor.from_pretrained(snapshot, local_files_only=True)
+                tm = None
+                if load_text:
+                    tm = ClapTextModelWithProjection.from_pretrained(
+                        snapshot, local_files_only=True, use_safetensors=False)
+                    tm.eval()
+                am = ClapAudioModelWithProjection.from_pretrained(
+                    snapshot, local_files_only=True, use_safetensors=False)
+                am.eval()
+                if tm is not None:
+                    tm.to(_device())
+                am.to(_device())
+            else:
+                proc, _, am = _CLAP
+                tm = ClapTextModelWithProjection.from_pretrained(
+                    snapshot, local_files_only=True, use_safetensors=False)
+                tm.eval()
+                tm.to(_device())
+        finally:
+            transformers.logging.set_verbosity(_prev)
         _CLAP = (proc, tm, am)
     return _CLAP
 
@@ -227,13 +247,25 @@ _CLAP_CORE_LABELS = [
     "a recording of a marimba", "a recording of a xylophone", "a recording of a gong",
 ]
 
+def _core_clap_descriptions():
+    """Keep the original query and add a canonical description from musical families."""
+    families = _family_map()
+    descriptions = []
+    for label in _CLAP_CORE_LABELS:
+        name = label.removeprefix("a recording of ").removeprefix("an ").removeprefix("a ")
+        family = families.get(name.lower())
+        if family and name.lower() not in _vocal_aliases():
+            descriptions.append((f"{label}, a musical instrument in the {family.lower()} family", name))
+    return descriptions
+
 def _build_clap_labels():
-    """Core labels + one prompt per world instrument (name + desc_prompt when present)."""
+    """Original core/world prompts plus canonical family descriptions for core instruments."""
     labels = list(_CLAP_CORE_LABELS)
     for w in _load_world_instruments():
         labels.append(f"a recording of {w['name']}")
         if w.get("desc_prompt"):
             labels.append(f"a recording of {w['desc_prompt']}")
+    labels.extend(label for label, _ in _core_clap_descriptions())
     return labels
 
 _CLAP_LABELS = None  # built lazily after models load (needs world vocab on disk)
@@ -244,7 +276,7 @@ def _clap_labels():
         _CLAP_LABELS = _build_clap_labels()
     return _CLAP_LABELS
 
-# both models were trained on 10 s windows — score in that regime and max-pool
+# Score all three taggers in 10 s windows, including the recording's final samples.
 _WIN = 10.0
 _HOP = 2.5
 
@@ -255,24 +287,33 @@ def _windows(n_samples, sr, win_s=_WIN, hop_s=_HOP):
     out = []
     for st in range(0, max(1, n_samples - win + 1), hop):
         out.append((st, min(n_samples, st + win)))
+    if out[-1][1] < n_samples:
+        out.append((n_samples - win, n_samples))
     return out
 
 _PRESENCE_T = 0.10  # window-level presence threshold (AudioSet noise floor)
 _DISPLAY_THRESHOLD = 0.20  # inclusive report cutoff for global and section instruments
 
-def _beats_scores(model_pack, wav16):
+def _beats_scores(model_pack, wav16, *, window_scores=None, offset=0):
     """Dense 10 s windows. Returns (scores, coverage_fraction_per_tag).
     score = 0.75*max + 0.25*mean over windows (peak detection confidence).
     coverage = fraction of windows where the tag is present (prob > threshold)."""
+    # Pinned BEATs needs 16 filterbank frames: 400 samples + 15 hops of 160.
+    if len(wav16) < 2800:
+        raise AudioTooShortError("Audio is too short for analysis. Use a recording of at least 0.175 seconds.")
     model, label_dict, _ = model_pack
     dev = _device()
     wins = _windows(len(wav16), 16000)
     per_win = []
+    cache = {} if window_scores is None else window_scores
     for a, b in wins:
-        inp = torch.from_numpy(np.ascontiguousarray(wav16[a:b])).unsqueeze(0).to(dev)
-        with torch.no_grad():
-            probs = model.extract_features(inp)[0][0].cpu()
-        per_win.append(probs)
+        key = (16000, offset + a, offset + b)
+        if key not in cache:
+            inp = torch.from_numpy(np.ascontiguousarray(wav16[a:b])).unsqueeze(0).to(dev)
+            with torch.no_grad():
+                probs = model.extract_features(inp)[0][0].cpu()
+            cache[key] = probs
+        per_win.append(cache[key])
     stacked = torch.stack(per_win)  # (n_win, 527)
     mx = torch.max(stacked, dim=0)[0]
     mn = torch.mean(stacked, dim=0)
@@ -287,16 +328,20 @@ def _beats_scores(model_pack, wav16):
     coverage = {label_dict[i]: round(float(cov[i]), 2) for i in range(n)}
     return out, coverage
 
-def _eff_scores(eff_pack, wav32):
+def _eff_scores(eff_pack, wav32, *, window_scores=None, offset=0):
     model, mel, labels = eff_pack
     dev = _device()
     wins = _windows(len(wav32), 32000)
     per_win = []
+    cache = {} if window_scores is None else window_scores
     for a, b in wins:
-        with torch.no_grad():
-            spec = mel(torch.from_numpy(np.ascontiguousarray(wav32[a:b])).to(dev)[None, :])
-            preds, _ = model(spec.unsqueeze(0))
-        per_win.append(torch.sigmoid(preds.float()).squeeze().cpu())
+        key = (32000, offset + a, offset + b)
+        if key not in cache:
+            with torch.no_grad():
+                spec = mel(torch.from_numpy(np.ascontiguousarray(wav32[a:b])).to(dev)[None, :])
+                preds, _ = model(spec.unsqueeze(0))
+            cache[key] = torch.sigmoid(preds.float()).squeeze().cpu()
+        per_win.append(cache[key])
     stacked = torch.stack(per_win)
     mx = torch.max(stacked, dim=0)[0]
     mn = torch.mean(stacked, dim=0)
@@ -321,11 +366,14 @@ def _clap_text_embeddings(proc, tm, labels):
     """Text embeddings are identical for every analysis (labels are static) —
     encode once and cache to disk. Saves ~half of CLAP's runtime per request."""
     dev = _device()
-    key = "|".join(labels)
+    from importlib.metadata import version
+    key = dict(labels=labels, model=ASSETS["clap"], transformers=version("transformers"))
     if os.path.exists(_CLAP_TEXT_CACHE):
-        blob = torch.load(_CLAP_TEXT_CACHE, map_location="cpu", weights_only=False)
+        blob = torch.load(_CLAP_TEXT_CACHE, map_location="cpu", weights_only=True)
         if blob.get("key") == key:
             return blob["embeddings"].to(dev)
+    if tm is None:
+        tm = _load_clap()[1]
     ti = proc(text=labels, return_tensors="pt", padding="max_length", truncation=True)
     with torch.no_grad():
         te = _Fn.normalize(tm(**{k: v.to(dev) for k, v in ti.items()}).text_embeds, dim=-1).cpu()
@@ -334,15 +382,68 @@ def _clap_text_embeddings(proc, tm, labels):
     os.replace(tmp, _CLAP_TEXT_CACHE)
     return te.to(dev)
 
-def _clap_scores(clap_pack, wav48):
-    """Dense 10 s windows like the other taggers, max-pooled. Returns
-    (rows [{instrument, score(clibrated prob)}], raw_top for display)."""
+def _clap_audio_embeddings(proc, am, wav48, *, window_scores=None, offset=0):
+    cache = {} if window_scores is None else window_scores
+    embeddings = []
+    for a, b in _windows(len(wav48), 48000):
+        key = (48000, offset + a, offset + b)
+        if key not in cache:
+            inputs = proc(audio=[wav48[a:b]], return_tensors="pt", sampling_rate=48000)
+            with torch.no_grad():
+                value = _Fn.normalize(am(**{k: v.to(_device()) for k, v in inputs.items()}).audio_embeds, dim=-1)
+            cache[key] = value.squeeze(0) if value.dim() > 1 else value
+        embeddings.append(cache[key])
+    return torch.stack(embeddings)
+
+
+_LEAD_THRESHOLD = Decimal("0.35")
+_LEAD_GAP = Decimal("0.02")
+
+
+def _select_leads(rows):
+    scores = [(row, Decimal(str(row["similarity"]))) for row in rows]
+    if any(not value.is_finite() for _, value in scores):
+        raise ValueError("CLAP lead-role similarity must be finite")
+    scores.sort(key=lambda pair: -pair[1])
+    if not scores:
+        return []
+    return [row["instrument"] for row, value in scores[:3]
+            if value >= _LEAD_THRESHOLD and scores[0][1] - value < _LEAD_GAP]
+
+
+def _lead_scores(wav48, instruments, *, window_scores=None, offset=0, text_embeddings=None):
+    """Raw melody/solo cosine scores; presence only supplies candidate identities."""
+    names = list(dict.fromkeys(row["instrument"][:1].upper() + row["instrument"][1:]
+                               for row in instruments))
+    if not names:
+        return []
+    proc, tm, am = _load_clap()
+    texts = {} if text_embeddings is None else text_embeddings
+    missing = [name for name in names if name not in texts]
+    with torch.no_grad():
+        if missing:
+            sources = ["a singer" if name == "Vocal" else "a choir" if name == "Choir"
+                       else "the " + name.lower() for name in missing]
+            prompts = [f"The main melody or solo in this music is performed by {source}." for source in sources]
+            inputs = proc(text=prompts, return_tensors="pt", padding="max_length", truncation=True)
+            embeddings = _Fn.normalize(tm(**{k: v.to(_device()) for k, v in inputs.items()}).text_embeds, dim=-1)
+            texts.update(zip(missing, embeddings))
+        audio = _clap_audio_embeddings(proc, am, wav48, window_scores=window_scores, offset=offset)
+        similarities = (audio @ torch.stack([texts[name] for name in names]).T).max(dim=0).values.cpu().tolist()
+    if not np.isfinite(similarities).all():
+        raise ValueError("CLAP lead-role similarity must be finite")
+    return sorted([{"instrument": name, "similarity": value} for name, value in zip(names, similarities)],
+                  key=lambda row: -row["similarity"])
+
+
+def _clap_scores(clap_pack, wav48, *, window_scores=None, offset=0):
+    """Max-pool windows and canonical descriptions; return relative scores, cosines, coverage."""
     proc, tm, am = clap_pack
     dev = _device()
     labels = _clap_labels()
     te = _clap_text_embeddings(proc, tm, labels)  # (n_labels, d) on dev
     # label → canonical display name (desc_prompts of the same instrument share a name)
-    _lab2name = {}
+    _lab2name = dict(_core_clap_descriptions())
     for w in _load_world_instruments():
         _lab2name[f"a recording of {w['name']}"] = w["name"]
         if w.get("desc_prompt"):
@@ -357,21 +458,14 @@ def _clap_scores(clap_pack, wav48):
                     name = name[len(art):]
                     break
         names.append(name)
-    wins = _windows(len(wav48), 48000)
-    per_win = []
-    for a, b in wins:
-        ai = proc(audio=[wav48[a:b]], return_tensors="pt", sampling_rate=48000)
-        with torch.no_grad():
-            ae = _Fn.normalize(am(**{k: v.to(dev) for k, v in ai.items()}).audio_embeds, dim=-1)
-        per_win.append(ae.squeeze(0) if ae.dim() > 1 else ae)
-    stacked = torch.stack(per_win)  # (n_win, d) on dev
+    stacked = _clap_audio_embeddings(proc, am, wav48, window_scores=window_scores, offset=offset)
     # one matmul for all windows × labels, then back to cpu
     sims_all = stacked @ te.T  # (n_win, n_labels)
     sims_all = sims_all.cpu()
     mx = sims_all.max(dim=0)[0]
     sims = [(float(mx[i]), names[i]) for i in range(len(names))]
     raw = [{"instrument": names[i], "score": round(float(mx[i]), 3)} for i in range(len(names))]
-    # calibrate: sigmoid sims are 0.3-0.65; map via logistic on (s - mu) / spread
+    # Relative logistic scores use the full prompt set; they are not probabilities.
     import math
     vals = [s for s, _ in sims]
     mu = sum(vals) / len(vals)
@@ -385,8 +479,13 @@ def _clap_scores(clap_pack, wav48):
     for i, name in enumerate(names):
         cov[name] = max(cov.get(name, 0),
                         round(float((sims_all[:, i] > wmax - 0.05).float().mean()), 2))
-    rows.sort(key=lambda x: -x["score"])
-    raw.sort(key=lambda x: -x["score"])
+    # A weaker description must not overwrite its instrument's strongest evidence.
+    for result in (rows, raw):
+        result.sort(key=lambda x: -x["score"])
+        best = {}
+        for row in result:
+            best.setdefault(row["instrument"], row)
+        result[:] = best.values()
     return rows, raw, cov
 
 _UNMAPPED = "__UNMAPPED__"
@@ -473,10 +572,8 @@ _AUDIOSET_FAMILY = {
     "string section": "Bowed strings",
     "hurdy-gurdy": "Bowed strings",
     "glass harmonica": "Friction idiophones", "musical saw": "Friction idiophones",
-    # voice — NOT a family (user decision 2026-10-12): singing/choir/chant terms are
-    # excluded from Section 1 entirely, never shown as instrument rows.
-    # EXCEPTION (user 2026-10-12): Choir is a genuine AudioSet instrument-tree node —
-    # it keeps its own "Choir" family, displayed with no instruments nested beneath.
+    # Owner decision 2026-10-21: Vocal is its own instrument and family.
+    "vocal": "Vocal",
     "choir": "Choir",
 }
 
@@ -520,6 +617,7 @@ def _family_map():
     global _FAMILY_OF_NAME
     if _FAMILY_OF_NAME is None:
         _FAMILY_OF_NAME = dict(_AUDIOSET_FAMILY)
+        _FAMILY_OF_NAME.update({name: "Vocal" for name in _vocal_aliases()})
         for w in _load_world_instruments():
             f = _FAMILY_DISPLAY[w["family"]]
             _FAMILY_OF_NAME[w["name"].lower()] = f
@@ -531,6 +629,7 @@ def _report_family_map():
     """Families with fewer than three supported instruments display as solo headings."""
     families = _family_map()
     aliases = {"violin, fiddle": "violin", "bagpipe": "bagpipes"}
+    aliases.update({name: "vocal" for name in _vocal_aliases()})
     for instrument in _load_world_instruments():
         if instrument.get("desc_prompt"):
             aliases[instrument["desc_prompt"].lower()] = instrument["name"].lower()
@@ -546,21 +645,26 @@ def _report_family_map():
 def _tid_name(tid):
     if not tid.startswith("/"):
         return tid  # plain label name (EfficientAT), not an ontology tid
-    if tid in _TID_NAME:
-        return _TID_NAME[tid]
     name = _load_ontology().get(tid)
     return name if name else _UNMAPPED + tid
 
-def _ensemble_instruments(wav16, wav32, wav48):
-    """Fuse BEATs + EfficientAT (fixed-vocab AudioSet) with rank-averaging;
-    CLAP runs as open-vocab second opinion. Returns (fused_instruments, tech_tags, clap).
+def _ensemble_instruments(wav16, wav32, wav48, *, diagnostics=None, window_scores=None, start=0):
+    """Fuse AudioSet maximum scores with the existing CLAP complement tiers.
+    Returns (fused_instruments, tech_tags, clap, family_uncertainty).
     Technique tags (pizzicato, strum…) are separated out into tech_tags, never
-    shown as instruments."""
-    beats, cov_b = _beats_scores(_load_beats(), wav16)
-    eff, cov_e = _eff_scores(_load_efficientat(), wav32)
-    clap_rows, clap_raw, cov_c = _clap_scores(_load_clap(), wav48)
+    shown as instruments.
+    window_scores belongs to one recording; start locates its original samples."""
+    beats, cov_b = _beats_scores(_load_beats(), wav16, window_scores=window_scores, offset=int(start * 16000))
+    eff, cov_e = _eff_scores(_load_efficientat(), wav32, window_scores=window_scores, offset=int(start * 32000))
+    clap_rows, clap_raw, cov_c = _clap_scores(_load_clap(load_text=False), wav48, window_scores=window_scores, offset=int(start * 48000))
+    if diagnostics is not None:
+        # Evaluation keeps each source before fusion; none of these scores are probabilities.
+        diagnostics.update(
+            beats=[{"instrument": _tid_name(name), "score": score, "tid": name} for score, name in beats],
+            efficientat=[{"instrument": _tid_name(name), "score": score} for score, name in eff],
+            clap=[dict(row) for row in clap_raw])
     # clamp ensembling dilution: display score = max of the two taggers (both are
-    # calibrated AudioSet sigmoids; the stronger evidence should not be halved)
+    # transformed AudioSet scores; the stronger evidence should not be halved)
     _max_map = {}
     _cov_map = {}
     for p, n in beats:
@@ -573,17 +677,11 @@ def _ensemble_instruments(wav16, wav32, wav48):
             _max_map[k] = p; _cov_map[k] = cov_e.get(n, 0)
         else:
             _cov_map[k] = max(_cov_map.get(k, 0), cov_e.get(n, 0))
-    # CLAP calibrated probs for its vocab (folk/minority complement)
+    # CLAP relative scores for its vocab (folk/minority complement)
     # CLAP already-rankable instruments fold INTO the main fused ranking as a
     # second-opinion rank (user rule: one unified instrument list, CLAP not separate)
     clap_probs = {r["instrument"]: r["score"] for r in clap_rows}
-    # CLAP's sims are weakly discriminative (mid-tier sims inflate everything).
-    # Only accept CLAP-only instruments near CLAP's own top: within 0.10 sim of the
-    # top instrument CLAP finds, and only the top 3 such instruments.
-    # CLAP-only instruments join at a conservative "complement tier":
-    # relative position within CLAP's own ranking mapped into 0.10-0.35 band
-    # (AudioSet noise floor ≈0.10; CLAP's top own-tag ≈0.35) so CLAP can NEVER
-    # outrank a real AudioSet detection unless AudioSet found nothing at all.
+    # CLAP-only scores follow the existing rank tier, coverage and family support rules.
     # strongest specific AudioSet instrument (excluding techniques/generics)
     _spec = [v for k, v in _max_map.items() if k not in _NON_INSTRUMENT and k not in _TECHNIQUE_NAMES]
     audioset_top = max(_spec) if _spec else 0.0
@@ -663,7 +761,7 @@ def _ensemble_instruments(wav16, wav32, wav48):
         if name.startswith(_UNMAPPED):
             continue  # unknown tag, no display name → never shown
         # HARD WHITELIST (ontology-backed): only actual AudioSet musical-instrument
-        # names (+ singing per user decision) may appear as instruments. This is
+        # names (+ Vocal aliases per user decision) may appear as instruments. This is
         # authoritative over every tagger's output; everything else is junk.
         if name.lower() not in _instrument_whitelist():
             continue
@@ -681,9 +779,6 @@ def _ensemble_instruments(wav16, wav32, wav48):
             if cc < 0.10:
                 continue  # CLAP long-tail tag, effectively absent — skip
             # CLAP-only minority instrument (mandolin, tin whistle, banjo...)
-            # probability floor: clamp coverage so nothing valid drops below 0.10
-            if cc < 0.10:
-                cc = 0.10
             fused.append({"instrument": name, "score": round(clap_only[name], 3),
                           "coverage": cc, "rank": 500 + br.get(name, 527)})
         # else: raw AudioSet tid with no display name and no CLAP entry → not an
@@ -696,7 +791,7 @@ def _ensemble_instruments(wav16, wav32, wav48):
                                       and _FAMILY_OF[f["instrument"]] & present)]
     # alias merge: AudioSet compound labels whose canonical name differs
     # ("Violin, fiddle" = AudioSet's single label; CLAP emits "violin")
-    _ALIAS = {"violin, fiddle": "violin"}
+    _ALIAS = {"violin, fiddle": "violin", **_vocal_aliases()}
     for f in fused:
         k = f["instrument"].lower()
         if k in _ALIAS:
@@ -754,20 +849,21 @@ def _ensemble_instruments(wav16, wav32, wav48):
     family_uncertainty.sort(key=lambda x: -max(c["score"] for c in x["candidates"]))
     return fused, tech_tags, clap_raw, family_uncertainty
 
-def _semitone_pitch_class_ambitus(f0s):
-    pass  # reserved
-
-def _estimate_time_signature(y, sr):
+def _estimate_time_signature(y, sr, *, onsets=None, rms=None):
     """Estimate common meters by matching beat accents to repeating bar patterns."""
     hop = 512
-    _, beat_frames = librosa.beat.beat_track(y=y, sr=sr, hop_length=hop)
+    if onsets is None:
+        _, beat_frames = librosa.beat.beat_track(y=y, sr=sr, hop_length=hop)
+    else:
+        _, beat_frames = librosa.beat.beat_track(onset_envelope=onsets[1], sr=sr, hop_length=hop)
     beats = librosa.frames_to_time(beat_frames, sr=sr, hop_length=hop)
     if len(beats) < 8:
         return None
 
     grid_times = np.sort(np.concatenate((beats, (beats[:-1] + beats[1:]) / 2)))
-    onset = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)
-    energy = librosa.feature.rms(y=y, hop_length=hop)[0]
+    onset = (librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)
+             if onsets is None else onsets[0])
+    energy = librosa.feature.rms(y=y, hop_length=hop)[0] if rms is None else rms
     accents = []
     for time in grid_times:
         frame = int(round(time * sr / hop))
@@ -800,29 +896,55 @@ def _estimate_time_signature(y, sr):
         ranked.append((max(scores), signature))
     return max(ranked)[1] if ranked else None
 
+def _relative_rms_db(rms):
+    """Apply the existing dB floor relative to a positive RMS peak."""
+    peak = np.max(rms)
+    return librosa.amplitude_to_db(rms / peak if peak > 0 else rms, ref=np.max)
+
+
+# shortcut: mirrors pinned librosa defaults; recheck component tests on upgrades.
+def _hpss_components(spectrum):
+    if spectrum.shape[-1] < 31:
+        return librosa.decompose.hpss(spectrum)
+    magnitude, phase = librosa.magphase(spectrum)
+    harmonic = np.empty_like(magnitude)
+    percussive = np.empty_like(magnitude)
+    harmonic[:] = ss.medfilt2d(np.pad(magnitude, ((0, 0), (15, 15)), mode='symmetric'), (1, 31))[:, 15:-15]
+    percussive[:] = ss.medfilt2d(np.pad(magnitude, ((15, 15), (0, 0)), mode='symmetric'), (31, 1))[15:-15, :]
+    harmonic_mask = librosa.util.softmask(harmonic, percussive, power=2, split_zeros=True)
+    percussive_mask = librosa.util.softmask(percussive, harmonic, power=2, split_zeros=True)
+    return (magnitude*harmonic_mask)*phase, (magnitude*percussive_mask)*phase
+
 # ---------- per-section articulation analysis (instrument-linked) ----------
-def _section_articulation(wav22, sr22, start, end, instruments):
+def _section_articulation(wav22, sr22, start, end, instruments, *, onsets=None, rms=None):
     """Derive articulation terms per section, linked to the instruments present.
     Uses HPSS percussive/harmonic ratio, onset stats, and sustain ratio computed
     on the section only, then maps to musical terms per instrument family."""
     seg = wav22[int(start * sr22):int(end * sr22)]
     if len(seg) < sr22:
         seg = np.pad(seg, (0, sr22 - len(seg)))
-    Hc, Pc = librosa.decompose.hpss(librosa.stft(seg))
+    if not np.any(seg):
+        return {"metrics": {"p_h_ratio": None, "onset_rate": 0.0,
+                            "median_ioi_s": None, "sustain_frac": None, "flatness": None},
+                "terms": [], "verdict": "Articulation unavailable: digital silence."}
+    spectrum = librosa.stft(seg)
+    Hc, Pc = _hpss_components(spectrum)
     p_h = float(np.abs(Pc).mean() / (np.abs(Hc).mean() + 1e-9))
-    on = librosa.onset.onset_detect(y=seg, sr=sr22, hop_length=256, units="time")
+    on = (librosa.onset.onset_detect(y=seg, sr=sr22, hop_length=256, units="time")
+          if onsets is None else onsets)
     iois = np.diff(on)
-    med_ioi = float(np.median(iois)) if len(iois) else 1.0
+    med_ioi = float(np.median(iois)) if len(iois) else None
     onset_rate = len(on) / max(0.1, (end - start))
     # sustain: fraction of frames where RMS stays within 3dB of local max
-    rms = librosa.feature.rms(y=seg, hop_length=512)[0]
-    db = librosa.amplitude_to_db(rms, ref=np.max)
+    rms_values = librosa.feature.rms(y=seg, hop_length=512)[0] if rms is None else rms
+    db = _relative_rms_db(rms_values)
     db_s = np.convolve(db, np.ones(21) / 21, mode="same")
     sustain_frac = float((db_s > (db_s.max() - 3)).mean())
     # spectral flatness → breath/air
-    fl = float(librosa.feature.spectral_flatness(y=seg).mean())
+    fl = float(librosa.feature.spectral_flatness(S=np.abs(spectrum)).mean())
 
-    names = [i["instrument"] for i in instruments[:6]]
+    # Vocal has no instrumental articulation rule; preserve the first six instrumental inputs.
+    names = [i["instrument"] for i in instruments if i["instrument"] != "Vocal"][:6]
     fam = set()
     for n in names:
         nl = n.lower()
@@ -844,9 +966,9 @@ def _section_articulation(wav22, sr22, start, end, instruments):
     if "mallet" in fam and p_h > 0.15:
         terms.append(("mallet percussion — struck resonant bars (marimba/glockenspiel style)",
                       "rapid articulated strokes" if onset_rate > 2 else "spaced struck notes"))
-    if "plucked" in fam and med_ioi < 0.5:
+    if "plucked" in fam and med_ioi is not None and med_ioi < 0.5:
         terms.append(("pizzicato / detached plucking", "short median note gap %.2fs" % med_ioi))
-    if "plucked" in fam and med_ioi >= 0.5:
+    if "plucked" in fam and med_ioi is not None and med_ioi >= 0.5:
         terms.append(("sparse plucked arpeggiation", "note gap %.2fs" % med_ioi))
     if "keys" in fam:
         terms.append(("detached keyboard articulation" if onset_rate > 2.2 else "sustained keyboard chords",
@@ -857,7 +979,7 @@ def _section_articulation(wav22, sr22, start, end, instruments):
         terms.append(("staccato / tongued wind runs", "onset rate %.1f/s" % onset_rate))
     if "bowed" in fam and sustain_frac > 0.3:
         terms.append(("bowed legato", "sustained frames %.0f%%" % (sustain_frac * 100)))
-    if "bowed" in fam and onset_rate > 3 and med_ioi < 0.35:
+    if "bowed" in fam and onset_rate > 3 and med_ioi is not None and med_ioi < 0.35:
         terms.append(("bowed staccato / detaché", "fast note events %.1f/s" % onset_rate))
     if "percussion" in fam:
         terms.append(("timpani rolls / percussive accents" if "timpani" in " ".join(names).lower()
@@ -872,7 +994,7 @@ def _section_articulation(wav22, sr22, start, end, instruments):
     # verdict sentence
     verdict = ("; ".join(t[0] for t in terms[:3]))
     return {"metrics": {"p_h_ratio": round(p_h, 3), "onset_rate": round(onset_rate, 2),
-                        "median_ioi_s": round(med_ioi, 3), "sustain_frac": round(sustain_frac, 3),
+                        "median_ioi_s": round(med_ioi, 3) if med_ioi is not None else None, "sustain_frac": round(sustain_frac, 3),
                         "flatness": round(fl, 4)},
             "terms": [{"term": t[0], "detail": t[1]} for t in terms],
             "verdict": verdict}
@@ -880,6 +1002,7 @@ def _section_articulation(wav22, sr22, start, end, instruments):
 def _main_chord_progression(runs, duration):
     """Select the repeated ordered phrase covering the most detected song time."""
     labels = tuple(r['chord'] for r in runs)
+    duration_prefix = np.concatenate(([0.0], np.cumsum([run["dur"] for run in runs])))
     best = None
     for length in range(2, len(runs) // 2 + 1):
         occurrences = {}
@@ -888,10 +1011,25 @@ def _main_chord_progression(runs, duration):
             if 'N' in phrase:
                 continue
             positions = occurrences.setdefault(phrase, [])
-            if not positions or start >= positions[-1] + length:
-                positions.append(start)
+            positions.append(start)
         repeated = False
         for phrase, positions in occurrences.items():
+            if len(positions) < 2:
+                continue
+            # Earlier overlapping matches can cover less time than later ones.
+            single = [(0.0, ())]
+            multiple = [(0.0, ())]
+            compatible = 0
+            for start in positions:
+                while positions[compatible] + length <= start:
+                    compatible += 1
+                weight = float(duration_prefix[start + length] - duration_prefix[start])
+                previous = max(single[compatible], multiple[compatible], key=lambda row: row[0])
+                extension = ((previous[0] + weight, previous[1] + (start,))
+                             if previous[1] else (0.0, ()))
+                single.append(max(single[-1], (weight, (start,)), key=lambda row: row[0]))
+                multiple.append(max(multiple[-1], extension, key=lambda row: row[0]))
+            _, positions = multiple[-1]
             if len(positions) < 2:
                 continue
             repeated = True
@@ -916,24 +1054,120 @@ def _main_chord_progression(runs, duration):
             'status': 'repeated'}
 
 
-def analyze(path):
+_PITCH_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+
+
+def _key_profile_scores(chroma):
+    mean = chroma.mean(axis=1)
+    centered = mean - mean.mean()
+    # A flat profile has no pitch-class preference; numerical noise must not select C major.
+    if np.ptp(mean) <= np.finfo(mean.dtype).eps * max(float(np.max(np.abs(mean))), 1e-30) * len(mean):
+        return []
+    profiles = {'major': [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+                'minor': [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]}
+    scores = []
+    for i, name in enumerate(_PITCH_NAMES):
+        for mode, profile in profiles.items():
+            shifted = np.roll(profile, i) - np.mean(profile)
+            score = float(centered @ shifted / (np.linalg.norm(centered) * np.linalg.norm(shifted) + 1e-9))
+            scores.append({'key': f'{name} {mode}', 'score': round(score, 3)})
+    return sorted(scores, key=lambda row: -row['score'])
+
+
+def _estimate_key(y, sr, *, raw_chroma=None):
+    if not np.any(np.diff(y)):
+        scores, weighted = [], []
+    else:
+        raw = (librosa.feature.chroma_cqt(y=y, sr=sr, norm=None)
+               if raw_chroma is None else raw_chroma)
+        scores = _key_profile_scores(librosa.util.normalize(raw, norm=np.inf, axis=0))
+        weighted = _key_profile_scores(raw)
+    disagree = bool(scores and weighted and scores[0]['key'] != weighted[0]['key'])
+    return {
+        'key': scores[0] if scores else {'key': 'Unclear', 'score': 0.0},
+        'key_candidates': scores[:5],
+        'key_status': 'ambiguous' if disagree else 'estimated' if scores else 'unclear',
+        'key_reason': ('Frame-normalized and energy-weighted chroma favor different keys.' if disagree else
+                       'Global pitch-profile similarity; related or changing keys remain possible.' if scores else
+                       'No usable pitch-class preference.'),
+        'key_score_margin': round(scores[0]['score'] - scores[1]['score'], 3) if scores else None,
+        'key_alternative': dict(weighted[0], method='energy_weighted_cqt') if weighted else None,
+    }
+
+
+def _estimate_tempo(y, sr, *, onset=None):
+    if not np.any(np.diff(y)):
+        onset = np.zeros(1)
+        events = []
+    else:
+        if onset is None:
+            onset = librosa.onset.onset_strength(y=y, sr=sr)
+        events = librosa.onset.onset_detect(onset_envelope=onset, sr=sr)
+    # At least two inter-onset intervals are needed to offer a recurring pulse estimate.
+    if len(events) < 3:
+        return {'tempo_bpm': None, 'tempo_candidates': [], 'tempo_status': 'unclear',
+                'tempo_reason': 'Fewer than three detectable onsets; a recurring pulse is unclear.'}
+    window = int(librosa.time_to_frames(8.0, sr=sr))
+    tg = librosa.feature.tempogram(onset_envelope=onset, sr=sr, win_length=window)
+    tempo = float(librosa.feature.tempo(tg=tg, sr=sr)[0])
+    strength = tg.mean(axis=-1)
+    bpms = librosa.tempo_frequencies(len(strength), sr=sr)
+    peaks = ss.find_peaks(strength)[0]
+    # Match librosa's existing upper search bound; these are measured peaks, not multiplied guesses.
+    peaks = [int(i) for i in peaks if bpms[i] < 320 and strength[i] > 0]
+    peaks.sort(key=lambda i: -strength[i])
+    candidates = [{'bpm': round(float(bpms[i]), 1),
+                   'strength': round(float(strength[i]), 3)} for i in peaks[:5]]
+    return {'tempo_bpm': round(tempo, 1), 'tempo_candidates': candidates,
+            'tempo_status': 'estimated',
+            'tempo_reason': 'Onset autocorrelation with a 120 BPM prior; pulse-level alternatives may differ.'}
+
+
+class AudioValidationError(ValueError):
+    """Audio cannot be decoded safely within the requested limits."""
+
+
+class AudioTooShortError(AudioValidationError):
+    """Too few decoded samples for the pinned instrument model."""
+
+
+def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
     # resample once per sr
-    wav16, _ = librosa.load(path, sr=16000, mono=True, dtype=np.float32)
-    wav22, sr22 = librosa.load(path, sr=22050, mono=True, dtype=np.float32)
-    wav32, _ = librosa.load(path, sr=32000, mono=True, dtype=np.float32)
-    wav48, _ = librosa.load(path, sr=48000, mono=True, dtype=np.float32)
+    try:
+        # One extra second survives integer-frame rounding at any native sample rate.
+        audio, native_sr = librosa.load(path, sr=None, mono=True, dtype=np.float32,
+                                        duration=None if max_duration_s is None else max_duration_s + 1)
+        wav16 = librosa.resample(audio, orig_sr=native_sr, target_sr=16000)
+    except Exception as exc:
+        raise AudioValidationError("Audio could not be decoded. Try a valid MP3 or WAV file.") from exc
+    if max_duration_s is not None and len(wav16) > max_duration_s * 16000:
+        raise AudioValidationError(f"Audio exceeds the {max_duration_s:g}-second duration limit.")
+    if not len(wav16) or not np.isfinite(wav16).all():
+        raise AudioValidationError("Audio is empty or contains invalid samples.")
+    if len(wav16) < 2800:
+        raise AudioTooShortError("Audio is too short for analysis. Use a recording of at least 0.175 seconds.")
+    if max_duration_s is not None:
+        audio = audio[:int(max_duration_s * native_sr)]
+    sr22 = 22050
+    wav22 = librosa.resample(audio, orig_sr=native_sr, target_sr=sr22)
+    wav32 = librosa.resample(audio, orig_sr=native_sr, target_sr=32000)
+    wav48 = librosa.resample(audio, orig_sr=native_sr, target_sr=48000)
+    chord_audio = audio
+    del audio
     dur = len(wav22) / sr22
+    digital_silence = not np.any(wav22)
+    instrument_silence = digital_silence and not any(np.any(w) for w in (wav16, wav32, wav48))
 
     # sections from loudness novelty
     hop = 512
     rms = librosa.feature.rms(y=wav22, hop_length=hop)[0]
-    db = librosa.amplitude_to_db(rms, ref=np.max)
+    db = _relative_rms_db(rms)
     t_rms = librosa.frames_to_time(np.arange(len(rms)), sr=sr22, hop_length=hop)
     db_s = np.convolve(db, np.ones(43) / 43, mode="same")
     nov = np.abs(np.diff(db_s))
     pk, _ = ss.find_peaks(nov, height=np.percentile(nov, 97), distance=43 * 5)
     bounds = [0.0] + [round(float(librosa.frames_to_time(p, sr=sr22, hop_length=hop)), 1) for p in pk] + [round(dur, 1)]
-    bounds = sorted(set(b for b in bounds if 0 < b < dur - 3))
+    bounds = sorted(set(b for b in bounds if 3 <= b < dur - 3))
     starts = [0.0] + bounds
     sections = []
     for i, st in enumerate(starts):
@@ -941,6 +1175,10 @@ def analyze(path):
         if en - st >= 3:
             sections.append({"start": round(st, 1), "end": round(en, 1)})
     for sec in sections:
+        if digital_silence:
+            sec["dynamics"] = {"mean_db": None, "marking": None, "min_db": None, "max_db": None,
+                               "status": "unavailable", "reason": "digital_silence"}
+            continue
         m = (t_rms >= sec["start"]) & (t_rms < sec["end"])
         seg_db = db[m]
         mean_db = float(seg_db.mean())
@@ -948,51 +1186,17 @@ def analyze(path):
         sec["dynamics"] = {"mean_db": round(mean_db, 1), "marking": mk,
                            "min_db": round(float(seg_db.min()), 1), "max_db": round(float(seg_db.max()), 1)}
     step = max(1, len(db) // 300)
-    curve = [{"t": round(float(t), 1), "db": round(float(d), 1)} for t, d in zip(t_rms[::step], db[::step])]
+    curve = [{"t": round(float(t), 1), "db": None if digital_silence else round(float(d), 1)}
+             for t, d in zip(t_rms[::step], db[::step])]
 
-    # key
-    chroma = librosa.feature.chroma_cqt(y=wav22, sr=sr22)
-    chr_mean = chroma.mean(axis=1)
-    majp = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
-    minp = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
-
-    def corr(a, b):
-        a = a - a.mean(); b = b - b.mean()
-        return float((a @ b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
-
-    names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    kscores = []
-    for rot in range(12):
-        kscores.append({"key": f"{names[rot]} major", "score": round(corr(chr_mean, np.roll(majp, rot)), 3)})
-        kscores.append({"key": f"{names[rot]} minor", "score": round(corr(chr_mean, np.roll(minp, rot)), 3)})
-    kscores.sort(key=lambda x: -x["score"])
-
-    # chords
-    templates = {}
-    for r_i, name in enumerate(names):
-        for suf, third, fifth in [("maj", 4, 7), ("min", 3, 7)]:
-            v = np.zeros(12)
-            v[r_i] = 1; v[(r_i + third) % 12] = 1; v[(r_i + fifth) % 12] = 1
-            templates[f"{name}{suf}"] = v
-    hopc = 8192
-    chw = librosa.feature.chroma_cqt(y=wav22, sr=sr22, hop_length=hopc)
-    # Smooth isolated frame fluctuations without discarding short chord durations.
-    chw = ss.medfilt(chw, kernel_size=(1, 3))
-    chords = []
-    for i in range(chw.shape[1]):
-        v = chw[:, i]; v = v / (np.linalg.norm(v) + 1e-9)
-        best = max(templates.items(), key=lambda kv: float(v @ (kv[1] / np.linalg.norm(kv[1]))))
-        chords.append(best[0] if np.linalg.norm(chw[:, i]) > 1e-9 else 'N')
-    runs = []
-    for i, c in enumerate(chords):
-        ts = i * hopc / sr22
-        frame_dur = min(hopc / sr22, dur - ts)
-        if frame_dur <= 0:
-            break
-        if runs and runs[-1]["chord"] == c:
-            runs[-1]["dur"] += frame_dur
-        else:
-            runs.append({"chord": c, "start": ts, "dur": frame_dur})
+    raw_chroma = librosa.feature.chroma_cqt(y=wav22, sr=sr22, norm=None)
+    key_estimate = _estimate_key(wav22, sr22, raw_chroma=raw_chroma)
+    if not digital_silence and native_sr != sr22:
+        from torchaudio.transforms import Resample
+        # Match the pretrained model's resampler without changing the shared DSP input.
+        chord_audio = Resample(native_sr, sr22, dtype=torch.float32)(torch.from_numpy(chord_audio)).numpy()
+    runs = predict_chords(wav22 if digital_silence else chord_audio)
+    del chord_audio
     main_progression = _main_chord_progression(runs, dur)
     merged = runs
     chord_counts = {}
@@ -1000,44 +1204,65 @@ def analyze(path):
         chord_counts[r["chord"]] = chord_counts.get(r["chord"], 0) + 1
 
     # tempo
-    tempo = float(librosa.feature.tempo(y=wav22, sr=sr22)[0])
-    time_signature = _estimate_time_signature(wav22, sr22)
+    logmel = librosa.power_to_db(np.abs(librosa.feature.melspectrogram(
+        y=wav22, sr=sr22, n_fft=2048, hop_length=512, fmax=.5 * sr22)))
+    onsets = tuple(librosa.onset.onset_strength(S=logmel, sr=sr22, hop_length=512, aggregate=reduce)
+                   for reduce in (np.mean, np.median))
+    tempo_estimate = _estimate_tempo(wav22, sr22, onset=onsets[0])
+    time_signature = _estimate_time_signature(wav22, sr22, onsets=onsets, rms=rms)
 
     # instruments: BEATs + EfficientAT ensemble globally and per section
-    fused_global, tech_global, clap_global, fam_unc = _ensemble_instruments(wav16, wav32, wav48)
+    window_scores = {}
+    if instrument_diagnostics is not None:
+        instrument_diagnostics.pop("inference", None)
+    if instrument_silence:
+        fused_global, tech_global, fam_unc = [], [], []
+        if instrument_diagnostics is not None:
+            for source in ("beats", "efficientat", "clap"):
+                instrument_diagnostics.pop(source, None)
+            instrument_diagnostics["inference"] = {"status": "skipped", "reason": "digital_silence"}
+    else:
+        fused_global, tech_global, _, fam_unc = _ensemble_instruments(
+            wav16, wav32, wav48, diagnostics=instrument_diagnostics, window_scores=window_scores)
     for sec in sections:
         a, b = sec["start"], sec["end"]
         s16 = np.ascontiguousarray(wav16[int(a * 16000):int(b * 16000)])
         s32 = np.ascontiguousarray(wav32[int(a * 32000):int(b * 32000)])
         s48 = np.ascontiguousarray(wav48[int(a * 48000):int(b * 48000)])
-        f_sec, t_sec, c_sec, fam_sec = _ensemble_instruments(s16, s32, s48)
-        # unified per-section list: fold CLAP-only rows in, no separate second-opinion
-        seen = {g["instrument"].lower() for g in f_sec}
-        c_into = [dict(r) for r in c_sec[:4] if r["instrument"].lower() not in seen]
-        sec["instruments"] = sorted(f_sec + c_into, key=lambda x: -x["score"])
+        if instrument_silence or (a == 0 and (len(s16), len(s32), len(s48)) == (len(wav16), len(wav32), len(wav48))):
+            f_sec, t_sec, fam_sec = deepcopy((fused_global, tech_global, fam_unc))
+        else:
+            f_sec, t_sec, _, fam_sec = _ensemble_instruments(
+                s16, s32, s48, window_scores=window_scores, start=a)
+        sec["instruments"] = f_sec
         sec["instrument_techniques"] = t_sec
         sec["family_uncertainty"] = fam_sec
 
     # per-section articulation terms (instrument-linked)
+    on = librosa.onset.onset_detect(y=wav22, sr=sr22, hop_length=256, units="time")
     for sec in sections:
-        sec["articulation"] = _section_articulation(wav22, sr22, sec["start"], sec["end"], sec["instruments"])
+        full_input = sec["start"] == 0 and int(sec["end"] * sr22) >= len(wav22) and len(wav22) >= sr22
+        sec["articulation"] = _section_articulation(
+            wav22, sr22, sec["start"], sec["end"], sec["instruments"],
+            onsets=on if full_input else None, rms=rms if full_input else None)
 
     # global techniques summary (kept, but re-framed as articulation overview)
-    Hc, Pc = librosa.decompose.hpss(librosa.stft(wav22))
-    p_h_ratio = float(np.abs(Pc).mean() / (np.abs(Hc).mean() + 1e-9))
-    on = librosa.onset.onset_detect(y=wav22, sr=sr22, hop_length=256, units="time")
+    # A full-length section already measured this ratio at the report's precision.
+    p_h_ratio = next(
+        (sec["articulation"]["metrics"]["p_h_ratio"] for sec in sections
+         if sec["start"] == 0 and int(sec["end"] * sr22) >= len(wav22)), None)
+    if p_h_ratio is None:
+        Hc, Pc = _hpss_components(librosa.stft(wav22))
+        p_h_ratio = float(np.abs(Pc).mean() / (np.abs(Hc).mean() + 1e-9))
     techniques = {
         "onset_rate": round(float(len(on) / dur), 2),
         "percussive_harmonic_ratio": round(p_h_ratio, 3),
-        "tempo_bpm": round(tempo, 1),
+        "tempo_bpm": tempo_estimate["tempo_bpm"],
     }
 
-    # unified list: fold CLAP second-opinion rows in (same field, one chart)
-    clap_into = [dict(r) for r in clap_global[:8]
-                 if r["instrument"].lower() not in {g["instrument"].lower() for g in fused_global}]
-    merged_global = sorted(fused_global + clap_into, key=lambda x: -x["score"])
+    global_candidates = fused_global
     # Report instruments at or above the display threshold.
-    merged_global = [g for g in merged_global if g["score"] >= _DISPLAY_THRESHOLD]
+    merged_global = [g for g in fused_global if g["score"] >= _DISPLAY_THRESHOLD]
     # drop family generics FIRST (before grouping): "Musical instrument",
     # "Plucked string instrument", "Wind instrument…" etc. are taxonomy nodes,
     # not instruments — they must never appear as rows in any family block
@@ -1045,13 +1270,16 @@ def analyze(path):
                      "Keyboard (musical)", "Plucked string instrument",
                      "Bowed string instrument", "Wind instrument, woodwind instrument",
                      "Brass instrument", "Mallet percussion", "String section",
-                     # vocal categories are not instruments (user decision 2026-10-12)
-                     # — Choir EXCEPTED: it is a genuine AudioSet instrument-tree node
+                     # Raw vocal subtypes are merged to Vocal before report filtering.
                      "Singing", "Male singing", "Female singing", "Child singing",
                      "Chant", "Vocals", "vocals singing", "Humming",
                      "Yodeling", "Rapping", "Beatboxing", "A capella"}
     merged_global = [g for g in merged_global
                      if g["instrument"] not in _GENERIC_ONLY]
+    if instrument_diagnostics is not None:
+        instrument_diagnostics["combined"] = [dict(row) for row in global_candidates
+                                               if row["instrument"] not in _GENERIC_ONLY]
+        instrument_diagnostics["displayed"] = [dict(row) for row in merged_global]
     # family grouping: broader family → specific instruments nested beneath.
     # Family score = max of member scores; groups sorted by that score (user rule).
     fmap = _report_family_map()
@@ -1071,16 +1299,26 @@ def analyze(path):
     for sec in sections:
         sec["instruments"] = [i for i in sec["instruments"]
                               if i["instrument"].lower() in global_set and i["score"] >= _DISPLAY_THRESHOLD]
+    lead_candidates = [row for sec in sections for row in sec["instruments"]] if sections else merged_global
+    lead_texts = {}
+    lead_scores = _lead_scores(wav48, lead_candidates, window_scores=window_scores, text_embeddings=lead_texts)
+    for sec in sections:
+        start, end = int(sec["start"] * 48000), int(sec["end"] * 48000)
+        sec["lead_scores"] = _lead_scores(wav48[start:end], sec["instruments"],
+            window_scores=window_scores, offset=start, text_embeddings=lead_texts)
+        sec["lead_instruments"] = _select_leads(sec["lead_scores"])
     return {
         "file": os.path.basename(path),
         "duration_s": round(dur, 1),
-        "key": kscores[0],
-        "key_candidates": kscores[:5],
-        "tempo_bpm": round(tempo, 1),
+        **key_estimate,
+        **tempo_estimate,
         "time_signature": time_signature,
         "dynamics_curve": curve,
-        "global_dynamics": {"mean_db": round(float(db.mean()), 1),
-                            "range_db": round(float(db.max() - db.min()), 1)},
+        "global_dynamics": ({"mean_db": None, "range_db": None,
+                             "status": "unavailable", "reason": "digital_silence"}
+                            if digital_silence else
+                            {"mean_db": round(float(db.mean()), 1),
+                             "range_db": round(float(db.max() - db.min()), 1)}),
         "sections": sections,
         "chords": merged,
         "main_chord_progression": main_progression,
@@ -1089,9 +1327,21 @@ def analyze(path):
 
         "global_instruments": merged_global,
         "family_groups": family_groups,
+        "lead_instruments": _select_leads(lead_scores),
+        "lead_scores": lead_scores,
+        "lead_analysis": {"method": "CLAP melody/solo role", "score_type": "cosine_similarity",
+                          "threshold": float(_LEAD_THRESHOLD), "gap": float(_LEAD_GAP), "max_leads": 3},
+        **({"instrument_analysis": {"status": "unavailable", "reason": "digital_silence"}}
+           if instrument_silence else {}),
         "models_used": {
-            "instruments": "BEATs iter3+ AS2M (cpt2) + EfficientAT mn40 (ensemble, AudioSet 527-tag)",
-            "instruments_open_vocab": "LAION CLAP (clap-htsat-unfused, zero-shot)",
-            "dynamics/techniques/key/chords/sections/meter": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty and beat accents)"
+            "instruments": ("Not run: digital silence" if instrument_silence else
+                            "BEATs iter3+ AS2M (cpt2) + EfficientAT mn40 (ensemble, AudioSet 527-tag)"),
+            "instruments_open_vocab": ("Not run: digital silence" if instrument_silence else
+                                      "LAION CLAP (clap-htsat-unfused, zero-shot)"),
+            "lead_instruments": ("Not run: digital silence" if instrument_silence else
+                                 "LAION CLAP (clap-htsat-unfused, melody/solo role prompts)"),
+            "chords": ("Not run: digital silence" if digital_silence else
+                       "Consonance-ACE pretrained decomposed Conformer (native Harte chord labels)"),
+            "dynamics/techniques/key/sections/meter": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty and beat accents)"
         }
     }

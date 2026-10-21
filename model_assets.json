@@ -1,0 +1,31 @@
+{
+  "beats": {
+    "path": "beats/BEATs_iter3_plus_AS2M_finetuned_on_AS2M_cpt2.pt",
+    "url": "https://huggingface.co/THUdyh/Ola_speech_encoders/resolve/bf5c344/BEATs_iter3_plus_AS2M_finetuned_on_AS2M_cpt2.pt",
+    "sha256": "e5815275a04b6885e7b8af63d120b29bffae2cd2225cf4915e1ec6d819d3022c"
+  },
+  "efficientat": {
+    "path": "efficientat_repo/resources/mn40_as_ext_mAP_487.pt",
+    "url": "https://github.com/fschmid56/EfficientAT/releases/download/v0.0.1/mn40_as_ext_mAP_487.pt",
+    "sha256": "ef631a07d8de8c706e66a9425925af50e0e00d634ff39c08f82d5bc1b6fe431a"
+  },
+  "consonance": {
+    "path": "consonance/conformer_decomposed_smooth.ckpt",
+    "url": "https://raw.githubusercontent.com/andreamust/consonance-ACE/d17633aea4e68e616e735d09df97b97ae3428e71/ACE/checkpoints/conformer_decomposed_smooth.ckpt",
+    "sha256": "6ab1a314366fefb3d09e351ae7cb7f826a9e0718e94e7ff164df844ba7bcd954"
+  },
+  "clap": {
+    "repo_id": "laion/clap-htsat-unfused",
+    "revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",
+    "files": {
+      "config.json": "9efb9557bc804f2ca6e394486af2e45dfed0b18554909735a99c6220b84e4288",
+      "pytorch_model.bin": "1cd3c601bc4afe0fa87be3de4c13dd2cfadd249fac1e29acf74a9b296c3219bb",
+      "preprocessor_config.json": "9739f58296aa6f9ac18008fd0150fb2649bc554985fbde86d0a4041c882ac753",
+      "tokenizer.json": "77ef92283d67f0d97e1454909a964afcbfa2019f0fb9f18f8e88d5c25c3ba729",
+      "tokenizer_config.json": "377f91458f7729a4574a84c77bdce67dbc3c58c1a345a29bbf8c4eb1307948a3",
+      "special_tokens_map.json": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "vocab.json": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
+      "merges.txt": "fe36cab26d4f4421ed725e10a2e9ddb7f799449c603a96e7f29b5a3c82a95862"
+    }
+  }
+}

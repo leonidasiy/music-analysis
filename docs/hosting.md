@@ -79,8 +79,11 @@ The initial build downloads the public model weights into the image. Local audio
 reports, credentials, and model caches are excluded from the uploaded build
 context. Modal injects the login Secret only at runtime. Both the page and analysis
 endpoint require login. One analysis runs at a time; another receives a busy
-response. Browser requests can follow Modal's redirects for analyses lasting up
-to about 50 minutes.
+response. The app accepts upload requests up to 50 MiB and audio up to 5 minutes.
+An isolated worker is killed after 10 minutes, including decoder subprocesses.
+The existing 50-minute Modal function timeout is an outer platform limit, not
+the analysis allowance. Keep the existing single-process deployment: the busy
+lock is process-local. See the [Phase 0 cost measurement procedure](phase0.md#modal-cost-measurement).
 
 The app removes its temporary audio file after processing. Uploaded audio and
 reports pass through Modal; review its [security and privacy documentation](https://modal.com/docs/guide/security)

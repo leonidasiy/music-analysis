@@ -1,0 +1,825 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-20T14:23:36.976120+00:00",
+  "source_url": "https://audiolabs-erlangen.de/resources/MIR/2024-ARTBeaT",
+  "dataset": "ARTBeaT Dataset",
+  "dataset_license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "ARTBeaT Dataset © 2024 Rico Rosenbusch. Automated Real-Time Beat Tracking: Response Time and Confidence Analysis, Bachelor Thesis, Friedrich-Alexander-Universität Erlangen-Nürnberg (FAU), 2024.",
+  "modifications": "Original WAV, CSV and MIDI bytes are unmodified. Derived selection, literal meter-reference metadata and diagnostics; no endorsement is implied. Retain supplied notices. The grant does not warrant every third-party right.",
+  "archive": {
+    "path": "../output/artbeat-discovery/ARTBeaT_Dataset.zip",
+    "url": "https://audiolabs-erlangen.de/content/resources/MIR/00_2024-ARTBeaT/data/ARTBeaT_Dataset.zip",
+    "sha256": "55d29f0ea5c42c5babfaad6eb30e8b41d5deda9efe8b92694d8bba86a6b7edc3",
+    "bytes": 57496054,
+    "response_headers": {
+      "Date": "Tue, 20 Oct 2026 14:21:45 GMT",
+      "Server": "Apache",
+      "Last-Modified": "Thu, 10 Oct 2024 11:31:19 GMT",
+      "ETag": "\"36d51f6-6241db59c117d\"",
+      "Accept-Ranges": "bytes",
+      "Content-Length": "57496054",
+      "Content-Type": "application/zip",
+      "Vary": "User-Agent",
+      "Connection": "keep-alive, close",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-XSS-Protection": "1; mode=block",
+      "X-Content-Type-Options": "nosniff",
+      "X-Clacks-Overhead": "GNU Terry Pratchett"
+    },
+    "checksum_note": "Observed SHA-256 from the creator-linked HTTPS download; no independent publisher checksum located. ZIP CRC verified."
+  },
+  "evidence": {
+    "readme": {
+      "path": "evidence/artbeat-readme-2026-10-20.md",
+      "sha256": "abf086c36a14344b1615e810fdf49a22cf81bdf5541f082befde92015971b00d",
+      "archive_member": "ARTBeaT_Dataset/README.md"
+    },
+    "license": {
+      "path": "evidence/artbeat-license-2026-10-20.txt",
+      "sha256": "db3c3c727ddccaccb8d0c635c76a679235b8cd304662ce42cc9d27893e71a456",
+      "archive_member": "ARTBeaT_Dataset/LICENSE"
+    }
+  },
+  "source_page": {
+    "path": "../output/artbeat-discovery/page.html",
+    "url": "https://audiolabs-erlangen.de/resources/MIR/2024-ARTBeaT",
+    "sha256": "05f011468949233e8ecb87628182911c4f45934a67980f923d0d3a2435d85b62",
+    "bytes": 61502,
+    "response_headers": {
+      "Date": "Tue, 20 Oct 2026 14:21:44 GMT",
+      "Server": "Apache",
+      "Vary": "Accept-Encoding,User-Agent",
+      "Content-Type": "text/html; charset=UTF-8",
+      "Connection": "keep-alive, close",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-XSS-Protection": "1; mode=block",
+      "X-Content-Type-Options": "nosniff",
+      "X-Clacks-Overhead": "GNU Terry Pratchett",
+      "Transfer-Encoding": "chunked"
+    }
+  },
+  "freeze_driver": {
+    "path": "../output/freeze_artbeat_meter.py",
+    "sha256": "cdd7801ecb0b77b87a5e4e46a683812c11a088209062bd203f977c8d0b360de5"
+  },
+  "baseline_engine_sha256": "be74ef3286444c2a7ed52a5a81fa7913d02a9a43e72816a95db7a153a7749dfa",
+  "supported_meter_patterns": {
+    "2/4": [
+      1,
+      0.25,
+      0.7,
+      0.25
+    ],
+    "3/4": [
+      1,
+      0.25,
+      0.6,
+      0.25,
+      0.6,
+      0.25
+    ],
+    "4/4": [
+      1,
+      0.25,
+      0.6,
+      0.25,
+      0.85,
+      0.25,
+      0.6,
+      0.25
+    ],
+    "5/4": [
+      1,
+      0.25,
+      0.6,
+      0.25,
+      0.7,
+      0.25,
+      0.6,
+      0.25,
+      0.6,
+      0.25
+    ],
+    "6/8": [
+      1,
+      0.25,
+      0.25,
+      0.75,
+      0.25,
+      0.25
+    ],
+    "7/8": [
+      1,
+      0.25,
+      0.6,
+      0.25,
+      0.6,
+      0.25,
+      0.85
+    ],
+    "9/8": [
+      1,
+      0.25,
+      0.6,
+      0.25,
+      0.6,
+      0.25,
+      0.6,
+      0.25,
+      0.85
+    ],
+    "12/8": [
+      1,
+      0.25,
+      0.25,
+      0.6,
+      0.25,
+      0.25,
+      0.75,
+      0.25,
+      0.25,
+      0.6,
+      0.25,
+      0.25
+    ]
+  },
+  "protocol": "All 25 original examples, fixed before predictions; no audio alterations, model training or external analysis. Archive existing meter outputs and internal beat/accent/ranking diagnostics. Four explicit creator fixed-meter examples in current vocabulary (16,17,22,23) receive literal output/reference counts as in GuitarSet readiness. Explicit 11/8 (25) is retained but unsupported/unscored, not silently treated as 7/8. Other cases stay unscored; no beat-F-measure, tempo-change contract, acceptance threshold or section standard is introduced. Designed rhythmic challenges from one creator are not population accuracy or independent compositions.",
+  "cases": [
+    {
+      "id": "01_ARTBeaT_Basic_calib",
+      "audio_path": "output/artbeat/audio/01_ARTBeaT_Basic_calib.wav",
+      "audio_sha256": "5d14e4a31bc8cfeae19d1883dc6297dc3044cf64095cafe8702a41c1bcb20da2",
+      "audio_bytes": 1720600,
+      "archive_member": "ARTBeaT_Dataset/Audio/01_ARTBeaT_Basic_calib.wav",
+      "creator_metadata": {
+        "category": "basic",
+        "name": "calib",
+        "description": "Short metronome for calibration"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/01_ARTBeaT_Basic_calib_gt.csv",
+          "sha256": "93e21e04c90c103f4c714d601ebd3f92832ca4c30024998e90df43044d1bee13",
+          "bytes": 98
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/01_ARTBeaT_Basic_calib_gt.mid",
+          "sha256": "2d693b9064d57252981e05775366ecef477478d0e6e15937702bb0f5f4f10a87",
+          "bytes": 221
+        }
+      ]
+    },
+    {
+      "id": "02_ARTBeaT_Basic_arp1",
+      "audio_path": "output/artbeat/audio/02_ARTBeaT_Basic_arp1.wav",
+      "audio_sha256": "65c4daf2d97aa6e4550b15b352e5b876644e399dedd2341a9f09e9f352139c5c",
+      "audio_bytes": 3087736,
+      "archive_member": "ARTBeaT_Dataset/Audio/02_ARTBeaT_Basic_arp1.wav",
+      "creator_metadata": {
+        "category": "basic",
+        "name": "arp1",
+        "description": "Starts with an arpeggio played on a synthesizer, continues in same tempo and measure with added instruments"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/02_ARTBeaT_Basic_arp1_gt.csv",
+          "sha256": "15252eadcd3fea9de7d1cc62b3382c1086b59a193ff17aed9188971b8649d0e4",
+          "bytes": 729
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/02_ARTBeaT_Basic_arp1_gt.mid",
+          "sha256": "cbdad8f65d91aa0cb6fbf6fc5fb173fe50999080f39a514305a7233358981548",
+          "bytes": 460
+        }
+      ]
+    },
+    {
+      "id": "03_ARTBeaT_Deception_arp2",
+      "audio_path": "output/artbeat/audio/03_ARTBeaT_Deception_arp2.wav",
+      "audio_sha256": "2e6abea29bb96a4c695da20de89f27c7b38cd6d91ad72149fa7dbaf3dbe977f1",
+      "audio_bytes": 3197984,
+      "archive_member": "ARTBeaT_Dataset/Audio/03_ARTBeaT_Deception_arp2.wav",
+      "creator_metadata": {
+        "category": "rhythmic deception",
+        "name": "arp2",
+        "description": "Starts with same arpeggio, but the other instruments come in 3 8th notes later"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/03_ARTBeaT_Deception_arp2_gt.csv",
+          "sha256": "88b6844917e4fa64e75c016154ebfd468a274106fcad058b9d5e25ef065d2dae",
+          "bytes": 780
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/03_ARTBeaT_Deception_arp2_gt.mid",
+          "sha256": "7970337844a04e3e967fa144f0018deaf4c040f3b0622d2b6630a9ee100124d1",
+          "bytes": 471
+        }
+      ]
+    },
+    {
+      "id": "04_ARTBeaT_Polyrhythm_arp3",
+      "audio_path": "output/artbeat/audio/04_ARTBeaT_Polyrhythm_arp3.wav",
+      "audio_sha256": "0b59bd9b48188b973275128703e608cc1c5508bd788dcff814e46ec2ba434c17",
+      "audio_bytes": 4079984,
+      "archive_member": "ARTBeaT_Dataset/Audio/04_ARTBeaT_Polyrhythm_arp3.wav",
+      "creator_metadata": {
+        "category": "polyrhythm",
+        "name": "arp3",
+        "description": "Starts with the same arpeggio, continues with different drumbeat at 2/3 the tempo playing simultaniously with original arpeggio"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/04_ARTBeaT_Polyrhythm_arp3_gt.csv",
+          "sha256": "0014e5083d612b5a39a21d4eda7ffd00a4bae1ff695d4d940e27c214b909fed0",
+          "bytes": 371
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/04_ARTBeaT_Polyrhythm_arp3_gt.mid",
+          "sha256": "a8ecbe3e09879cb4b4b1b1ddad837203dba32b2d6ed9f8fa8a5f8ca76e6d439e",
+          "bytes": 410
+        }
+      ]
+    },
+    {
+      "id": "05_ARTBeaT_TempoA_75to150",
+      "audio_path": "output/artbeat/audio/05_ARTBeaT_TempoA_75to150.wav",
+      "audio_sha256": "223826b7c5713bda7d6cfb59e417b5db5ff738154e29c18c9d79c83d52598472",
+      "audio_bytes": 2399776,
+      "archive_member": "ARTBeaT_Dataset/Audio/05_ARTBeaT_TempoA_75to150.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "75to150",
+        "description": "Simple drumbeat abruptly changing tempo from 75 to 150 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/05_ARTBeaT_TempoA_75to150_gt.csv",
+          "sha256": "222009f01110cd1da40393d0f7c0869b4e9e3261f9fbffceb2f3a03692533595",
+          "bytes": 398
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/05_ARTBeaT_TempoA_75to150_gt.mid",
+          "sha256": "f59c6c8517adcad4b97db9e7c6b7fb5a2f690f79bbdebf32a845ecbc3dc70856",
+          "bytes": 300
+        }
+      ]
+    },
+    {
+      "id": "06_ARTBeaT_TempoA_150to75",
+      "audio_path": "output/artbeat/audio/06_ARTBeaT_TempoA_150to75.wav",
+      "audio_sha256": "39e81ed14d612a2cd45c04ec6c755321a08b44dbe847e5eff439805a6515249f",
+      "audio_bytes": 2399776,
+      "archive_member": "ARTBeaT_Dataset/Audio/06_ARTBeaT_TempoA_150to75.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "150to75",
+        "description": "Simple drumbeat abruptly changing tempo from 150 to 75BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/06_ARTBeaT_TempoA_150to75_gt.csv",
+          "sha256": "88b790879ea4890336ff263229ae43267bd62f4c17f1301ca8dba0680d194f00",
+          "bytes": 385
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/06_ARTBeaT_TempoA_150to75_gt.mid",
+          "sha256": "1a65e5b52a49b26dcfb95f7c2c46e804911d2df43613eaacd4f4d241cbefe7de",
+          "bytes": 300
+        }
+      ]
+    },
+    {
+      "id": "07_ARTBeaT_TempoA_75to112.5",
+      "audio_path": "output/artbeat/audio/07_ARTBeaT_TempoA_75to112.5.wav",
+      "audio_sha256": "f26f7413df87c5aed8535dc334ce5f9975383d50ef7b1699a4f320ae9e0e7508",
+      "audio_bytes": 2352736,
+      "archive_member": "ARTBeaT_Dataset/Audio/07_ARTBeaT_TempoA_75to112.5.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "75to112.5",
+        "description": "Simple drumbeat abruptly changing tempo from 75 to 112.5 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/07_ARTBeaT_TempoA_75to112.5_gt.csv",
+          "sha256": "65cf03ab5992a1f023f81bd0198e19ea5d559a9667f17b290428b12ce246f920",
+          "bytes": 370
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/07_ARTBeaT_TempoA_75to112.5_gt.mid",
+          "sha256": "1c99fb6791408da87fd7d503c99be90e74e929b0909e62284773da657cd2f881",
+          "bytes": 257
+        }
+      ]
+    },
+    {
+      "id": "08_ARTBeaT_TempoA_112.5to75",
+      "audio_path": "output/artbeat/audio/08_ARTBeaT_TempoA_112.5to75.wav",
+      "audio_sha256": "8d27727961b58d8c19ca170f1b5d95591aad9de8a743f54ddb8a241c3e25cfa7",
+      "audio_bytes": 2470336,
+      "archive_member": "ARTBeaT_Dataset/Audio/08_ARTBeaT_TempoA_112.5to75.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "112.5to75",
+        "description": "Simple drumbeat abruptly changing tempo from 112.5to 75 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/08_ARTBeaT_TempoA_112.5to75_gt.csv",
+          "sha256": "94b3f6b0143b817f7bb23c1754d8ad09573783baa5e4225f6362ff9dfb9b6f0c",
+          "bytes": 369
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/08_ARTBeaT_TempoA_112.5to75_gt.mid",
+          "sha256": "163ed88c3939f2a234ecfa81028c01e3243f22b7b4ebc44fc1207ca8321a3718",
+          "bytes": 268
+        }
+      ]
+    },
+    {
+      "id": "09_ARTBeaT_TempoA_90to80",
+      "audio_path": "output/artbeat/audio/09_ARTBeaT_TempoA_90to80.wav",
+      "audio_sha256": "3079487704b6a895836c2b605a954af8b062de591a19cac52cd6f70a26b3ddf5",
+      "audio_bytes": 3106144,
+      "archive_member": "ARTBeaT_Dataset/Audio/09_ARTBeaT_TempoA_90to80.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "90to80",
+        "description": "Simple drumbeat abruptly changing tempo from 90 to 80 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/09_ARTBeaT_TempoA_90to80_gt.csv",
+          "sha256": "33a42e13f52c2c7b015059b636197e2d64a974fa2653c7436cd5c443aeb2daa5",
+          "bytes": 417
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/09_ARTBeaT_TempoA_90to80_gt.mid",
+          "sha256": "fed8b06806dadb630d0e827e42484b2a257a26e67267d40242a0788644fd41ab",
+          "bytes": 305
+        }
+      ]
+    },
+    {
+      "id": "10_ARTBeaT_TempoA_90to120",
+      "audio_path": "output/artbeat/audio/10_ARTBeaT_TempoA_90to120.wav",
+      "audio_sha256": "4bfab99ecb26abf129553dd37160fc9b6948d6ed40a6b4b06c23b03dc500eddc",
+      "audio_bytes": 2930968,
+      "archive_member": "ARTBeaT_Dataset/Audio/10_ARTBeaT_TempoA_90to120.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "90to120",
+        "description": "Simple drumbeat abruptly changing tempo from 90 to 120 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/10_ARTBeaT_TempoA_90to120_gt.csv",
+          "sha256": "65423875e2c38e1d5a6f320df0a65fac9bbb7508a9380933007986dd09acf455",
+          "bytes": 539
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/10_ARTBeaT_TempoA_90to120_gt.mid",
+          "sha256": "b2b7a8a120f886deb0298b1ab3cb8062110fb2b9fb0806a6fb9fde0c538f0a18",
+          "bytes": 344
+        }
+      ]
+    },
+    {
+      "id": "11_ARTBeaT_TempoA_60to80",
+      "audio_path": "output/artbeat/audio/11_ARTBeaT_TempoA_60to80.wav",
+      "audio_sha256": "8667e5eae50cfcbe5513c2c11b78d6b57f8d7827a35f7cc0a2238f115c36e85a",
+      "audio_bytes": 3071252,
+      "archive_member": "ARTBeaT_Dataset/Audio/11_ARTBeaT_TempoA_60to80.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "60to80",
+        "description": "Simple drumbeat abruptly changing tempo from 60 to 80 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/11_ARTBeaT_TempoA_60to80_gt.csv",
+          "sha256": "8da7558a2f2a83303d5e631bfc130b7a496036fb2859c49070b1734a3cc5e4d5",
+          "bytes": 388
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/11_ARTBeaT_TempoA_60to80_gt.mid",
+          "sha256": "f3206d45a7b82bc9d9f0ed407d0874ea38048a4e879c7df27a25689a5eeaad49",
+          "bytes": 257
+        }
+      ]
+    },
+    {
+      "id": "12_ARTBeaT_TempoA_80to150",
+      "audio_path": "output/artbeat/audio/12_ARTBeaT_TempoA_80to150.wav",
+      "audio_sha256": "b583f40beda5d9e875aa48a7a63340934d2204f8f97296e93b9636aab7dd513c",
+      "audio_bytes": 3074500,
+      "archive_member": "ARTBeaT_Dataset/Audio/12_ARTBeaT_TempoA_80to150.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "80to150",
+        "description": "Simple drumbeat abruptly changing tempo from 80 to 150 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/12_ARTBeaT_TempoA_80to150_gt.csv",
+          "sha256": "cacae5679632415e72fd7cfa32c8fb5f821a716854341dec4a3cc689d472ebe3",
+          "bytes": 563
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/12_ARTBeaT_TempoA_80to150_gt.mid",
+          "sha256": "1c67901ea054c1294096c2441776d535d380fa96f95ec1dda1fcc70c9ab595e2",
+          "bytes": 377
+        }
+      ]
+    },
+    {
+      "id": "13_ARTBeaT_TempoA_180to120",
+      "audio_path": "output/artbeat/audio/13_ARTBeaT_TempoA_180to120.wav",
+      "audio_sha256": "db7f08f00319dfb1478a50b6b485734e11199f1a0561ffb68cf4ebc32710cef4",
+      "audio_bytes": 2440968,
+      "archive_member": "ARTBeaT_Dataset/Audio/13_ARTBeaT_TempoA_180to120.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "180to120",
+        "description": "Simple drumbeat abruptly changing tempo from 180 to 120 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/13_ARTBeaT_TempoA_180to120_gt.csv",
+          "sha256": "da1c4ab8fb9ad4eedfbfcb6516e7fd8be17201031624810a42f95023b588435f",
+          "bytes": 558
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/13_ARTBeaT_TempoA_180to120_gt.mid",
+          "sha256": "5049cd28e17ab14d77f1dad2240c78dc4c3e3420c12b51effc45709298507f95",
+          "bytes": 377
+        }
+      ]
+    },
+    {
+      "id": "14_ARTBeaT_TempoA_240to96",
+      "audio_path": "output/artbeat/audio/14_ARTBeaT_TempoA_240to96.wav",
+      "audio_sha256": "964aef5a861ffb40e1c108b104928493f91d67573d8b77e7c913152e8a90f2e8",
+      "audio_bytes": 2878292,
+      "archive_member": "ARTBeaT_Dataset/Audio/14_ARTBeaT_TempoA_240to96.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "240to96",
+        "description": "Simple drumbeat abruptly changing tempo from 240 to 96 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/14_ARTBeaT_TempoA_240to96_gt.csv",
+          "sha256": "21dc7d158f124182c5cb6d1470000b687d1fad34f881f6e253de7d0cddba74c9",
+          "bytes": 745
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/14_ARTBeaT_TempoA_240to96_gt.mid",
+          "sha256": "a24b7dd02dd22cd11ea58b6761fced5814f60358d8d362e6db661a1d05c85162",
+          "bytes": 457
+        }
+      ]
+    },
+    {
+      "id": "15_ARTBeaT_TempoA_85to127.5",
+      "audio_path": "output/artbeat/audio/15_ARTBeaT_TempoA_85to127.5.wav",
+      "audio_sha256": "01725818fb739153b783d7c6e7fe65adb865f3f2c59ca07f0aad5bc1da058e84",
+      "audio_bytes": 3985300,
+      "archive_member": "ARTBeaT_Dataset/Audio/15_ARTBeaT_TempoA_85to127.5.wav",
+      "creator_metadata": {
+        "category": "abrupt tempo change",
+        "name": "85to127.5",
+        "description": "Beat played by electronic instruments starting out in 4/4 at 85 BPM, changing to 6/4 in 127.5, with the bass and kick pattern staying the same, while the hihat and snare pattern change, enforcing the 6/4 feel"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/15_ARTBeaT_TempoA_85to127.5_gt.csv",
+          "sha256": "59e384cbdddfe8dd9526c27766a9a887c594b9dd239ef51cae0eb76838846644",
+          "bytes": 637
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/15_ARTBeaT_TempoA_85to127.5_gt.mid",
+          "sha256": "7053ccd3a538d142c4d757be57420d96338bcd5926c64cd4568fb66533f29f0b",
+          "bytes": 408
+        }
+      ]
+    },
+    {
+      "id": "16_ARTBeaT_Odd_beat7",
+      "audio_path": "output/artbeat/audio/16_ARTBeaT_Odd_beat7.wav",
+      "audio_sha256": "8ad9b8a0409fc4ddcbf6874c3688db41265236af06b422302ae05e6aecccb852",
+      "audio_bytes": 2733492,
+      "archive_member": "ARTBeaT_Dataset/Audio/16_ARTBeaT_Odd_beat7.wav",
+      "creator_metadata": {
+        "category": "odd measure",
+        "name": "beat7",
+        "description": "Drumbeat played in 7/8 measure"
+      },
+      "creator_fixed_meter": "7/8",
+      "literal_meter_comparison": true,
+      "comparison_note": "Explicit fixed creator meter in current vocabulary; literal output/reference count only.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/16_ARTBeaT_Odd_beat7_gt.csv",
+          "sha256": "a08585da943ff32aa5f7aef3e4d2e9e9380201761d76fe7b8feb3e38fab516ac",
+          "bytes": 531
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/16_ARTBeaT_Odd_beat7_gt.mid",
+          "sha256": "194838132f38e3e869ce34caec29b353e90235a04dbb520b827a4f1f0fc7c578",
+          "bytes": 340
+        }
+      ]
+    },
+    {
+      "id": "17_ARTBeaT_Odd_doom7",
+      "audio_path": "output/artbeat/audio/17_ARTBeaT_Odd_doom7.wav",
+      "audio_sha256": "2387921ce964ee0ecbd8433f241a6091e3da65f4f6c63d6bb762992af233f001",
+      "audio_bytes": 4228584,
+      "archive_member": "ARTBeaT_Dataset/Audio/17_ARTBeaT_Odd_doom7.wav",
+      "creator_metadata": {
+        "category": "odd measure",
+        "name": "doom7",
+        "description": "Heavy distorted guitar riff with drums in 7/8"
+      },
+      "creator_fixed_meter": "7/8",
+      "literal_meter_comparison": true,
+      "comparison_note": "Explicit fixed creator meter in current vocabulary; literal output/reference count only.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/17_ARTBeaT_Odd_doom7_gt.csv",
+          "sha256": "dee2b3277a520be9b5f995a42d9314cbd4a8970d85a949f93ae89dab40c6ccda",
+          "bytes": 674
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/17_ARTBeaT_Odd_doom7_gt.mid",
+          "sha256": "4ce3f569497453362fd1c1471a03c968cb4e757af5ea90378fe85b12e7660de7",
+          "bytes": 391
+        }
+      ]
+    },
+    {
+      "id": "18_ARTBeaT_TempoC_piano",
+      "audio_path": "output/artbeat/audio/18_ARTBeaT_TempoC_piano.wav",
+      "audio_sha256": "073483f2b15984e19876f2735bad7ee318257ddc49cb54dae9a0409083a955b4",
+      "audio_bytes": 4102036,
+      "archive_member": "ARTBeaT_Dataset/Audio/18_ARTBeaT_TempoC_piano.wav",
+      "creator_metadata": {
+        "category": "continuous tempo change",
+        "name": "piano",
+        "description": "Excerpt from Debussy's Children's Corner, L. 113: 1. Doctor Gradus ad Parnassum, played on piano with continuous tempo fluctuation"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/18_ARTBeaT_TempoC_piano_gt.csv",
+          "sha256": "93b27aed090fa7bb0c09860b9f640689938c0b9de2a1e4d1975d4fdbb0544f2c",
+          "bytes": 856
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/18_ARTBeaT_TempoC_piano_gt.mid",
+          "sha256": "aa9ea5a5e75754789657d63fb9fad9a1c592b9aa1533149be28d59ca0e98b4ac",
+          "bytes": 480
+        }
+      ]
+    },
+    {
+      "id": "19_ARTBeaT_TempoC_80to200",
+      "audio_path": "output/artbeat/audio/19_ARTBeaT_TempoC_80to200.wav",
+      "audio_sha256": "dd9f1bbe228be2ab575d578735462fd4899c00bcf9159121a8e57d554ebe65f2",
+      "audio_bytes": 3043496,
+      "archive_member": "ARTBeaT_Dataset/Audio/19_ARTBeaT_TempoC_80to200.wav",
+      "creator_metadata": {
+        "category": "continuous tempo change",
+        "name": "80to200",
+        "description": "Simple electronic drumbeat changing tempo continuously from 80 to 200 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/19_ARTBeaT_TempoC_80to200_gt.csv",
+          "sha256": "89e13f0d39b2a6111f3435484144131df5ac6276a09922fa387838fbcda8cc8e",
+          "bytes": 655
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/19_ARTBeaT_TempoC_80to200_gt.mid",
+          "sha256": "ae8d32ddabe63a8c82deda1bf48fcc672c64d731cc121c2e9521727a1a23975e",
+          "bytes": 2078
+        }
+      ]
+    },
+    {
+      "id": "20_ARTBeaT_TempoC_200to80",
+      "audio_path": "output/artbeat/audio/20_ARTBeaT_TempoC_200to80.wav",
+      "audio_sha256": "59c2e5d18d70ae6d26e26fbfe590823623353301ae1ee65ba881c25c1a76db99",
+      "audio_bytes": 3047416,
+      "archive_member": "ARTBeaT_Dataset/Audio/20_ARTBeaT_TempoC_200to80.wav",
+      "creator_metadata": {
+        "category": "continuous tempo change",
+        "name": "200to80",
+        "description": "Simple electronic drumbeat changing tempo continuously from 200 to 80 BPM"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/20_ARTBeaT_TempoC_200to80_gt.csv",
+          "sha256": "ae0f2323d7ec1852b24f6a15d8efee9c8b022af3e5f3a02c0d0d10bd09b5477e",
+          "bytes": 642
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/20_ARTBeaT_TempoC_200to80_gt.mid",
+          "sha256": "aca810b0c1591ec0556531e0fda70ec8e573a5810b64ac6c765d22acaf47ce52",
+          "bytes": 2003
+        }
+      ]
+    },
+    {
+      "id": "21_ARTBeaT_Polyrhythm_140to105",
+      "audio_path": "output/artbeat/audio/21_ARTBeaT_Polyrhythm_140to105.wav",
+      "audio_sha256": "f02d954eb20e5033377195d847c3159f6b187c6facdc99bce6ad296a27376a42",
+      "audio_bytes": 2167936,
+      "archive_member": "ARTBeaT_Dataset/Audio/21_ARTBeaT_Polyrhythm_140to105.wav",
+      "creator_metadata": {
+        "category": "polyrhythm",
+        "name": "140to105",
+        "description": "Starts with a simple electronic percussive pattern at 140 BPM, later the drum beat comes in at 105 BPM, representing the ratio of 4/3"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/21_ARTBeaT_Polyrhythm_140to105_gt.csv",
+          "sha256": "dfcc3ac17c33c62151af28254f5d378f65d934fe529d7bebbc92e4f63a61ddb1",
+          "bytes": 351
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/21_ARTBeaT_Polyrhythm_140to105_gt.mid",
+          "sha256": "e8884dc543808431c03e80d1e749dc3338fa83602cdd9ac4073d0ed2d873e1d8",
+          "bytes": 218
+        }
+      ]
+    },
+    {
+      "id": "22_ARTBeaT_Polyrhythm_94",
+      "audio_path": "output/artbeat/audio/22_ARTBeaT_Polyrhythm_94.wav",
+      "audio_sha256": "919bc4ee9885fa3c8eb59a4e2ffc8f5593eab6f345fc367d299e1ee572c9c2a5",
+      "audio_bytes": 1943012,
+      "archive_member": "ARTBeaT_Dataset/Audio/22_ARTBeaT_Polyrhythm_94.wav",
+      "creator_metadata": {
+        "category": "polyrhythm",
+        "name": "94",
+        "description": "A polyrhythmic drum beat playing 4 beats over 3, resetting every measure (the measures are in regular 4/4 time)"
+      },
+      "creator_fixed_meter": "4/4",
+      "literal_meter_comparison": true,
+      "comparison_note": "Explicit fixed creator meter in current vocabulary; literal output/reference count only.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/22_ARTBeaT_Polyrhythm_94_gt.csv",
+          "sha256": "8d24accda7d4ac07ac6d3a4cf95b32a37044d75cc1c974a552fbd61bb2c76172",
+          "bytes": 334
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/22_ARTBeaT_Polyrhythm_94_gt.mid",
+          "sha256": "06e6cd75a68633afa9b547a0930fbdf58a293e0066505c42ce6a7df235397af0",
+          "bytes": 210
+        }
+      ]
+    },
+    {
+      "id": "23_ARTBeaT_Deception_102",
+      "audio_path": "output/artbeat/audio/23_ARTBeaT_Deception_102.wav",
+      "audio_sha256": "fce17ada6d1e0f56149f99368638bcd25cc8495e69075babcdb0b2295a2a81be",
+      "audio_bytes": 3450916,
+      "archive_member": "ARTBeaT_Dataset/Audio/23_ARTBeaT_Deception_102.wav",
+      "creator_metadata": {
+        "category": "rhythmic deception",
+        "name": "102",
+        "description": "Normal drumbeat in 4/4 for the first half, in the second half the ride cymbal is added playing on the second 16th note of every beat, shifting the rhythmic perception"
+      },
+      "creator_fixed_meter": "4/4",
+      "literal_meter_comparison": true,
+      "comparison_note": "Explicit fixed creator meter in current vocabulary; literal output/reference count only.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/23_ARTBeaT_Deception_102_gt.csv",
+          "sha256": "ac4115eae1894cd46453d25186e87256e4fab81a2443f895d3c25540708dc39d",
+          "bytes": 527
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/23_ARTBeaT_Deception_102_gt.mid",
+          "sha256": "62c7e186f85bb4bdab947c3d9b1fe8ce9cc0fd370292fccb80fbaf413e3b1719",
+          "bytes": 371
+        }
+      ]
+    },
+    {
+      "id": "24_ARTBeaT_Syncopated_94",
+      "audio_path": "output/artbeat/audio/24_ARTBeaT_Syncopated_94.wav",
+      "audio_sha256": "824e798a7c158136256106a3ee2993dd2247644f96ff39f2e35a696afd16d2e8",
+      "audio_bytes": 3866196,
+      "archive_member": "ARTBeaT_Dataset/Audio/24_ARTBeaT_Syncopated_94.wav",
+      "creator_metadata": {
+        "category": "syncopated rhythm",
+        "name": "94",
+        "description": "Lots of irregular syncopation, trying to cause as much confusion as possible"
+      },
+      "creator_fixed_meter": null,
+      "literal_meter_comparison": false,
+      "comparison_note": "No explicit fixed global meter supplied in this admission; changing/ambiguous examples stay unscored.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/24_ARTBeaT_Syncopated_94_gt.csv",
+          "sha256": "48129ba1330287703d7a8b9024e3b6b4c7ed4425aea9efca59fe459b08fc0b31",
+          "bytes": 762
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/24_ARTBeaT_Syncopated_94_gt.mid",
+          "sha256": "ff325271e61567c8ed24b6004a71f6932fcfa5d786161466b5d2e72249fce0e9",
+          "bytes": 419
+        }
+      ]
+    },
+    {
+      "id": "25_ARTBeaT_Odd_metal11",
+      "audio_path": "output/artbeat/audio/25_ARTBeaT_Odd_metal11.wav",
+      "audio_sha256": "931e7b7914283c9e74baa728a6f153d070b97629c84dbada78225431d8821379",
+      "audio_bytes": 4203204,
+      "archive_member": "ARTBeaT_Dataset/Audio/25_ARTBeaT_Odd_metal11.wav",
+      "creator_metadata": {
+        "category": "odd measure",
+        "name": "metal11",
+        "description": "Heavy distorted guitar riff with drums in 11/8"
+      },
+      "creator_fixed_meter": "11/8",
+      "literal_meter_comparison": false,
+      "comparison_note": "Explicit 11/8 is outside current vocabulary; preserve prediction without redefining supported meters.",
+      "annotation_artifacts": [
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_csv/25_ARTBeaT_Odd_metal11_gt.csv",
+          "sha256": "0e1d20e9abc7ed3ff7f7516b358b7dcd9dba9ec4a35a31c2d21893c65fed898d",
+          "bytes": 2013
+        },
+        {
+          "archive_member": "ARTBeaT_Dataset/Annotations/gt_midi/25_ARTBeaT_Odd_metal11_gt.mid",
+          "sha256": "12e858053bb199e90d1ed0e5c3f06f8c2632bcf9751ef114dbc52fb26ed5bef0",
+          "bytes": 1080
+        }
+      ]
+    }
+  ]
+}

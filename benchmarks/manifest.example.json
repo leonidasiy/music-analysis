@@ -1,0 +1,4 @@
+{
+  "description": "Populate cases with licensed recordings, expected labels, and separate audio/annotation provenance (source, license, attribution). Include original annotation_files with path/sha256 when importing labels. Empty intentionally: synthetic signals are not a representative music corpus. See docs/phase0.md and docs/benchmark_corpus.md.",
+  "cases": []
+}

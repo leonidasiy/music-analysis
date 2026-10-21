@@ -52,14 +52,14 @@ class ModalDeploymentTests(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         ignore = FilePatternMatcher.from_file(root / ".dockerignore")
-        included = ["server.py", "analyzer.py", "index.html", "requirements.txt",
-                    "audioset_ontology.json", "world_instruments.json", "beats/audioset_labels.csv",
+        included = ["server.py", "analyzer.py", "chord_model.py", "licenses/consonance-ACE-LICENSE", "generate_analysis.py", "model_assets.py", "model_assets.json", "index.html", "requirements.txt",
+                    "audioset_ontology.json", "world_instruments.json", "beats/audioset_labels.csv", "beats/LICENSE",
                     "efficientat_repo/LICENSE", "efficientat_repo/metadata/class_labels_indices.csv"]
         for directory in ("beats", "efficientat_repo/models", "efficientat_repo/helpers"):
             included.extend(str(path.relative_to(root)) for path in (root / directory).rglob("*.py"))
         for path in included:
             self.assertFalse(ignore(Path(path)), path)
-        for path in (".env", ".git/config", "analysis.json", "clip.wav", ".venv/bin/python",
+        for path in (".env", ".git/config", "analysis.json", "clip.wav", ".venv/bin/python", "consonance/model.ckpt", "licenses/private.wav",
                      "beats/model.pt", "beats/private.wav", "beats/.env",
                      "efficientat_repo/resources/model.pt", "efficientat_repo/helpers/.env",
                      "efficientat_repo/models/mn/model.pt", "efficientat_repo/models/mn/private.wav",
