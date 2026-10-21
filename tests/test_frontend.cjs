@@ -10,6 +10,8 @@ assert.doesNotMatch(page, /id="(?:referenceComparison|referenceFile|chordPicker|
 assert.match(page, /<h3>Harmony<\/h3>/);
 assert.doesNotMatch(page, /Harmony and playback|Key candidates are profile similarities|Tempo is an estimate/);
 assert.doesNotMatch(page, /chroma-CQT template matching|Labels are major\/minor estimates/);
+assert.equal((page.match(/id="harmonyPlayer"/g) || []).length, 1);
+assert.doesNotMatch(page, /id="chordPlayers"|class="chord-interval"/);
 function createFrontend(indexedDB){
   const elements = new Map();
   const events = new Map();
@@ -488,9 +490,7 @@ async function run() {
   vm.runInContext('activeSection = selectedSection = 0;', pilot.context);
   pilot.events.get('timedChordTrack:click')({ target: { closest: () => ({ dataset: { chordIndex: '1' } }) } });
   assert.equal(vm.runInContext('activeSection', pilot.context), 'chord:1', 'chord selection switches to its looping interval');
-  assert.equal(pilot.element('chordInterval1').open, true, 'selection opens that chord’s own player');
-  assert.match(pilot.element('chordPlayers').innerHTML, /id="chordPlayer0" data-chord-index="0"/);
-  assert.match(pilot.element('chordPlayers').innerHTML, /id="chordPlayer1" data-chord-index="1"/);
+  assert.match(pilot.element('timedChordTrack').innerHTML, /aria-controls="harmonyPlayer"/);
   assert.equal(pilot.element('sectionAudio').currentTime, 2);
   assert.equal(JSON.stringify(timed), original, 'selection leaves predictions unchanged');
   assert.match(pilot.element('keyfacts').innerHTML, /^\s*<div class="fact"><div class="k">Time signature/);
@@ -734,24 +734,22 @@ async function run() {
     loop.context.audioFile = new File(['audio'], 'loops.wav');
     const section = loop.element('sectionPlayer');
     const harmony = loop.element('harmonyPlayer');
-    const chordPlayers = [0,1,2].map(index => loop.element('chordPlayer'+index));
-    for (const [index, player] of [section, harmony, ...chordPlayers].entries()){
-      player.id = index === 0 ? 'sectionPlayer' : index === 1 ? 'harmonyPlayer' : 'chordPlayer'+(index-2);
-      player.dataset = index >= 2 ? {chordIndex:String(index-2)} : {};
+    for (const [index, player] of [section, harmony].entries()){
+      player.id = index === 0 ? 'sectionPlayer' : 'harmonyPlayer';
+      player.dataset = {};
       player.querySelector = selector => loop.element(player.id+':'+selector);
       player.closest = () => loop.element(player.id+'Details');
     }
-    loop.context.document.querySelectorAll = selector => selector === '.section-player'
-      ? [section, harmony, ...chordPlayers] : [];
+    loop.context.document.querySelectorAll = selector => selector === '.section-player' ? [section, harmony] : [];
     vm.runInContext('render(report, audioFile)', loop.context);
     const audio = loop.element('sectionAudio');
-    assert.equal(chordPlayers[0].querySelector('.section-play').disabled, true);
+    assert.equal(harmony.querySelector('.section-play').disabled, true);
     loop.context.selectChord(0);
     audio.readyState = 1; audio.duration = 8;
     loop.events.get('sectionAudio:loadedmetadata')();
-    assert.equal(chordPlayers[0].querySelector('.section-play').disabled, false);
-    assert.equal(chordPlayers[0].querySelector('.player-time').textContent, '0.00s / 1.25s');
-    await loop.context.playSection('chord:0');
+    assert.equal(harmony.querySelector('.section-play').disabled, false);
+    assert.equal(harmony.querySelector('.player-time').textContent, '0.00s / 1.25s');
+    await loop.events.get('harmonyPlayer:.section-play:click')();
     audio.currentTime = 1.26;
     loop.context.playbackTick();
     assert.equal(audio.currentTime, 0, 'playing chord returns to its own start at its end');
@@ -761,40 +759,43 @@ async function run() {
     assert.equal(audio.paused, true);
     await loop.context.playSection('chord:0');
     assert.equal(audio.currentTime, .6, 'pause/resume retains position within the interval');
-    await loop.context.playSection('chord:1');
+    loop.context.selectChord(1);
+    assert.equal(audio.paused, false, 'switching chords preserves playing state');
+    assert.match(loop.element('harmonyCaption').textContent, /Loop · Unclear · 1.25–4.00s/);
+    assert.equal(harmony.querySelector('.section-seek').max, 2.75);
     assert.equal(audio.currentTime, 1.25, 'another chord starts at its own beginning');
-    assert.equal(chordPlayers[0].querySelector('.section-play').attributes['aria-pressed'], 'false');
+    assert.equal(harmony.querySelector('.section-play').attributes['aria-pressed'], 'true');
     audio.currentTime = 4;
     loop.context.playbackTick();
     assert.equal(audio.currentTime, 1.25, 'nonzero loop start is preserved');
-    const key = key => ({key, target:{closest:selector => selector === '.section-player' ? chordPlayers[1] : null}, preventDefault(){}});
+    const key = key => ({key, target:{closest:selector => selector === '.section-player' ? harmony : null}, preventDefault(){}});
     loop.events.get('keydown')(key('ArrowRight'));
     assert.equal(audio.currentTime, 1.25, 'keyboard seeking stays within a playing loop');
     loop.events.get('keydown')(key(' '));
     assert.equal(audio.paused, true);
-    loop.events.get('chordPlayer1:.section-seek:input')({target:{value:'99'}});
+    loop.events.get('harmonyPlayer:.section-seek:input')({target:{value:'99'}});
     assert.equal(audio.currentTime, 4, 'paused seek clamps to interval end without starting playback');
     loop.events.get('keydown')(key(' '));
     assert.equal(audio.currentTime, 1.25, 'play at the end restarts the loop');
-    loop.events.get('chordPlayer1:.section-restart:click')();
+    loop.events.get('harmonyPlayer:.section-restart:click')();
     assert.equal(audio.currentTime, 1.25);
-    loop.events.get('chordPlayer1:.section-volume:input')({target:{value:'.4'}});
+    loop.events.get('harmonyPlayer:.section-volume:input')({target:{value:'.4'}});
     assert.equal(audio.volume, .4);
-    loop.events.get('keydown')({key:'ArrowDown', target:{closest:selector => selector === '#chordPlayers' ? {} : null},
-      preventDefault(){throw new Error('The interval list must keep native keyboard scrolling');}});
-    assert.equal(audio.volume, .4);
-    loop.events.get('chordPlayer0Details:toggle')({target:{open:false}});
-    assert.equal(audio.paused, false, 'closing another chord does not interrupt the active loop');
-    loop.events.get('chordPlayer1Details:toggle')({target:{open:false}});
-    assert.equal(audio.paused, true, 'closing the active interval stops playback');
-    await loop.context.playSection('chord:2');
+    loop.context.selectChord(2);
+    assert.equal(harmony.querySelector('.section-seek').max, 4);
     audio.currentTime = 8; audio.paused = true; audio.ended = true;
     loop.events.get('sectionAudio:ended')();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(audio.currentTime, 4, 'the last interval loops even at the native audio end');
     assert.equal(audio.paused, false);
     audio.ended = false;
-    await loop.context.playSection(-1);
+    const position = audio.currentTime;
+    loop.events.get('harmonyFullRecording:click')();
+    assert.equal(audio.currentTime, position, 'releasing the loop retains playback position');
+    assert.equal(audio.paused, false);
+    assert.equal(loop.element('harmonyFullRecording').hidden, true);
+    assert.equal(loop.element('harmonyCaption').textContent, 'Full recording');
+    assert.equal(harmony.querySelector('.section-seek').max, 8);
     audio.currentTime = 5;
     loop.context.playbackTick();
     assert.equal(audio.currentTime, 5, 'full recording playback releases the chord loop');
@@ -803,8 +804,9 @@ async function run() {
     loop.context.playbackTick();
     assert.equal(audio.paused, true, 'ordinary section playback still stops at its boundary');
     audio.play = async () => {throw new Error('codec failure');};
-    await loop.context.playSection('chord:0');
-    assert.match(chordPlayers[0].querySelector('.player-message').textContent, /Playback failed/);
+    loop.context.selectChord(0);
+    await loop.events.get('harmonyPlayer:.section-play:click')();
+    assert.match(harmony.querySelector('.player-message').textContent, /Playback failed/);
   }
 
   const players = [0, 1].map(index => ({

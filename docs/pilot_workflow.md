@@ -9,12 +9,12 @@ persistence retain their existing schemas.
 1. Analyze audio or reopen the same app URL to restore the last report and audio.
 2. Open **Harmony**. Play/pause, restart, seek and volume work like section players.
    Space toggles playback, arrows seek five seconds or adjust volume, and M mutes.
-3. Each timed chord has an expandable player below the timeline. Click a chord
-   to open its player and seek to the interval start, without starting paused
-   audio. Playback repeats that interval until paused, closed, or another player
-   is selected. Seek, restart, volume and keyboard controls match section players;
-   chord times show hundredths of a second. Full recording plays beyond chord
-   boundaries; ordinary section playback still stops at its section end.
+3. Click a timed chord to set the single player above the timeline to its interval,
+   without starting paused audio. Playback loops that interval; selecting another
+   chord updates the same player. Seek, restart, volume and keyboard controls
+   match section players; chord times show hundredths of a second. **Full recording**
+   releases the loop at the current position. Ordinary section playback still
+   stops at its section end.
 4. Hover or keyboard-focus a chord to see its interval. No chord (`N` in report
    data) is an empty muted rectangle with an accessible name and timing tooltip.
    Unsupported harmony (`X`) is labeled **Unclear**, with a separate neutral fill.

@@ -122,7 +122,7 @@ section{margin-bottom:80px}
 .section-restart{width:36px;height:36px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);
   color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .player-main{flex:1;min-width:0}
-.player-caption{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.player-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12px;color:var(--muted)}
 .player-time{font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
 .player-volume{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .section-player input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:6px;
@@ -166,7 +166,7 @@ section{margin-bottom:80px}
 .harmony-subsection{margin-top:30px;min-width:0}
 .harmony-subsection h4{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:10px}
 .harmony-subsection .sec-desc{margin-bottom:16px}
-#chordPlayers{max-height:420px;overflow-y:auto;margin-top:14px;overscroll-behavior-y:contain}
+#harmonyFullRecording{border:0;background:none;color:var(--accent2);font:inherit;cursor:pointer;padding:0}
 .chord-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chord-controls button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
 .chord-controls button:disabled{opacity:.4;cursor:default}
@@ -180,7 +180,7 @@ section{margin-bottom:80px}
 .chord-seg:hover{filter:brightness(1.3)}
 .chord-seg .name{font-family:var(--serif);font-size:14px;white-space:nowrap;padding:0 8px}
 .timed-chord{border:0;border-right:2px solid var(--bg);cursor:pointer;padding:0;margin:0;border-radius:0}
-.chord-seg:focus-visible,.chord-timeline:focus-visible,.chord-controls button:focus-visible,#chordPlayers:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px}
+.chord-seg:focus-visible,.chord-timeline:focus-visible,.chord-controls button:focus-visible{outline:2px solid var(--accent2);outline-offset:-3px}
 .timed-chord[aria-pressed="true"]{box-shadow:inset 0 -4px var(--accent2)}
 #chordTooltip{position:fixed;z-index:60;max-width:calc(100vw - 24px);background:var(--bg2);color:var(--ink);border:1px solid var(--accent2);border-radius:7px;padding:6px 10px;font:12px var(--mono);pointer-events:none;overflow-wrap:anywhere}
 
@@ -349,13 +349,13 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="chords">
     <div class="sec-title"><span class="num">04</span><h3>Harmony</h3>
       <span class="model-tag">Consonance-ACE</span></div>
-    <p class="sec-desc screen-only">Select a chord for its looping player. Hover or focus to see its interval.</p>
+    <p class="sec-desc screen-only">Select a chord to loop it in the player above the timeline. Hover or focus to see its interval.</p>
     <audio id="sectionAudio" preload="metadata" hidden></audio>
     <div class="section-player harmony-player" id="harmonyPlayer">
       <button type="button" class="section-play" aria-label="Play recording" disabled>▶</button>
       <button type="button" class="section-restart" aria-label="Restart recording" title="Restart recording" disabled>↺</button>
       <div class="player-main">
-        <div class="player-caption"><span>Full recording</span><span class="player-time">0:00 / 0:00</span></div>
+        <div class="player-caption"><span id="harmonyCaption">Full recording</span><button type="button" id="harmonyFullRecording" hidden>Full recording</button><span class="player-time">0:00 / 0:00</span></div>
         <input class="section-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Seek within recording" disabled>
         <p class="player-message" role="status" aria-live="polite"></p>
       </div>
@@ -374,7 +374,6 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
         <div class="chord-track" id="timedChordTrack" aria-label="Estimated chord timeline"></div>
       </div>
       <p class="player-help" id="chordMessage" role="status" aria-live="polite"></p>
-      <div id="chordPlayers" class="screen-only" role="region" aria-label="Chord interval players" tabindex="0"></div>
     </div>
     <div class="harmony-subsection" aria-labelledby="progressionTitle">
       <h4 id="progressionTitle">Recurring progression</h4>
@@ -445,12 +444,10 @@ function playbackRange(index){
     : currentResult.sections[index];
 }
 function playbackPlayer(index){
-  if (typeof index === 'string') return $('chordPlayer'+index.slice(6));
-  return index === -1 ? $('harmonyPlayer') : document.querySelectorAll('.section-player')[index];
+  return index === -1 || typeof index === 'string' ? $('harmonyPlayer') : document.querySelectorAll('.section-player')[index];
 }
 function playbackIndex(player, index){
-  return player.id === 'harmonyPlayer' ? -1
-    : player.dataset?.chordIndex !== undefined ? 'chord:'+player.dataset.chordIndex : index;
+  return player.id === 'harmonyPlayer' ? (selectedChord === null ? -1 : 'chord:'+selectedChord) : index;
 }
 function playerTime(seconds, index){
   return typeof index === 'string' ? seconds.toFixed(2)+'s' : audioTime(seconds);
@@ -467,6 +464,15 @@ function updatePlayers(){
     const available = !!audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error;
     const button = player.querySelector('.section-play');
     const restart = player.querySelector('.section-restart');
+    if (player.id === 'harmonyPlayer'){
+      const chord = typeof index === 'string' ? timedChords()[selectedChord] : null;
+      $('harmonyCaption').textContent = chord
+        ? `Loop · ${chordName(chord.chord)} · ${section.start.toFixed(2)}–${section.end.toFixed(2)}s` : 'Full recording';
+      $('harmonyFullRecording').hidden = !chord;
+      restart.setAttribute('aria-label', chord ? 'Restart selected chord' : 'Restart recording');
+      restart.title = chord ? 'Restart selected chord' : 'Restart recording';
+      player.querySelector('.section-seek').setAttribute('aria-label', chord ? 'Seek within selected chord' : 'Seek within recording');
+    }
     button.disabled = !available;
     restart.disabled = !available;
     button.textContent = playing ? 'Ⅱ' : '▶';
@@ -545,7 +551,7 @@ window.addEventListener('keydown', event => {
   if (![' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm'].includes(key)
       || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || !audioUrl || sectionAudio.readyState < 1 || sectionAudio.error || sectionIndex === null
-      || event.target.closest('.chord-timeline') || (event.target.closest('#chordPlayers') && !inPlayer) || event.target.isContentEditable
+      || event.target.closest('.chord-timeline') || event.target.id === 'harmonyFullRecording' || event.target.isContentEditable
       || (event.target.closest('input, textarea, select, button, summary, a[href], [role="button"], [role="textbox"]') && !inPlayer)) return;
   event.preventDefault();
   if (key === ' '){
@@ -575,32 +581,32 @@ sectionAudio.addEventListener('error', () => {
 });
 
 function bindSectionPlayers(){
-  document.querySelectorAll('.section-player').forEach((player, index) => {
-    index = playbackIndex(player, index);
+  document.querySelectorAll('.section-player').forEach((player, position) => {
+    const index = () => playbackIndex(player, position);
     if (player.id === 'harmonyPlayer'){
       if (player.dataset.bound) return;
       player.dataset.bound = 'true';
     }
-    player.addEventListener('pointerdown', () => { selectedSection = index; });
-    player.addEventListener('focusin', () => { selectedSection = index; });
-    player.querySelector('.section-play').addEventListener('click', () => playSection(index));
-    player.querySelector('.section-restart').addEventListener('click', () => restartSection(index));
+    player.addEventListener('pointerdown', () => { selectedSection = index(); });
+    player.addEventListener('focusin', () => { selectedSection = index(); });
+    player.querySelector('.section-play').addEventListener('click', () => playSection(index()));
+    player.querySelector('.section-restart').addEventListener('click', () => restartSection(index()));
     player.querySelector('.section-seek').addEventListener('input', event => {
-      const section = playbackRange(index);
-      selectedSection = index;
-      if (activeSection !== index){ sectionAudio.pause(); activeSection = index; }
+      const section = playbackRange(index());
+      selectedSection = index();
+      if (activeSection !== index()){ sectionAudio.pause(); activeSection = index(); }
       sectionAudio.currentTime = section.start + Math.min(section.end-section.start, Math.max(0, Number(event.target.value)));
       playbackTick();
     });
     player.querySelector('.section-volume').addEventListener('input', event => {
-      selectedSection = index;
+      selectedSection = index();
       sectionAudio.volume = Number(event.target.value);
       sectionAudio.muted = false;
     });
-    if (index !== -1) player.closest('details').addEventListener('toggle', event => {
+    if (player.id !== 'harmonyPlayer') player.closest('details').addEventListener('toggle', event => {
       if (!event.target.open){
-        if (activeSection === index) sectionAudio.pause();
-        if (selectedSection === index) selectedSection = null;
+        if (activeSection === index()) sectionAudio.pause();
+        if (selectedSection === index()) selectedSection = null;
       }
     });
   });
@@ -904,44 +910,25 @@ function renderTimedChords(){
     const end = Math.min(duration, run.start + run.dur);
     const interval = `${chordName(run.chord)} · ${run.start.toFixed(2)}–${end.toFixed(2)}s`;
     return `<button type="button" class="chord-seg timed-chord" data-chord-index="${index}"
-      aria-pressed="${index === selectedChord}" aria-controls="chordInterval${index}" aria-label="${escapeHtml(chordName(run.chord))}, ${run.start.toFixed(2)} to ${end.toFixed(2)} seconds"
+      aria-pressed="${index === selectedChord}" aria-controls="harmonyPlayer" aria-label="${escapeHtml(chordName(run.chord))}, ${run.start.toFixed(2)} to ${end.toFixed(2)} seconds"
       aria-describedby="chordTooltip" data-chord-tooltip="${escapeHtml(interval)}"
       style="flex:0 0 ${100*(end-run.start)/duration}%;${chordColor(run.chord)}"><span class="name">${run.chord === 'N' ? '' : escapeHtml(chordName(run.chord))}</span></button>`;
   }).join('');
   $('timedChordTrack').style.display = chords.length ? 'flex' : 'none';
   $('chordMessage').textContent = chords.length ? '' : 'No timed chords available. Reanalyze to estimate them.';
   resetChordZoom('timedChordTrack', chords, duration || 0);
-  $('chordPlayers').innerHTML = timedChords().map((run, index) => {
-    if (!validChordRun(run)) return '';
-    const end = Math.min(duration, run.start + run.dur);
-    return `<details class="section-band chord-interval" id="chordInterval${index}">
-      <summary><span class="sec-label">${escapeHtml(chordName(run.chord))}</span><span class="sec-time">${run.start.toFixed(2)}–${end.toFixed(2)}s</span><span class="sec-top-inst">Loop interval</span></summary>
-      <div class="section-player" id="chordPlayer${index}" data-chord-index="${index}">
-        <button type="button" class="section-play" aria-label="Play chord interval ${index+1}" disabled>▶</button>
-        <button type="button" class="section-restart" aria-label="Restart chord interval ${index+1}" title="Restart interval" disabled>↺</button>
-        <div class="player-main">
-          <div class="player-caption"><span>Loop · ${escapeHtml(chordName(run.chord))}</span><span class="player-time">0.00s / ${(end-run.start).toFixed(2)}s</span></div>
-          <input class="section-seek" type="range" min="0" max="${end-run.start}" step="0.01" value="0" aria-label="Seek within chord interval ${index+1}" disabled>
-          <p class="player-message" role="status" aria-live="polite"></p>
-        </div>
-        <label class="player-volume">Volume<input class="section-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume for chord interval ${index+1}"></label>
-      </div></details>`;
-  }).join('');
 }
 
 function selectChord(index){
   const run = timedChords()[index];
   if (!Number.isInteger(index) || !validChordRun(run)) return;
   selectedChord = index;
-  const details = $('chordInterval'+index), players = $('chordPlayers');
-  details.open = true;
-  players.scrollTop += details.getBoundingClientRect().top - players.getBoundingClientRect().top;
   if (audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error){
     activeSection = selectedSection = 'chord:'+index;
     sectionAudio.currentTime = run.start;
-    updatePlayers();
     $('chordMessage').textContent = '';
   } else $('chordMessage').textContent = 'Audio will be ready to play once loaded.';
+  updatePlayers();
   document.querySelectorAll('#timedChordTrack [data-chord-index]').forEach(button => {
     button.setAttribute('aria-pressed', String(Number(button.dataset.chordIndex) === index));
   });
@@ -949,6 +936,12 @@ function selectChord(index){
 $('timedChordTrack').addEventListener('click', event => {
   const button = event.target.closest('[data-chord-index]');
   if (button) selectChord(Number(button.dataset.chordIndex));
+});
+$('harmonyFullRecording').addEventListener('click', () => {
+  selectedChord = null;
+  activeSection = selectedSection = -1;
+  document.querySelectorAll('#timedChordTrack [data-chord-index]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  updatePlayers();
 });
 
 function render(d, file){
