@@ -6,7 +6,9 @@ const { Blob, File } = require('node:buffer');
 const page = fs.readFileSync('index.html', 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 assert.match(page, /chords — <b>Consonance-ACE · pretrained model<\/b>/);
-assert.match(page, /extended chord qualities and inversions/);
+assert.doesNotMatch(page, /id="(?:referenceComparison|referenceFile|chordPicker|chordEditor|correctedChord|correctionSummary|meter)"/);
+assert.match(page, /<h3>Harmony<\/h3>/);
+assert.doesNotMatch(page, /Harmony and playback|Key candidates are profile similarities|Tempo is an estimate/);
 assert.doesNotMatch(page, /chroma-CQT template matching|Labels are major\/minor estimates/);
 function createFrontend(indexedDB){
   const elements = new Map();
@@ -20,7 +22,8 @@ function createFrontend(indexedDB){
       pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
       addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, focus() {}, scrollIntoView() {},
       classList: { add() {}, remove() {}, toggle() {} },
-      clientWidth: 600,
+      clientWidth: 600, scrollLeft: 0, offsetWidth: 160, offsetHeight: 30,
+      getBoundingClientRect() { return { left: 20, top: 200, width: 600 }; },
       getContext: () => new Proxy({}, { get: (_, name) => name === 'createLinearGradient'
         ? () => ({ addColorStop() {} }) : () => {} }),
     });
@@ -28,7 +31,7 @@ function createFrontend(indexedDB){
   };
   const context = vm.createContext({
     document: { title: 'Sonic Microscopy', getElementById: element, querySelector: element, querySelectorAll: () => [], createElement: () => ({ click() { context.downloaded = this; } }) },
-    window: { indexedDB, print() { context.prints++; }, addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
+    window: { innerWidth: 1200, indexedDB, print() { context.prints++; }, addEventListener(name, callback) { events.set(name, callback); } }, FormData: class { append() {} },
     Blob,
     setTimeout(callback) { timers.push(callback); }, console,
     URL: { createObjectURL: blob => { context.lastBlob = blob; return 'blob:local-audio'; }, revokeObjectURL(url) { context.revokedUrl = url; } },
@@ -185,7 +188,7 @@ vm.runInContext('render(maliciousChordFixture)', context);
 assert.doesNotMatch(element('chordTrack').innerHTML, /<img/);
 assert.match(element('chordTrack').innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
 assert.match(element('chordTrack').innerHTML, /aria-label="&lt;img src=x onerror=alert\(1\)&gt;, 1\.0 seconds per cycle"/);
-assert.match(element('chordTrack').innerHTML, /title="&lt;img src=x onerror=alert\(1\)&gt; — 1\.0s per cycle"/);
+assert.match(element('chordTrack').innerHTML, /data-chord-tooltip="&lt;img src=x onerror=alert\(1\)&gt; · 1\.00s per cycle"/);
 
 vm.runInContext('render(fixture)', context);
 
@@ -288,11 +291,10 @@ async function run() {
     vm.runInContext('render(aceReport)', aceUi.context);
     for (const label of aceLabels) {
       assert.ok(aceUi.element('timedChordTrack').innerHTML.includes(label), `${label} remains intact in the timed display`);
-      assert.ok(aceUi.element('chordPicker').innerHTML.includes(label), `${label} remains intact in the interval picker`);
       assert.ok(aceUi.element('chordTrack').innerHTML.includes(label), `${label} remains intact in the recurring progression`);
     }
     aceUi.context.selectChord(2);
-    assert.match(aceUi.element('chordSelection').textContent, /Predicted: F:\(1,b3,5,b7\)\/b3/);
+    assert.equal(vm.runInContext('selectedChord', aceUi.context), 2);
 
     aceUi.events.get('exportPdf:click')();
     aceUi.events.get('beforeprint')();
@@ -306,79 +308,6 @@ async function run() {
     assert.deepEqual(exported.chords.map(run => run.chord), aceLabels, 'JSON export preserves ACE Harte labels exactly');
     assert.deepEqual(exported.main_chord_progression.chords.map(chord => chord.chord), aceLabels,
       'JSON export preserves recurring ACE Harte labels exactly');
-  }
-
-  {
-    const comparison = createFrontend();
-    const current = JSON.parse(JSON.stringify(fixture));
-    current.file = 'current track.wav';
-    const currentAudio = new File(['current audio'], current.file);
-    comparison.context.currentFixture = current;
-    comparison.context.currentAudioFixture = currentAudio;
-    vm.runInContext('render(currentFixture, currentAudioFixture)', comparison.context);
-    const currentBefore = JSON.stringify(current);
-    const importReference = async report => {
-      const input = comparison.element('referenceFile');
-      input.files = [report];
-      await comparison.events.get('referenceFile:change')({ target: input });
-    };
-
-    const legacy = new File([JSON.stringify(fixture)], 'analysis.json', { type: 'application/json' });
-    await importReference(legacy);
-    assert.equal(comparison.element('referenceStatus').textContent.includes('Could not load'), false,
-      'legacy analysis.json without newer fields remains importable');
-
-    const reference = JSON.parse(JSON.stringify(fixture));
-    reference.file = 'reference.wav';
-    reference.duration_s = 61.4;
-    reference.tempo_bpm = null;
-    reference.tempo_candidates = [];
-    reference.key_candidates = [{ key: '<img src=x onerror=alert(1)>', score: 0.65 }];
-    reference.family_groups = [{ family: '<svg onload=alert(1)>', score: 0.4, instruments: [] }];
-    reference.main_chord_progression = { chords: [
-      { chord: 'C:maj7/G#', dur: 1 }, { chord: 'D:sus2', dur: 2 },
-    ], repetitions: 1, coverage: 1, status: 'repeated' };
-    reference.dynamics_curve = fixture.dynamics_curve.map(point => ({ t: point.t, db: null }));
-    reference.user_corrections = { chords: { version: 1, entries: [] } };
-    const hostileFile = new File([JSON.stringify(reference)], '<script>alert(1)</script>.json', { type: 'application/json' });
-    await importReference(hostileFile);
-    assert.equal(comparison.element('referenceResults').hidden, false);
-    assert.match(comparison.element('referenceStatus').textContent, /Loaded <script>alert\(1\)<\/script>\.json/);
-    assert.equal(comparison.element('referenceStatus').innerHTML, '', 'untrusted file names stay text');
-    assert.equal(comparison.element('comparisonDurationReference').textContent, '61.4 s');
-    assert.equal(comparison.element('comparisonTempoReference').textContent, 'Unclear');
-    assert.equal(comparison.element('comparisonKeyReference').textContent, '<img src=x onerror=alert(1)> (0.65)');
-    assert.equal(comparison.element('comparisonKeyReference').innerHTML, '', 'key labels stay text');
-    assert.equal(comparison.element('comparisonFamiliesReference').textContent, '<svg onload=alert(1)>');
-    assert.equal(comparison.element('comparisonFamiliesReference').innerHTML, '', 'family labels stay text');
-    assert.equal(comparison.element('comparisonHarmonyReference').textContent, 'C:maj7/G# → D:sus2',
-      'native Harte extended and inversion labels stay opaque');
-    assert.equal(comparison.element('referenceEnergyCanvas').style.display, 'block',
-      'the available current curve remains visible beside a silent reference');
-    assert.match(comparison.element('referenceEnergyLegend').innerHTML, /null-only measurements/,
-      'nullable silent energy is accepted and described');
-    assert.equal(vm.runInContext('currentResult', comparison.context), current);
-    assert.equal(vm.runInContext('currentAudio', comparison.context), currentAudio);
-    assert.equal(JSON.stringify(current), currentBefore, 'comparison leaves the current report unchanged');
-    comparison.events.get('exportJson:click')();
-    const exported = JSON.parse(await comparison.context.lastBlob.text());
-    assert.equal(Object.hasOwn(exported, 'reference'), false, 'the local comparison is not added to report exports');
-
-    await importReference(new File(['{"duration_s":1'], 'broken.json', { type: 'application/json' }));
-    assert.match(comparison.element('referenceStatus').textContent, /Could not load reference report/);
-    assert.equal(comparison.element('referenceResults').hidden, true, 'invalid JSON clears an older reference');
-    await importReference(new File([JSON.stringify({ ...reference, tempo_bpm: 'fast' })], 'bad-fields.json', { type: 'application/json' }));
-    assert.match(comparison.element('referenceStatus').textContent, /tempo_bpm must be/);
-    assert.equal(comparison.element('referenceResults').hidden, true, 'malformed fields clear an older reference');
-    assert.equal(vm.runInContext('currentResult', comparison.context), current);
-    assert.equal(vm.runInContext('currentAudio', comparison.context), currentAudio);
-
-    await importReference(new File([JSON.stringify(reference)], 'clear-me.json', { type: 'application/json' }));
-    comparison.events.get('clearReference:click')();
-    assert.equal(comparison.element('referenceResults').hidden, true);
-    assert.match(comparison.element('referenceStatus').textContent, /current report is unchanged/);
-    assert.equal(vm.runInContext('currentResult', comparison.context), current);
-    assert.equal(vm.runInContext('currentAudio', comparison.context), currentAudio);
   }
 
   {
@@ -469,9 +398,8 @@ async function run() {
     assert.match(instrumentSilenceUi.element('keyfacts').innerHTML,
       /Lead instrument<\/div><div class="v">Unavailable<\/div>/,
       'explicit instrument unavailability replaces the lead headline');
-    assert.match(instrumentSilenceUi.element('keyfacts').innerHTML,
-      /Articulation<\/div><div class="v" style="font-size:20px">Unavailable<\/div>/,
-      'explicit instrument unavailability replaces the global articulation headline');
+    assert.doesNotMatch(instrumentSilenceUi.element('keyfacts').innerHTML, /Articulation/,
+      'time signature replaces the articulation headline for all reports');
     assert.match(instrumentSilenceUi.element('globalInst').innerHTML,
       /No instrument evidence is available: digital silence\. Instrument models were not run\./,
       'global instrument area explains the unavailable evidence');
@@ -516,13 +444,11 @@ async function run() {
     assert.match(restoredUi.element('globalInst').innerHTML, /Instrument models were not run/);
   }
 
-  // Corrections belong to the saved report/audio pair, never the model prediction.
-  const chordStorage = memoryStorage();
-  const pilot = createFrontend(chordStorage);
-  await vm.runInContext('restoration', pilot.context);
+  const pilot = createFrontend();
   const timed = { ...fixture, duration_s: 8, chords: [
     { chord: 'Cmaj', start: 0, dur: 2 }, { chord: 'Gmaj', start: 2, dur: 6 },
-  ] };
+  ], main_chord_progression: { chords: [{ chord: 'Gmaj', dur: 6 }, { chord: 'Cmaj', dur: 2 }],
+    repetitions: 2, coverage: 1, status: 'repeated' } };
   const original = JSON.stringify(timed);
   pilot.context.timed = timed;
   pilot.context.pilotAudio = new File(['pilot recording'], 'pilot.wav');
@@ -534,32 +460,20 @@ async function run() {
     vm.runInContext('render(precise, pilotAudio)', pilot.context);
     const widths = [...pilot.element('timedChordTrack').innerHTML.matchAll(/flex:0 0 ([\d.]+)%/g)]
       .map(match => Number(match[1]));
-    assert.ok(Math.abs(widths[0] - 200 / end) < 1e-10,
-      'timeline uses precise chord extent rather than the rounded duration card');
+    assert.ok(Math.abs(widths[0] - 200 / end) < 1e-10, 'precise timeline extent survives rounded duration');
     assert.ok(Math.abs(widths[1] - 100 * (end - 2) / end) < 1e-10);
   }
   pilot.context.endpoint = { ...timed, chords: [
     { chord: 'Cmaj', start: 0, dur: 8.01 }, { chord: 'Gmaj', start: 8.01, dur: 0.03 },
   ] };
   vm.runInContext('render(endpoint, pilotAudio)', pilot.context);
-  assert.match(pilot.element('timedChordTrack').innerHTML, /data-chord-index="1"/,
-    'a precise final interval beyond a rounded-down card remains accessible');
-  assert.match(pilot.element('chordPicker').innerHTML, /8\.01–8\.04s · Gmaj/,
-    'hundredths distinguish a short interval from a zero-length interval');
+  assert.match(pilot.element('timedChordTrack').innerHTML, /data-chord-tooltip="Gmaj · 8\.01–8\.04s"/);
+  const width = parseFloat(pilot.element('timedChordTrack').style.width);
+  assert.ok(width * .03 / 8.04 >= 24 + 4*11, 'even the shortest chord label has room at default zoom');
   pilot.context.selectChord(1);
-  assert.match(pilot.element('chordSelection').textContent, /8\.01–8\.04s/);
-  assert.equal(pilot.element('saveChord').disabled, false);
   pilot.element('sectionAudio').readyState = 1;
   pilot.events.get('sectionAudio:loadedmetadata')();
-  assert.equal(pilot.element('sectionAudio').currentTime, 8.01);
-  pilot.element('correctedChord').value = 'G7';
-  await pilot.context.updateChordCorrection(false);
-  assert.equal(chordStorage.record.chord_corrections.entries[0].start, 8.01,
-    'corrections retain the precise original interval identity');
-  const endpointRestored = createFrontend(chordStorage);
-  await vm.runInContext('restoration', endpointRestored.context);
-  endpointRestored.context.selectChord(1);
-  assert.equal(endpointRestored.element('correctedChord').value, 'G7');
+  assert.equal(pilot.element('sectionAudio').currentTime, 8.01, 'pending selection seeks after audio loads');
   for (const last of [
     { chord: 'Gmaj', start: 2, dur: 98 },
     { chord: 'Gmaj', start: 2, dur: Infinity },
@@ -567,104 +481,93 @@ async function run() {
   ]) {
     pilot.context.badExtent = { ...timed, chords: [timed.chords[0], last] };
     vm.runInContext('render(badExtent, pilotAudio)', pilot.context);
-    assert.match(pilot.element('timedChordTrack').innerHTML, /flex:0 0 25%/,
-      'an incompatible or nonfinite last endpoint cannot replace the report duration');
+    assert.match(pilot.element('timedChordTrack').innerHTML, /flex:0 0 25%/);
   }
   vm.runInContext('render(timed, pilotAudio)', pilot.context);
-  assert.match(pilot.element('timedChordTrack').innerHTML, /data-chord-index="1"/);
-  pilot.context.selectChord(1);
-  assert.match(pilot.element('chordMessage').textContent, /becomes available/);
   pilot.element('sectionAudio').readyState = 1;
-  pilot.events.get('sectionAudio:loadedmetadata')();
-  assert.equal(pilot.element('sectionAudio').currentTime, 2, 'pending chord selection seeks once metadata loads');
-  assert.equal(pilot.element('correctedChord').value, 'Gmaj');
-  assert.equal(pilot.element('chordPicker').value, '1');
-  pilot.events.get('chordPicker:change')({ target: { value: '0' } });
-  assert.equal(pilot.element('sectionAudio').currentTime, 0, 'interval picker gives access to narrow timeline chords');
-  pilot.context.selectChord(1);
-  pilot.context.document.querySelectorAll = () => [];
   vm.runInContext('activeSection = selectedSection = 0;', pilot.context);
   pilot.events.get('timedChordTrack:click')({ target: { closest: () => ({ dataset: { chordIndex: '1' } }) } });
-  assert.equal(vm.runInContext('activeSection', pilot.context), null, 'timeline seeking releases section playback bounds');
-  pilot.element('correctedChord').value = ' G7 ';
-  await pilot.context.updateChordCorrection(false);
-  assert.equal(JSON.stringify(timed), original, 'corrections never mutate predictions');
-  assert.equal(chordStorage.record.result, timed);
-  assert.equal(chordStorage.record.chord_corrections.entries[0].predicted_chord, 'Gmaj');
-  assert.equal(chordStorage.record.chord_corrections.entries[0].chord, 'G7');
-  assert.match(pilot.element('timedChordTrack').innerHTML, /G7\*/);
-  assert.match(pilot.element('correctionSummary').textContent, /Gmaj → G7/);
-  assert.equal(pilot.element('resetChord').disabled, false);
+  assert.equal(vm.runInContext('activeSection', pilot.context), -1, 'chord selection switches to full recording bounds');
+  assert.equal(pilot.element('sectionAudio').currentTime, 2);
+  assert.equal(JSON.stringify(timed), original, 'selection leaves predictions unchanged');
+  assert.match(pilot.element('keyfacts').innerHTML, /^\s*<div class="fact"><div class="k">Time signature/);
+  assert.doesNotMatch(pilot.element('keyfacts').innerHTML, /Articulation/);
+  for (const label of ['Cmaj', 'Gmaj']) {
+    const color = pilot.context.chordColor(label);
+    assert.ok(pilot.element('timedChordTrack').innerHTML.includes(color));
+    assert.ok(pilot.element('chordTrack').innerHTML.includes(color), 'colors agree across reordered chord views');
+  }
+  assert.notEqual(pilot.context.chordColor('Cmaj'), pilot.context.chordColor('Gmaj'));
   pilot.events.get('exportJson:click')();
   const exported = JSON.parse(await pilot.context.lastBlob.text());
-  assert.equal(exported.file, timed.file, 'JSON export preserves the report root schema');
-  assert.deepEqual(exported.chords, timed.chords, 'JSON export preserves the original chord runs');
-  assert.equal(exported.user_corrections.chords.entries[0].chord, 'G7');
-  assert.equal(Object.hasOwn(timed, 'user_corrections'), false, 'export adds corrections only to a copy');
+  assert.deepEqual(exported, timed, 'JSON export keeps original report fields without correction metadata');
 
-  const reopenedPilot = createFrontend(chordStorage);
-  await vm.runInContext('restoration', reopenedPilot.context);
-  reopenedPilot.context.selectChord(1);
-  assert.equal(reopenedPilot.element('correctedChord').value, 'G7', 'corrections restore with the saved recording');
-  await reopenedPilot.context.updateChordCorrection(true);
-  assert.equal(chordStorage.record.chord_corrections.entries.length, 0, 'Use prediction removes only the correction');
-  assert.equal(reopenedPilot.element('correctedChord').value, 'Gmaj');
-  assert.equal(JSON.stringify(timed), original);
-
-  reopenedPilot.element('correctedChord').value = '<img src=x onerror=alert(1)>';
-  await reopenedPilot.context.updateChordCorrection(false);
-  assert.match(reopenedPilot.element('timedChordTrack').innerHTML, /&lt;img/);
-  assert.doesNotMatch(reopenedPilot.element('timedChordTrack').innerHTML, /<img/);
-  const savedCorrection = chordStorage.record.chord_corrections;
-  const staleCorrection = { ...savedCorrection.entries[0], start: 999 };
-  reopenedPilot.context.corrupt = { version: 1, entries: [null, {}, staleCorrection, { ...savedCorrection.entries[0], chord: 42 }] };
-  reopenedPilot.context.timed = timed;
-  vm.runInContext('render(timed, undefined, corrupt)', reopenedPilot.context);
-  assert.match(reopenedPilot.element('correctionSummary').textContent, /No user corrections/);
-  assert.equal(reopenedPilot.element('sectionAudio').src, '', 'report without audio cannot play a stale recording');
-  reopenedPilot.context.oldCorrections = { version: 99, entries: savedCorrection.entries };
-  vm.runInContext('render(timed, undefined, oldCorrections)', reopenedPilot.context);
-  assert.match(reopenedPilot.element('correctionSummary').textContent, /No user corrections/);
-
-  pilot.context.selectChord(0);
-  pilot.element('correctedChord').value = '';
-  await pilot.context.updateChordCorrection(false);
-  assert.match(pilot.element('chordMessage').textContent, /Enter a chord label/);
-  chordStorage.failWrites = true;
-  pilot.element('correctedChord').value = 'C7';
-  await pilot.context.updateChordCorrection(false);
-  assert.match(pilot.element('chordMessage').textContent, /browser storage failed/);
-  assert.match(pilot.element('correctionSummary').textContent, /Cmaj → C7/, 'storage failure keeps a correction in memory for export');
-  chordStorage.failWrites = false;
-  pilot.context.fetch = async () => ({ ok: true, json: async () => ({ ...timed, file: 'new.wav' }) });
-  await vm.runInContext('runAnalysis(pilotAudio)', pilot.context);
-  assert.equal(chordStorage.record.result.file, 'new.wav');
-  assert.equal(chordStorage.record.chord_corrections.entries.length, 0, 'new analysis resets corrections');
-  assert.match(pilot.element('correctionSummary').textContent, /No user corrections/);
-  vm.runInContext('activeSection = selectedSection = 0;', pilot.context);
-  pilot.events.get('sectionAudio:focusin')();
-  assert.equal(vm.runInContext('activeSection', pilot.context), null, 'native whole-recording controls release section bounds');
-  const queuedStorage = memoryStorage();
-  const queued = createFrontend(queuedStorage);
-  await vm.runInContext('restoration', queued.context);
-  queued.context.timed = timed;
-  queued.context.pilotAudio = new File(['queued audio'], 'queued.wav');
-  vm.runInContext('render(timed, pilotAudio)', queued.context);
-  queued.context.selectChord(1);
-  queued.element('correctedChord').value = 'G7';
-  queuedStorage.holdWrites = true;
-  const pendingCorrection = queued.context.updateChordCorrection(false);
-  await new Promise(resolve => setImmediate(resolve));
-  queued.context.fetch = async () => ({ ok: true, json: async () => ({ ...timed, file: 'newest.wav' }) });
-  const pendingAnalysis = vm.runInContext('runAnalysis(pilotAudio)', queued.context);
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(queuedStorage.pendingWrites.length, 1, 'new analysis waits for the prior correction write');
-  queuedStorage.holdWrites = false;
-  queuedStorage.pendingWrites.shift()();
-  await pendingCorrection;
-  await pendingAnalysis;
-  assert.equal(queuedStorage.record.result.file, 'newest.wav', 'late correction writes cannot replace the newest report/audio pair');
-  assert.equal(queuedStorage.record.chord_corrections.entries.length, 0);
+  for (const track of ['timedChordTrack', 'chordTrack']) {
+    const trackEl = pilot.element(track), viewport = pilot.element(track+'Viewport');
+    const base = parseFloat(trackEl.style.width);
+    viewport.scrollLeft = 100;
+    pilot.events.get(track+'ZoomIn:click')();
+    assert.equal(parseFloat(trackEl.style.width), base*1.5);
+    assert.equal(viewport.scrollLeft, (100+300-20)*1.5-300+20, 'zoom preserves the viewport center');
+    pilot.events.get(track+'ZoomOut:click')();
+    assert.equal(parseFloat(trackEl.style.width), base);
+    let prevented = 0;
+    const event = key => ({ key, preventDefault() { prevented++; } });
+    pilot.events.get(track+'Viewport:keydown')(event('+'));
+    assert.equal(parseFloat(trackEl.style.width), base*1.5);
+    pilot.events.get(track+'Viewport:keydown')(event('-'));
+    assert.equal(parseFloat(trackEl.style.width), base);
+    assert.equal(prevented, 2);
+    const wheel = { deltaY: -80, deltaMode: 0, clientX: 100, preventDefault() { prevented++; } };
+    pilot.events.get(track+'Viewport:wheel')(wheel);
+    assert.equal(parseFloat(trackEl.style.width), base, 'plain wheel keeps native scrolling');
+    pilot.events.get(track+'Viewport:wheel')({...wheel, ctrlKey:true});
+    assert.ok(parseFloat(trackEl.style.width) > base);
+    pilot.events.get(track+'Viewport:wheel')({...wheel, metaKey:true});
+    assert.equal(prevented, 4, 'only modified wheel zoom is consumed');
+    pilot.context.zoomChords(track, 1e100);
+    assert.equal(parseFloat(trackEl.style.width), 16000000, 'extreme zoom stays within browser layout limits');
+    pilot.context.zoomChords(track, 1e-100);
+    assert.equal(parseFloat(trackEl.style.width), 560, 'zoom out fits the viewport');
+    assert.equal(pilot.element(track+'ZoomOut').disabled, true);
+    pilot.events.get(track+'Reset:click')();
+    assert.equal(parseFloat(trackEl.style.width), base);
+    assert.equal(viewport.scrollLeft, 0);
+    const target = { closest: () => ({ dataset: { chordTooltip: 'Gmaj · 2.00–8.00s' },
+      getBoundingClientRect: () => ({left:1100, top:200}) }) };
+    pilot.events.get(track+'Viewport:pointerover')({target});
+    assert.equal(pilot.element('chordTooltip').hidden, false);
+    assert.equal(pilot.element('chordTooltip').textContent, 'Gmaj · 2.00–8.00s');
+    assert.equal(pilot.element('chordTooltip').style.left, '1028px', 'tooltip stays inside screen');
+    pilot.events.get(track+'Viewport:scroll')();
+    assert.equal(pilot.element('chordTooltip').hidden, true);
+    pilot.events.get(track+'Viewport:focusin')({target});
+    assert.equal(pilot.element('chordTooltip').hidden, false, 'keyboard focus reveals interval');
+    pilot.events.get(track+'Viewport:focusout')();
+    assert.equal(pilot.element('chordTooltip').hidden, true);
+  }
+  pilot.context.noChord = { ...timed, chords:[{chord:'N',start:0,dur:.02},{chord:'Cmaj',start:.02,dur:7.98}],
+    main_chord_progression:{chords:[{chord:'N',dur:1},{chord:'Cmaj',dur:7}],repetitions:2,coverage:1,status:'repeated'} };
+  vm.runInContext('render(noChord)', pilot.context);
+  for (const track of ['timedChordTrack', 'chordTrack']) {
+    const html = pilot.element(track).innerHTML;
+    assert.match(html, /--chord-color:#fff/);
+    assert.match(html, /<span class="name"><\/span>/, 'no chord is an empty white rectangle');
+    assert.match(html, /data-chord-tooltip="No chord · /, 'empty rectangle keeps its accessible interval');
+  }
+  assert.equal(parseFloat(pilot.element('timedChordTrack').style.width), 560, 'tiny no-chord gap does not overzoom the default view');
+  {
+    const viewport = pilot.element('chordTrackViewport');
+    Object.defineProperty(viewport, 'clientWidth', {configurable:true, get() {return this.hidden ? 0 : 600;}});
+    viewport.hidden = true;
+    pilot.context.resetChordZoom('chordTrack', [{chord:'Cmaj',dur:8}], 8);
+    assert.equal(viewport.hidden, false);
+    assert.equal(parseFloat(pilot.element('chordTrack').style.width), 560, 'an empty view is shown before its width is measured');
+    pilot.events.get('chordTrackZoomIn:click')();
+    assert.equal(parseFloat(pilot.element('chordTrack').style.width), 840, 'first zoom works after empty-to-populated transition');
+  }
+  vm.runInContext('render(timed)', pilot.context);
+  assert.equal(pilot.element('sectionAudio').src, '', 'reports without audio cannot play stale audio');
 
   const storage = memoryStorage();
   const firstVisit = createFrontend(storage);
@@ -732,6 +635,88 @@ async function run() {
   storage.finishRead();
   await vm.runInContext('restoration', racing.context);
   assert.equal(vm.runInContext('currentResult.file', racing.context), 'newer.mp3', 'late restore cannot replace a newer analysis');
+
+  {
+    const whole = createFrontend();
+    whole.context.report = { ...fixture, duration_s: 40, chords: [], sections: [
+      {...fixture.sections[0], start:10, end:20}, {...fixture.sections[0], start:30, end:40},
+    ] };
+    whole.context.audioFile = new File(['audio'], 'whole.wav');
+    const sectionPlayers = [0, 1].map(index => ({
+      querySelector: selector => whole.element(`section-${index}:${selector}`),
+      addEventListener: (name, callback) => whole.events.set(`section-${index}:${name}`, callback),
+      closest: () => whole.element(`section-${index}-details`),
+      classList: {toggle() {}},
+    }));
+    const harmony = whole.element('harmonyPlayer');
+    harmony.id = 'harmonyPlayer'; harmony.dataset = {};
+    harmony.querySelector = selector => whole.element(`harmony:${selector}`);
+    whole.context.document.querySelectorAll = selector => selector === '.section-player' ? [...sectionPlayers, harmony] : [];
+    vm.runInContext('render(report, audioFile)', whole.context);
+    const audio = whole.element('sectionAudio');
+    assert.equal(harmony.querySelector('.section-play').disabled, true);
+    audio.duration = 40; audio.readyState = 1;
+    whole.events.get('sectionAudio:loadedmetadata')();
+    assert.equal(harmony.querySelector('.section-play').disabled, false);
+    assert.equal(Number(harmony.querySelector('.section-seek').max), 40);
+    await whole.context.playSection(0);
+    audio.currentTime = 18;
+    await whole.context.playSection(-1);
+    assert.equal(audio.currentTime, 18, 'whole recording continues from the section playback position');
+    assert.equal(harmony.querySelector('.section-play').attributes['aria-label'], 'Pause recording');
+    audio.currentTime = 21;
+    whole.context.playbackTick();
+    assert.equal(audio.paused, false, 'Harmony can play past the previous section boundary');
+    await whole.context.playSection(-1);
+    assert.equal(audio.paused, true);
+    const key = value => ({ key:value, target: {closest:selector => selector === '.section-player' ? harmony : null}, preventDefault() {} });
+    whole.events.get('keydown')(key('ArrowRight'));
+    assert.equal(audio.currentTime, 26);
+    whole.events.get('keydown')(key('ArrowLeft'));
+    assert.equal(audio.currentTime, 21);
+    whole.events.get('keydown')(key(' '));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(audio.paused, false);
+    whole.events.get('keydown')(key(' '));
+    assert.equal(audio.paused, true);
+    whole.events.get('keydown')(key('m'));
+    assert.equal(audio.muted, true);
+    whole.events.get('keydown')(key('ArrowUp'));
+    assert.equal(audio.muted, false);
+    assert.equal(audio.volume, .05);
+    whole.events.get('harmony:.section-seek:input')({target:{value:'35'}});
+    assert.equal(audio.currentTime, 35);
+    whole.events.get('harmony:.section-restart:click')();
+    assert.equal(audio.currentTime, 0);
+    audio.currentTime = 39;
+    whole.events.get('keydown')(key('ArrowRight'));
+    assert.equal(audio.currentTime, 40, 'Harmony seeking clamps to recording end');
+    assert.equal(audio.paused, true);
+    await whole.context.playSection(-1);
+    assert.equal(audio.currentTime, 0, 'whole recording restarts from its end');
+    whole.events.get('harmony:.section-volume:input')({target:{value:'.6'}});
+    assert.equal(audio.volume, .6);
+    assert.equal(audio.muted, false);
+    audio.currentTime = 15;
+    const pan = {key:'ArrowRight', target:{closest:selector => selector === '.chord-timeline' ? {} : null},
+      preventDefault() {throw new Error('Timeline arrows must keep native scrolling');}};
+    whole.events.get('keydown')(pan);
+    assert.equal(audio.currentTime, 15, 'focused timeline arrows never seek audio');
+    await whole.context.playSection(1);
+    audio.currentTime = 40;
+    whole.context.playbackTick();
+    assert.equal(audio.paused, true, 'switching back to sections restores their playback bounds');
+    const previousBinding = whole.events.get('harmony:.section-play:click');
+    whole.context.bindSectionPlayers();
+    assert.equal(whole.events.get('harmony:.section-play:click'), previousBinding, 'static Harmony controls bind only once');
+    whole.context.report = {...whole.context.report, duration_s:12};
+    vm.runInContext('render(report, audioFile)', whole.context);
+    audio.duration = 12; audio.readyState = 1;
+    whole.events.get('sectionAudio:loadedmetadata')();
+    assert.equal(Number(harmony.querySelector('.section-seek').max), 12, 'new recording uses its current duration');
+    whole.events.get('harmony:.section-seek:input')({target:{value:'99'}});
+    assert.equal(audio.currentTime, 12, 'bound controls cannot retain the previous recording range');
+  }
 
   const players = [0, 1].map(index => ({
     querySelector(selector) { return element(`player-${index}:${selector}`); },
@@ -979,6 +964,6 @@ async function run() {
   assert.equal(element('progressWrap').style.display, 'none');
   assert.equal(element('statusText').textContent, 'idle');
   assert.equal(element('browseBtn').disabled, false);
-  console.log('Frontend checks passed: immutable chord corrections, timed seeking, correction restore/reset/export, safe rendering, report/audio persistence, restoration, storage failures, section playback, Space to play/pause, selection, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
+  console.log('Frontend checks passed: proportional chord timelines, zoom, hover/focus intervals, consistent colors, timed seeking, safe rendering, report/audio persistence, restoration, storage failures, section playback, Space to play/pause, selection, seeking, boundaries, volume, errors, cleanup, uploads, PDF export, and instrument cards.');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

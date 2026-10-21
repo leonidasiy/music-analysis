@@ -1,48 +1,56 @@
-# Pilot: listen, inspect, correct
+# Harmony controls
 
-The pilot uses the existing analysis interface and browser-local saved report/audio pair. It adds no account, cloud storage, subscription, or model training.
+The current interface replaces the earlier correction pilot and reference-report
+comparison. Those controls are removed; model predictions and report/audio
+persistence retain their existing schemas.
 
-## Listening and review
+## Listening and navigation
 
-1. Analyze an authorized recording, or reopen this browser to restore the last completed analysis.
-2. Open **Harmony and playback**. Use the native recording player to listen to the full track. Section players remain available for bounded section playback.
-3. Select a timed chord button to seek to its approximate start. The **Chord interval** menu provides the same access when short segments are hard to select or the timeline needs horizontal scrolling. Keyboard users can activate the buttons or use the native menu.
-4. Read the original prediction below the timeline. Enter a chord label and choose **Save correction**, or choose **Use prediction** to remove that interval's correction.
-5. Export JSON to retain the original report plus correction metadata. Export PDF includes a separate correction summary.
+1. Analyze audio or reopen the same app URL to restore the last report and audio.
+2. Open **Harmony**. Play/pause, restart, seek and volume work like section players.
+   Space toggles playback, arrows seek five seconds or adjust volume, and M mutes.
+3. Click a timed chord to seek without automatically starting playback. This
+   selects full-recording playback and releases any section boundary. Selecting
+   a section again restores its bounded playback.
+4. Hover or keyboard-focus a chord to see its interval. No chord (`N` in report
+   data) is an empty white rectangle with an accessible name and timing tooltip.
+5. Scroll either chord view horizontally. Use +/− buttons, +/− keys while the
+   timeline is focused, or Ctrl/⌘ + mouse wheel to zoom. Arrow keys on a focused
+   timeline keep their scrolling behavior. Reset restores its readable starting
+   scale and scroll position. Zoom centers on the viewport or mouse pointer.
 
-Clicking a chord positions playback; it does not automatically start audio. The player can continue beyond the selected chord. Selecting a section player applies that section's playback boundary. Using the full-recording controls or selecting a chord releases the section boundary.
+Chord widths remain proportional to duration. The default scale leaves room for
+chord labels; no-chord gaps retain their timing but do not drive that scale.
+Very brief gaps can need zoom. Both views use the same label-to-color mapping.
+**Recurring progression** shows a single cycle with average chord durations;
+its tooltip reports duration per cycle rather than a unique recording interval.
+Empty views show a status message without unused zoom controls.
 
-Chord timing and labels are estimates. Corrections change the displayed timeline label and are marked with an asterisk. They do not change model predictions, recompute the recurring-progression summary, or retrain models. Labels are nonempty free text; this permits user notation beyond the detector's major/minor vocabulary without claiming the detector recognizes it.
+Time signature is the first summary card, before Key. The standalone meter
+section and summary articulation card are removed. Routine explanations are
+shortened; ambiguous/unclear key warnings, unavailable-evidence messages and
+alternative pulse levels remain available.
 
-## Storage and export contract
+## Saved reports and export
 
-The IndexedDB `analysis` store's `last` record contains:
+JSON export retains original report fields and chord labels. It adds no new
+correction metadata. Existing browser records containing `chord_corrections`
+still restore their original report and audio; that legacy field is no longer
+used by the interface. Removing the UI does not proactively erase saved records
+or old exported files. A new analysis replaces the saved pair as before.
 
-```text
-{
-  result: original analysis report,
-  audio: original local File/Blob,
-  chord_corrections: {
-    version: 1,
-    entries: [{
-      run_index, start, dur, predicted_chord,
-      chord, updated_at
-    }]
-  }
-}
-```
-
-`run_index` identifies the original `result.chords` entry. `start`, `dur`, and `predicted_chord` preserve the prediction being corrected. `chord` is the user's label; `updated_at` is the browser's ISO timestamp, not verified authorship. Only entries matching the saved report's original run identity are restored. Missing, unknown-version, malformed, or stale correction entries are ignored; the underlying report and audio can still restore. Starting a new successful analysis clears previous corrections. Failed analysis preserves the existing saved pair.
-
-JSON exports preserve the report's root fields and original `chords`. A separate field contains `user_corrections: { chords: { version: 1, entries: [...] } }`. The in-memory report remains unchanged. The export includes no audio and this pilot does not import JSON; portable playback requires the original recording.
-
-Report/audio/correction writes share a serialized queue so an older correction write cannot complete after a newer analysis write and replace it. Storage failures are visible. An unsaved correction remains in memory and can be exported; reloading can restore the older saved state. There is one saved analysis per browser profile, and browser storage eviction or deletion can remove it. There is no cross-device synchronization.
+Print CSS wraps timelines for page width rather than cropping a zoomed strip.
+Playback and zoom controls are omitted. Printing does not change screen zoom.
 
 ## Verification
 
-`node --test tests/test_frontend.cjs` checks timed seeking, pending selection before audio metadata loads, section-boundary release, interval-menu selection, immutable original predictions, correction restore/reset, stale/corrupt/old correction handling, safe label rendering, root-compatible JSON export, storage failure feedback, new-analysis reset, stale-audio clearing, and the existing section-player/persistence/export workflows.
+`node tests/test_frontend.cjs` covers precise chord endpoints, immutable report
+exports, safe labels, shared colors and white no-chord boxes, tooltip hover/focus,
+zoom anchors and bounds, full-recording/section switching, playback shortcuts,
+current-recording ranges, restoration, upload failures and print preparation.
+Browser follow-up is recorded in [frontend QA](frontend_qa.md).
 
-A local Chromium check used synthetic eight-second WAV audio and a fixture report, without calling the analysis backend. It exercised chord selection and seeking to 2.0 seconds, saving `G7` beside the original `Gmaj`, reload restoration with audio, playback, correction reset, interval-menu access, and timeline-button focus retention. The 390px mobile view had no page-wide horizontal overflow; the timeline scrolls inside its panel. This is not an accessibility conformance audit or a Safari/Firefox codec test.
+The following older chart-rendering notes are historical evidence.
 
 ## Chart rendering regressions
 

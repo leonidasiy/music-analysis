@@ -1,4 +1,7 @@
-# Local reference-report comparison
+# Local reference-report comparison (historical)
+
+Removed from the frontend at the owner’s request on 2026-10-21. The notes below
+record the earlier implementation and its checks; they do not describe current UI.
 
 Implemented 2026-10-21 in the existing analysis interface. After a report is
 displayed, choose a previously exported JSON report under **Reference comparison**.
