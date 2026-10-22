@@ -39,7 +39,8 @@ def prediction_label(label):
     return normalized
 
 
-def score(observations, predictions, *, metric='triads'):
+def score(observations, predictions, *, metric='triads', abstentions_wrong=False):
+    """Optionally count predicted X as wrong, retaining all reference time."""
     from mir_eval import chord
 
     if metric not in ('triads', 'tetrads'):
@@ -56,15 +57,15 @@ def score(observations, predictions, *, metric='triads'):
             ambiguous = [(max(a, c), min(b, d)) for i, (a, b, _) in enumerate(spans)
                          for c, d, _ in spans[i + 1:] if min(b, d) > max(a, c)]
         for _, _, label in spans:
-            label = label if annotation else prediction_label(label)
+            label = label if annotation or (abstentions_wrong and label == 'X') else prediction_label(label)
             chord.encode(label)
-            if label == 'X':
-                raise ValueError('Unknown X labels need an explicit exclusion policy')
+            if annotation and label == 'X':
+                raise ValueError('Unknown reference X labels are not supported')
     overlap = align_intervals(observations, predictions)
     matching_labels = set()
     for cell in overlap['matrix']:
-        agreement = float(getattr(chord, metric)([cell['reference_label']],
-                                                [prediction_label(cell['predicted_label'])])[0])
+        agreement = 0.0 if cell['predicted_label'] == 'X' else float(getattr(chord, metric)(
+            [cell['reference_label']], [prediction_label(cell['predicted_label'])])[0])
         if agreement not in (0.0, 1.0):
             raise ValueError(f'Unscorable reference: {cell["reference_label"]}')
         cell['triad_agreement' if metric == 'triads' else 'tetrad_agreement'] = agreement

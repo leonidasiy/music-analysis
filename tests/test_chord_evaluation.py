@@ -60,6 +60,32 @@ class ChordEvaluationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score(refs, preds, metric='root')
 
+    def test_explicit_abstention_policy_keeps_all_reference_time(self):
+        refs = [dict(time=0, duration=1, value='C:maj'), dict(time=1, duration=1, value='N')]
+        preds = [dict(start=0, dur=.5, chord='C:maj'), dict(start=.5, dur=1.5, chord='X')]
+        with self.assertRaises(ValueError):
+            score(refs, preds)
+        for metric in ('triads', 'tetrads'):
+            result = score(refs, preds, metric=metric, abstentions_wrong=True)
+            self.assertEqual(result['score'], .25)
+            self.assertEqual(result['labeled_seconds'], 2)
+            self.assertEqual(result['excluded_reference_seconds'], 0)
+            self.assertEqual(result['reference_without_prediction_seconds'], 0)
+            self.assertTrue(any(c['predicted_label'] == 'X' for c in result['matrix']))
+            self.assertEqual(score(refs, [dict(start=0, dur=2, chord='X')],
+                                   metric=metric, abstentions_wrong=True)['score'], 0)
+        with self.assertRaises(ValueError):
+            score([dict(time=0, duration=1, value='X')], [], abstentions_wrong=True)
+        with self.assertRaises(ValueError):
+            score(refs, [dict(start=0, dur=2, chord='invalid')], abstentions_wrong=True)
+
+    def test_abstention_overlap_still_counts_wrong(self):
+        refs = [dict(time=0, duration=2, value='C:maj')]
+        preds = [dict(start=0, dur=2, chord='C:maj'), dict(start=1, dur=1, chord='X')]
+        result = score(refs, preds, abstentions_wrong=True)
+        self.assertEqual(result['score'], .5)
+        self.assertEqual(result['ambiguous_prediction_overlap_seconds'], 1)
+
     def test_native_inversions_keep_the_chord_root_and_are_not_penalized(self):
         refs = [dict(time=0, duration=3, value='C:maj')]
         predictions = [dict(start=i, dur=1, chord=label) for i, label in enumerate(

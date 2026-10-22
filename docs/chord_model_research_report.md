@@ -7,8 +7,12 @@
 with `X` (displayed **Unclear**) for unsupported harmony and `N` for the model's
 no-chord prediction. Seventh chords, suspensions, extensions and bass inversions
 are no longer emitted as distinct predictions. The pretrained checkpoint is
-unchanged. The scores below describe the earlier native-label decoder; they
-must not be presented as measured accuracy of the reduced vocabulary.
+unchanged. The historical benchmark sections below describe the earlier native-label decoder;
+they must not be presented as measured accuracy of the reduced vocabulary. The
+[2026-10-22 abstention comparison](chord_abstention_comparison.md) separately
+measures the current reduced decoder: 54.05% performed triad agreement and 7.32%
+unclear time on the same inspected corpus. Five relaxations mostly fill rejected
+time incorrectly, so the existing 0.50 pitch threshold and rules are retained.
 
 ## Preliminary limitation: seventh and extended chords
 
