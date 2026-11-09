@@ -108,6 +108,12 @@ assert.match(context.instRowsEl(lowercaseRows), />Kalimba<\/span>/);
 const fixture = JSON.parse(fs.readFileSync('analysis.json', 'utf8'));
 fixture.global_instruments = [];
 context.fixture = fixture;
+context.directTempoFixture = { ...fixture, tempo_bpm: 119.0476190476, tempo_method: 'beat_this_direct', tempo_model: 'single_final0', tempo_candidates: [] };
+vm.runInContext('render(directTempoFixture)', context);
+assert.match(element('keyfacts').innerHTML, /119\.0<small>BPM/);
+assert.doesNotMatch(element('keyfacts').innerHTML, /119\.047619/);
+assert.match(element('tempoEstimateNote').textContent, /Beat This!/);
+assert.equal(element('tempoEstimateNote').hidden, false);
 context.emptyFixture = { ...fixture, sections: fixture.sections.map(section => ({ ...section, instruments: [] })) };
 vm.runInContext('render(emptyFixture)', context);
 assert.match(element('keyfacts').innerHTML, /Reanalyze/, 'historical presence scores do not imply lead roles');
@@ -128,6 +134,21 @@ assert.doesNotMatch(element('keyfacts').innerHTML, /class="note"/, 'summary card
 assert.match(element('sectionList').innerHTML, /Lead: Piano/, 'section summary shows role prediction rather than top presence scores');
 assert.match(element('sectionList').innerHTML, /Lead: -/, 'explicit abstention never falls back to presence');
 assert.match(element('sectionList').innerHTML, /Marimba, xylophone/, 'presence rows remain available');
+const separateMallets = [{ instrument: 'marimba', score: 0.53 }, { instrument: 'xylophone', score: 0.395 }];
+context.separateMalletFixture = { ...context.leadFixture,
+  global_instruments: separateMallets,
+  family_groups: [{ family: 'Percussion', score: 0.53, instruments: separateMallets }],
+  sections: [{ ...context.leadFixture.sections[0], instruments: separateMallets }],
+};
+vm.runInContext('render(separateMalletFixture)', context);
+for (const target of ['globalInst', 'sectionList']) {
+  const html = element(target).innerHTML;
+  assert.match(html, />Marimba<\/span>/);
+  assert.match(html, />Xylophone<\/span>/);
+  assert.match(html, />0.53<\/span>/);
+  assert.match(html, />0.40<\/span>/);
+  assert.doesNotMatch(html, /Marimba, xylophone/);
+}
 context.vocalLeadFixture = { ...fixture,
   lead_instruments: ['Vocal'],
   global_instruments: [{ instrument: 'Vocal', score: 0.9 }, { instrument: 'Piano', score: 0.5 }],

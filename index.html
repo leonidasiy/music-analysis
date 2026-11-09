@@ -969,7 +969,7 @@ function render(d, file){
   $('keyfacts').innerHTML = `
     <div class="fact"><div class="k">Time signature</div><div class="v">${escapeHtml(d.time_signature || 'Unclear')}</div></div>
     <div class="fact"><div class="k">Key${d.key_status === 'ambiguous' ? ' · ambiguous' : ''}</div><div class="v">${escapeHtml(d.key.key)}</div></div>
-    <div class="fact"><div class="k">Tempo</div><div class="v">${Number.isFinite(d.tempo_bpm) ? d.tempo_bpm+'<small>BPM</small>' : 'Unclear'}</div></div>
+    <div class="fact"><div class="k">Tempo</div><div class="v">${Number.isFinite(d.tempo_bpm) ? d.tempo_bpm.toFixed(1)+'<small>BPM</small>' : 'Unclear'}</div></div>
     <div class="fact"><div class="k">Dynamic range</div><div class="v">${globalDynamicsUnavailable ? 'Unavailable' : `${d.global_dynamics.range_db}<small>dB</small>`}</div></div>
     <div class="fact"><div class="k">Sections</div><div class="v">${d.sections.length}</div></div>
     <div class="fact"><div class="k">Lead instrument</div><div class="v">${escapeHtml(lead)}</div></div>`;
@@ -1060,6 +1060,7 @@ function render(d, file){
   $('keyEstimateNote').hidden = !$('keyEstimateNote').textContent;
   const tempoAlternatives = (d.tempo_candidates || []).filter(candidate => Number.isFinite(candidate.bpm) && candidate.bpm !== d.tempo_bpm);
   $('tempoEstimateNote').textContent = (!Number.isFinite(d.tempo_bpm) ? d.tempo_reason || '' : '')
+    + (d.tempo_method === 'beat_this_direct' ? ' Beat This! direct pulse estimate; ambiguous half/double pulse levels remain possible.' : '')
     + (tempoAlternatives.length ? ' Other pulse levels: '+tempoAlternatives.map(candidate => candidate.bpm+' BPM').join(', ')+'.' : '');
   $('tempoEstimateNote').hidden = !$('tempoEstimateNote').textContent;
 }

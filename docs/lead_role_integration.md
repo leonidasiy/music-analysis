@@ -14,7 +14,8 @@ and remains historical. See the [cutoff review](lead_role_cutoff_review.md).
 
 - Each selected instrument must have raw CLAP cosine similarity **>=0.35** and
   be strictly **<0.02 absolute score points** below the highest candidate. Compare
-  every candidate directly to the top, retaining at most three. Cutoff equality
+  every candidate directly to the top, retaining at most **two** (owner's
+  superseding maximum-two policy, applied 2026-11-09). Cutoff equality
   qualifies; gap equality does not. Empty selections display **-**.
 - Presence supplies candidate identities only. Role scores are not boosted by
   presence, loudness, coverage or weak competing candidates, and are not
@@ -38,6 +39,13 @@ and remains historical. See the [cutoff review](lead_role_cutoff_review.md).
   remains separate. No family, articulation or chord policy changes here.
 
 ## Verification
+
+The 9-November maximum-two correction is output-policy compliance, not a new
+acoustic model or an accuracy gain. Six focused tests and complete reports from
+sixteen current full-app executions verify the selector, report metadata and
+section/global limits. Earlier accuracy results below retain their original
+three-name/cutoff scopes unless explicitly stated; they are not evidence of the
+current capped policy's generalization.
 
 The [frozen integration protocol](../output/lead-role-integration-2026-10-21/protocol-v2.json)
 fixes the current sources and all 45 distinct audio inputs before inference:

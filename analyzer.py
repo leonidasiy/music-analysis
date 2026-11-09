@@ -13,6 +13,7 @@ import librosa, numpy as np
 import scipy.signal as ss
 from model_assets import ASSETS, checkpoint, clap_snapshot
 from chord_model import predict_chords
+from tempo_model import predict_tempo
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(APP_DIR, "beats"))
@@ -57,7 +58,7 @@ _TECHNIQUE_NAMES = {"Pizzicato", "Strum", "Tapping (guitar technique)", "Fret sl
 _FAMILY_OF = {
     "Guitar": {"Acoustic guitar", "Electric guitar", "Bass guitar"},
     "Drum kit": {"Snare drum", "Bass drum", "Cymbal", "Hi-hat", "Timpani"},
-    "Mallet percussion": {"Marimba, xylophone", "Glockenspiel", "Vibraphone"},
+    "Mallet percussion": {"marimba", "xylophone", "Glockenspiel", "Vibraphone"},
     "Cello": set(),  # specific already
 }
 _TECH_DISPLAY = {"Pizzicato": "pizzicato", "Strum": "strumming",
@@ -128,7 +129,8 @@ def _instrument_whitelist():
             names.add(_w["name"].lower())
             if _w.get("desc_prompt"):
                 names.add(_w["desc_prompt"].lower())
-        names -= {"beatboxing", "a capella",
+        # AudioSet's combined class is source evidence; CLAP names each instrument.
+        names -= {"marimba, xylophone", "beatboxing", "a capella",
                   "bass (instrument role)", "musical ensemble"}
         names.update(_vocal_aliases())
         _INSTRUMENT_WHITELIST = names
@@ -407,7 +409,7 @@ def _select_leads(rows):
     scores.sort(key=lambda pair: -pair[1])
     if not scores:
         return []
-    return [row["instrument"] for row, value in scores[:3]
+    return [row["instrument"] for row, value in scores[:2]
             if value >= _LEAD_THRESHOLD and scores[0][1] - value < _LEAD_GAP]
 
 
@@ -580,7 +582,7 @@ _AUDIOSET_FAMILY = {
 # Acoustic uncertainty groups are separate from report families (e.g. celesta rings
 # like mallet percussion but is played through a keyboard).
 _FAMILY_GROUP = {
-    "struck-resonant": {"glockenspiel", "marimba, xylophone", "marimba", "xylophone",
+    "struck-resonant": {"glockenspiel", "marimba", "xylophone",
                         "vibraphone", "gong", "bell", "chime", "tubular bells",
                         "singing bowl", "celesta", "crotales", "yangqin",
                         "bianzhong bell", "chime bell",
@@ -714,6 +716,7 @@ def _ensemble_instruments(wav16, wav32, wav48, *, diagnostics=None, window_score
         "mandolin": "plucked", "banjo": "plucked", "ukulele": "plucked",
         "guzheng": "plucked", "zither": "plucked", "harp": "plucked",
         "violin": "bowed", "cello": "bowed", "erhu": "bowed",
+        "marimba": "struck", "xylophone": "struck",
     }
     # world-vocab families map onto the corroboration families (their family names
     # differ slightly: struck-resonant→struck, breathy-wind→wind, etc.)
@@ -1096,6 +1099,7 @@ def _estimate_key(y, sr, *, raw_chroma=None):
 
 
 def _estimate_tempo(y, sr, *, onset=None):
+    """Legacy DSP baseline retained for explicit comparison/rollback, not the default."""
     if not np.any(np.diff(y)):
         onset = np.zeros(1)
         events = []
@@ -1153,6 +1157,9 @@ def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
     wav32 = librosa.resample(audio, orig_sr=native_sr, target_sr=32000)
     wav48 = librosa.resample(audio, orig_sr=native_sr, target_sr=48000)
     chord_audio = audio
+    # The pinned direct backbone receives the original decoded mono waveform,
+    # not resampled DSP features, filenames, reference BPM or a DSP fallback.
+    tempo_estimate = predict_tempo(audio, native_sr)
     del audio
     dur = len(wav22) / sr22
     digital_silence = not np.any(wav22)
@@ -1208,7 +1215,7 @@ def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
         y=wav22, sr=sr22, n_fft=2048, hop_length=512, fmax=.5 * sr22)))
     onsets = tuple(librosa.onset.onset_strength(S=logmel, sr=sr22, hop_length=512, aggregate=reduce)
                    for reduce in (np.mean, np.median))
-    tempo_estimate = _estimate_tempo(wav22, sr22, onset=onsets[0])
+    # Mean/median onsets remain meter evidence; they no longer select scalar BPM.
     time_signature = _estimate_time_signature(wav22, sr22, onsets=onsets, rms=rms)
 
     # instruments: BEATs + EfficientAT ensemble globally and per section
@@ -1330,7 +1337,7 @@ def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
         "lead_instruments": _select_leads(lead_scores),
         "lead_scores": lead_scores,
         "lead_analysis": {"method": "CLAP melody/solo role", "score_type": "cosine_similarity",
-                          "threshold": float(_LEAD_THRESHOLD), "gap": float(_LEAD_GAP), "max_leads": 3},
+                          "threshold": float(_LEAD_THRESHOLD), "gap": float(_LEAD_GAP), "max_leads": 2},
         **({"instrument_analysis": {"status": "unavailable", "reason": "digital_silence"}}
            if instrument_silence else {}),
         "models_used": {
@@ -1341,7 +1348,8 @@ def analyze(path, *, max_duration_s=None, instrument_diagnostics=None):
             "lead_instruments": ("Not run: digital silence" if instrument_silence else
                                  "LAION CLAP (clap-htsat-unfused, melody/solo role prompts)"),
             "chords": ("Not run: digital silence" if digital_silence else
-                       "Consonance-ACE pretrained decomposed Conformer (major/minor reduction; X=unclear, N=no chord)"),
+                       getattr(runs, "backend_description",
+                               "Consonance-ACE pretrained decomposed Conformer (major/minor reduction; X=unclear, N=no chord)")),
             "dynamics/techniques/key/sections/meter": "librosa DSP (RMS, chroma-CQT+Krumhansl, HPSS, onset novelty and beat accents)"
         }
     }

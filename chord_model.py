@@ -9,6 +9,8 @@ licenses/consonance-ACE-LICENSE. Paper: Poltronieri, Serra, and Rocamora,
 from __future__ import annotations
 
 import math
+import os
+import warnings
 
 import librosa
 import numpy as np
@@ -269,6 +271,37 @@ def _merge_identical(intervals: np.ndarray, labels: list[str]) -> tuple[np.ndarr
     return np.asarray(merged_intervals, dtype=float), merged_labels
 
 
+_DEFAULT_BACKEND_DESCRIPTION = (
+    "Consonance-ACE pretrained decomposed Conformer (major/minor reduction; X=unclear, N=no chord)"
+)
+class _FallbackEvents(list):
+    """Preserve the actual fallback provider and mark the failed BTC request."""
+
+    def __init__(self, events):
+        super().__init__(events)
+        actual = getattr(events, "backend_description", _DEFAULT_BACKEND_DESCRIPTION)
+        self.backend_description = actual + " (fallback: requested BTC-CL unavailable)"
+
+
+def _select_chord_backend(audio):
+    """Return (optional BTC events, fallback-needed) with call-local state."""
+    if os.environ.get("MUSIC_CHORD_BACKEND") != "btc":
+        return None, False
+    if os.environ.get("MUSIC_PRIVATE_CHORD_ACK") != "research-only-noncommercial":
+        warnings.warn("BTC private noncommercial acknowledgement missing; using existing chords.",
+                      RuntimeWarning, stacklevel=2)
+        return None, True
+    try:
+        from btc_chord_model import predict_chords as predict_btc
+        return predict_btc(audio), False
+    except Exception as exc:
+        # No file paths or exception messages leak into the report. The process
+        # lifetime remains bounded by the application's existing worker timeout.
+        warnings.warn(f"BTC unavailable ({type(exc).__name__}); using existing chords.",
+                      RuntimeWarning, stacklevel=2)
+        return None, True
+
+
 def predict_chords(wav22: np.ndarray | torch.Tensor) -> list[dict[str, float | str]]:
     """Recognize chords in mono 22,050 Hz audio and clip intervals to its duration."""
     if isinstance(wav22, torch.Tensor):
@@ -285,6 +318,10 @@ def predict_chords(wav22: np.ndarray | torch.Tensor) -> list[dict[str, float | s
     duration = len(audio) / SAMPLE_RATE
     if not np.any(audio):
         return [{"chord": "N", "start": 0.0, "dur": duration}]
+
+    btc, btc_failed = _select_chord_backend(audio)
+    if btc is not None:
+        return btc
 
     model = _load_model()
     intervals: list[np.ndarray] = []
@@ -308,7 +345,7 @@ def predict_chords(wav22: np.ndarray | torch.Tensor) -> list[dict[str, float | s
             labels.extend(segment_labels)
 
     if not intervals:
-        return []
+        return _FallbackEvents([]) if btc_failed else []
 
     merged_intervals, merged_labels = _remove_short_chords(np.vstack(intervals), labels)
     merged_intervals, merged_labels = _merge_identical(merged_intervals, merged_labels)
@@ -318,4 +355,16 @@ def predict_chords(wav22: np.ndarray | torch.Tensor) -> list[dict[str, float | s
         end = min(duration, float(end))
         if end > start:
             result.append({"chord": label, "start": start, "dur": end - start})
+    import os
+    if (os.environ.get('MUSIC_PRIVATE_CHORD_HYBRID') == '1'
+            and os.environ.get('MUSIC_PRIVATE_CHORD_ACK') == 'research-only-noncommercial'):
+        try:
+            from private_chord_hybrid import maybe_refine_chords
+        except ImportError:
+            import warnings
+            warnings.warn('Private chord refinement unavailable; using baseline.', RuntimeWarning, stacklevel=2)
+        else:
+            result = maybe_refine_chords(audio, result)
+    if btc_failed:
+        return _FallbackEvents(result)
     return result

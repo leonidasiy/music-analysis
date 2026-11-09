@@ -14,6 +14,13 @@
     "url": "https://raw.githubusercontent.com/andreamust/consonance-ACE/d17633aea4e68e616e735d09df97b97ae3428e71/ACE/checkpoints/conformer_decomposed_smooth.ckpt",
     "sha256": "6ab1a314366fefb3d09e351ae7cb7f826a9e0718e94e7ff164df844ba7bcd954"
   },
+  "beat_this": {
+    "path": "tempo_weights/single_final0.ckpt",
+    "url": "https://huggingface.co/oulianov/beat_this/resolve/fea475438eb3b8e509c7661a44f1ca97ffbe9829/single_final0.ckpt",
+    "sha256": "38b96e499575734e71f66fa27538ecc5a24f057bdd67e5228b4efff219ac95dc",
+    "publisher_url": "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_final0.ckpt",
+    "mirror_revision": "fea475438eb3b8e509c7661a44f1ca97ffbe9829"
+  },
   "clap": {
     "repo_id": "laion/clap-htsat-unfused",
     "revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",

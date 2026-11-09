@@ -23,9 +23,9 @@ class LeadInstrumentTests(unittest.TestCase):
         self.assertEqual(analyzer._select_leads(self.rows(.80, .780001)), ['0', '1'])
         self.assertEqual(analyzer._select_leads(self.rows(.36, .349)), ['0'])
 
-    def test_compare_every_candidate_to_top_and_cap_at_three(self):
+    def test_compare_every_candidate_to_top_and_cap_at_two(self):
         self.assertEqual(analyzer._select_leads(self.rows(.40, .385, .37)), ['0', '1'])
-        self.assertEqual(analyzer._select_leads(self.rows(.40, .40, .40, .40)), ['0', '1', '2'])
+        self.assertEqual(analyzer._select_leads(self.rows(.40, .40, .40, .40)), ['0', '1'])
         for value in (float('nan'), float('inf'), -float('inf')):
             with self.assertRaisesRegex(ValueError, 'finite'):
                 analyzer._select_leads(self.rows(value))

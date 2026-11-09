@@ -19,11 +19,12 @@ class InstrumentFusionTests(unittest.TestCase):
     def test_clap_keeps_the_best_canonical_description_after_the_existing_transform(self):
         labels = ['a recording of piano', 'a recording of struck keyboard strings',
                   'a recording of a flute']
-        vocabulary = [dict(name='piano', desc_prompt='struck keyboard strings')]
+        vocabulary = [dict(name='piano', desc_prompt='struck keyboard strings', family='struck-resonant')]
         embeddings = torch.tensor([[.8, .6], [.3, math.sqrt(.91)], [.7, math.sqrt(.51)]])
         processor = lambda **kwargs: {'input': torch.zeros(1)}
         audio_model = lambda **kwargs: SimpleNamespace(audio_embeds=torch.tensor([[1., 0.]]))
         with patch.object(analyzer, '_device', return_value=torch.device('cpu')), \
+             patch.object(analyzer, '_FAMILY_OF_NAME', None), \
              patch.object(analyzer, '_clap_labels', return_value=labels), \
              patch.object(analyzer, '_load_world_instruments', return_value=vocabulary), \
              patch.object(analyzer, '_clap_text_embeddings', return_value=embeddings):
@@ -68,6 +69,60 @@ class InstrumentFusionTests(unittest.TestCase):
             rows, _, _, _ = analyzer._ensemble_instruments([], [], [])
         self.assertEqual([row['instrument'] for row in rows], ['kalimba', 'koto'])
         self.assertEqual(rows[0]['score'], .7)
+
+    def test_marimba_and_xylophone_use_their_own_evidence(self):
+        for names, coverage in [(['marimba', 'xylophone'], [1., .8]),
+                                (['xylophone', 'marimba'], [.8, 1.]),
+                                (['marimba', 'xylophone'], [1., 0.]),
+                                ([], [])]:
+            raw = [dict(instrument=name, score=score) for name, score in zip(names, [.8, .6])]
+            diagnostics = {}
+            with self.subTest(names=names, coverage=coverage), \
+                 patch.object(analyzer, '_load_beats'), patch.object(analyzer, '_load_efficientat'), \
+                 patch.object(analyzer, '_load_clap'), \
+                 patch.object(analyzer, '_beats_scores', return_value=([(.95, '/m/0dwsp')], {'/m/0dwsp': 1.})), \
+                 patch.object(analyzer, '_eff_scores', return_value=([(.85, 'Marimba, xylophone'), (.7, 'Mallet percussion')], {})), \
+                 patch.object(analyzer, '_clap_scores', return_value=(raw, raw, dict(zip(names, coverage)))):
+                rows, _, _, uncertainty = analyzer._ensemble_instruments([], [], [], diagnostics=diagnostics)
+                scores = {row['instrument']: row['score'] for row in rows}
+                self.assertNotIn('Marimba, xylophone', scores)
+                if names:
+                    self.assertNotIn('Mallet percussion', scores)
+                    self.assertEqual(scores[names[0]], .53)
+                    self.assertEqual(rows[0]['coverage'], coverage[0])
+                    if coverage[1]:
+                        self.assertEqual(scores[names[1]], .395)
+                        self.assertEqual(rows[1]['coverage'], coverage[1])
+                    else:
+                        self.assertNotIn(names[1], scores)
+                else:
+                    self.assertEqual(set(scores), {'Mallet percussion'})
+                self.assertEqual(diagnostics['beats'][0]['instrument'], 'Marimba, xylophone')
+                self.assertEqual(diagnostics['efficientat'][0]['score'], .85)
+                self.assertFalse(any(candidate['instrument'] == 'marimba, xylophone'
+                                     for family in uncertainty for candidate in family['candidates']))
+
+    def test_report_keeps_marimba_and_xylophone_separate(self):
+        raw = [dict(instrument='marimba', score=.8), dict(instrument='xylophone', score=.6)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'tone.wav'
+            wave = (.1 * np.sin(2 * np.pi * 220 * np.arange(3 * 22050) / 22050)).astype(np.float32)
+            wavfile.write(path, 22050, wave)
+            with patch.object(analyzer, '_load_beats'), patch.object(analyzer, '_load_efficientat'), \
+                 patch.object(analyzer, '_load_clap'), \
+                 patch.object(analyzer, '_beats_scores', return_value=([(.95, '/m/0dwsp')], {'/m/0dwsp': 1.})), \
+                 patch.object(analyzer, '_eff_scores', return_value=([], {})), \
+                 patch.object(analyzer, '_clap_scores', return_value=(raw, raw, {'marimba': 1., 'xylophone': .8})):
+                report = analyzer.analyze(str(path))
+        expected = {'marimba': .53, 'xylophone': .395}
+        self.assertEqual({r['instrument']: r['score'] for r in report['global_instruments']}, expected)
+        self.assertTrue(report['sections'])
+        for section in report['sections']:
+            self.assertEqual({r['instrument']: r['score'] for r in section['instruments']}, expected)
+        self.assertEqual(len(report['family_groups']), 1)
+        family = report['family_groups'][0]
+        self.assertEqual(family['family'], 'Percussion')
+        self.assertEqual({r['instrument']: r['score'] for r in family['instruments']}, expected)
 
 
 if __name__ == '__main__':

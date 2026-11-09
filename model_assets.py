@@ -56,7 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true", help="Fetch missing pinned assets; otherwise verify offline")
     args = parser.parse_args()
-    for name in ("beats", "efficientat", "consonance"):
+    for name in ("beats", "efficientat", "consonance", "beat_this"):
         checkpoint(name, download=args.download)
         print(f"{name}: verified {ASSETS[name]['sha256']}")
     clap_snapshot(download=args.download)

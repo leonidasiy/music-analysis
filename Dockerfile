@@ -17,7 +17,7 @@ RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.or
 
 RUN useradd --create-home --uid 1000 app && chown app:app /app
 USER app
-COPY --chown=app:app server.py analyzer.py chord_model.py generate_analysis.py model_assets.py model_assets.json index.html audioset_ontology.json world_instruments.json ./
+COPY --chown=app:app server.py analyzer.py chord_model.py tempo_model.py generate_analysis.py model_assets.py model_assets.json index.html audioset_ontology.json world_instruments.json ./
 COPY --chown=app:app licenses/ ./licenses/
 COPY --chown=app:app beats/ ./beats/
 COPY --chown=app:app efficientat_repo/models/ ./efficientat_repo/models/
@@ -27,7 +27,7 @@ COPY --chown=app:app efficientat_repo/LICENSE ./efficientat_repo/LICENSE
 
 RUN python model_assets.py --download
 # Download and check all models during the build, before accepting uploads.
-RUN python -c 'from analyzer import _load_beats, _load_efficientat, _load_clap; from chord_model import _load_model; _load_beats(); _load_efficientat(); _load_clap(); _load_model()'
+RUN python -c 'from analyzer import _load_beats, _load_efficientat, _load_clap; from chord_model import _load_model; from tempo_model import _load_model as _load_tempo; _load_beats(); _load_efficientat(); _load_clap(); _load_model(); _load_tempo()'
 RUN python -c 'from server import app; assert app.test_client().get("/").status_code == 200'
 
 # One process shares the existing model lock; threads keep busy responses available.

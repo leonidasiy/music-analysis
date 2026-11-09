@@ -5,9 +5,13 @@
 !server.py
 !analyzer.py
 !chord_model.py
+!tempo_model.py
 !licenses/
 licenses/*
 !licenses/consonance-ACE-LICENSE
+!licenses/beat-this-LICENSE
+!licenses/einops-LICENSE
+!licenses/rotary-embedding-torch-LICENSE
 !model_assets.py
 !model_assets.json
 !generate_analysis.py
