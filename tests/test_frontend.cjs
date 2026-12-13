@@ -748,6 +748,92 @@ async function run() {
   }
 
   {
+    const follow = createFrontend();
+    follow.context.report = {...fixture, duration_s:8, sections:[], chords:[
+      {chord:'C:maj',start:0,dur:1.25}, {chord:null,start:1.25,dur:.75},
+      {chord:'X',start:2,dur:2}, {chord:'N',start:4,dur:4},
+    ]};
+    follow.context.audioFile = new File(['audio'], 'follow.wav');
+    const harmony = follow.element('harmonyPlayer');
+    harmony.id = 'harmonyPlayer'; harmony.dataset = {};
+    harmony.querySelector = selector => follow.element('harmony:'+selector);
+    const viewport = follow.element('timedChordTrackViewport');
+    viewport.clientLeft = 1;
+    const buttons = [0, 2, 3].map((index, position) => {
+      const button = follow.element('chord-'+index);
+      button.dataset = {chordIndex:String(index)};
+      button.removeAttribute = name => {delete button.attributes[name];};
+      button.setAttribute('aria-pressed', 'false');
+      button.getBoundingClientRect = () => ({left:40+900*position-viewport.scrollLeft,
+        right:200+900*position-viewport.scrollLeft});
+      return button;
+    });
+    follow.context.document.querySelectorAll = selector => selector === '.section-player' ? [harmony]
+      : selector === '#timedChordTrack [data-chord-index]' ? buttons : [];
+    vm.runInContext('render(report, audioFile)', follow.context);
+    const audio = follow.element('sectionAudio');
+    audio.duration = 8; audio.readyState = 1;
+    follow.events.get('sectionAudio:loadedmetadata')();
+    const marked = () => buttons.filter(button => button.attributes['aria-current'] === 'true').map(button => Number(button.dataset.chordIndex));
+    assert.deepEqual(marked(), [], 'loading audio does not mark a chord before a player is selected');
+    await follow.events.get('harmony:.section-play:click')();
+    assert.deepEqual(marked(), [0], 'main playback highlights its first chord');
+    audio.currentTime = 1.25;
+    follow.events.get('sectionAudio:timeupdate')();
+    assert.deepEqual(marked(), [], 'exact interval end and invalid chord gaps clear the highlight');
+    audio.currentTime = 2;
+    follow.context.animatePlayback();
+    assert.deepEqual(marked(), [2], 'animation follows the next interval at its exact start, using original indices');
+    assert.ok(viewport.scrollLeft > 0, 'offscreen current chord scrolls horizontally into view');
+    const bounds = buttons[1].getBoundingClientRect();
+    assert.ok(bounds.left >= 21 && bounds.right <= 621, 'current chord fits within the viewport');
+    assert.equal(vm.runInContext('selectedChord', follow.context), null, 'following playback never selects a loop');
+    assert.ok(buttons.every(button => button.attributes['aria-pressed'] === 'false'), 'loop selection remains separate from current playback');
+    const pan = viewport.scrollLeft;
+    follow.context.playbackTick();
+    assert.equal(viewport.scrollLeft, pan, 'same chord does not repeatedly scroll the timeline');
+    await follow.context.playSection(-1);
+    follow.events.get('sectionAudio:pause')();
+    assert.deepEqual(marked(), [2], 'pause retains the chord at the current position');
+    follow.events.get('harmony:.section-seek:input')({target:{value:'0.5'}});
+    assert.deepEqual(marked(), [0], 'paused backward seeking updates the highlight');
+    assert.ok(buttons[0].getBoundingClientRect().left >= 21, 'backward seeking scrolls the chord back into view');
+    follow.events.get('harmony:.section-seek:input')({target:{value:'5'}});
+    assert.deepEqual(marked(), [3], 'explicit no-chord interval can be current');
+    follow.events.get('harmony:.section-restart:click')();
+    assert.deepEqual(marked(), [0], 'restart immediately highlights the first chord');
+    follow.context.selectChord(2);
+    assert.deepEqual(marked(), [2], 'selected looping chord is also current');
+    await follow.context.playSection('chord:2');
+    audio.currentTime = 4.01;
+    follow.context.playbackTick();
+    assert.equal(audio.currentTime, 2, 'following preserves loop bounds');
+    assert.deepEqual(marked(), [2], 'loop wrap never marks the next chord');
+    follow.events.get('harmonyFullRecording:click')();
+    audio.currentTime = 4;
+    follow.context.playbackTick();
+    assert.deepEqual(marked(), [3], 'released loop follows full recording again');
+    audio.currentTime = 8; audio.ended = true;
+    follow.events.get('sectionAudio:ended')();
+    assert.deepEqual(marked(), [], 'recording end clears the highlight');
+    audio.ended = false;
+    await follow.context.playSection(-1);
+    assert.deepEqual(marked(), [0], 'replay restores the highlight');
+    audio.error = new Error('decode failed');
+    follow.events.get('sectionAudio:error')();
+    assert.deepEqual(marked(), [], 'audio failure clears the current chord');
+    audio.error = null;
+    follow.context.updatePlayers();
+    follow.context.setAudioFile(new File(['replacement'], 'next.wav'));
+    assert.deepEqual(marked(), [], 'replacing the audio clears the previous highlight');
+    follow.context.report = {...follow.context.report, chords:[]};
+    vm.runInContext('render(report, audioFile)', follow.context);
+    audio.readyState = 1;
+    await follow.context.playSection(-1);
+    assert.deepEqual(marked(), [], 'reports without timed chords still play normally');
+  }
+
+  {
     const loop = createFrontend();
     loop.context.report = {...fixture, duration_s:8, sections:[{...fixture.sections[0],start:0,end:8}], chords:[
       {chord:'C:maj',start:0,dur:1.25}, {chord:'X',start:1.25,dur:2.75}, {chord:'N',start:4,dur:4},
