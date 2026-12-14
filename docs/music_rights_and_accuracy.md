@@ -43,15 +43,15 @@ assessment before release.
 
 ## Corpus admission findings
 
-Current follow-up: [40 further individually CC BY 4.0 OpenMIC recordings](quality_followup.md)
+Current follow-up: [40 further individually CC BY 4.0 OpenMIC recordings](../research/docs/quality_followup.md)
 were admitted with the same source/rights evidence and fresh-artist/audio checks.
 The total is now 100 inspected OpenMIC recordings; the initial 60-case baseline
 below remains preserved. This extends the diagnostic, not release clearance.
 
 | Source | Established evidence | Disposition |
 | --- | --- | --- |
-| OpenMIC-2018 | The creators' [acknowledgement](https://github.com/cosmir/openmic-2018/blob/master/acknowledgement.md) explicitly states a Spotify AB CC BY 4.0 dataset grant. This is stronger evidence than the companion code's MIT license. The [release layout](https://github.com/cosmir/openmic-2018#download-the-dataset) includes a separate license file and per-recording license metadata. | Original release license and CSVs inspected: 933/20,000 individual metadata rows point to CC BY 4.0; other underlying terms vary. See [inspection](openmic_release_inspection.md). Sixty individually CC BY 4.0 recordings now have a verified, artist-disjoint local instrument diagnostic. Unknown, disputed and duplicate label groups are excluded; full predictions/provenance are retained. See [instrument baseline](openmic_baseline.md). |
-| GuitarSet v1.1.0 | The original [record API](https://zenodo.org/api/records/3371780) explicitly declares `cc-by-4.0` for the dataset containing microphone audio and JAMS. Its exact response is retained in `benchmarks/evidence/guitarset-zenodo-3371780.json`. Both original ZIPs match publisher MD5 checks and are pinned by SHA-256. | Thirty-six microphone recordings admitted across the initial diagnostic and [expanded DSP comparison](dsp_quality.md) under that grant; original JAMS and errata retained. See [the baseline](guitarset_baseline.md). This does not establish audience-wide accuracy or clear every third-party right for publication. |
+| OpenMIC-2018 | The creators' [acknowledgement](https://github.com/cosmir/openmic-2018/blob/master/acknowledgement.md) explicitly states a Spotify AB CC BY 4.0 dataset grant. This is stronger evidence than the companion code's MIT license. The [release layout](https://github.com/cosmir/openmic-2018#download-the-dataset) includes a separate license file and per-recording license metadata. | Original release license and CSVs inspected: 933/20,000 individual metadata rows point to CC BY 4.0; other underlying terms vary. See [inspection](../research/docs/openmic_release_inspection.md). Sixty individually CC BY 4.0 recordings now have a verified, artist-disjoint local instrument diagnostic. Unknown, disputed and duplicate label groups are excluded; full predictions/provenance are retained. See [instrument baseline](../research/docs/openmic_baseline.md). |
+| GuitarSet v1.1.0 | The original [record API](https://zenodo.org/api/records/3371780) explicitly declares `cc-by-4.0` for the dataset containing microphone audio and JAMS. Its exact response is retained in `research/benchmarks/evidence/guitarset-zenodo-3371780.json`. Both original ZIPs match publisher MD5 checks and are pinned by SHA-256. | Thirty-six microphone recordings admitted across the initial diagnostic and [expanded DSP comparison](../research/docs/dsp_quality.md) under that grant; original JAMS and errata retained. See [the baseline](../research/docs/guitarset_baseline.md). This does not establish audience-wide accuracy or clear every third-party right for publication. |
 | Freesound Loop Dataset | The [release](https://zenodo.org/records/3967852) has per-audio terms and separate human/algorithm annotations; the [publisher's current page](https://mtg.github.io/mtg-toolbox/sample-packs/freesound-loop-dataset/) identifies CC BY-NC 4.0. | Pending resolution of annotation terms and selected audio terms for the intended use. Do not substitute an algorithm's output for human reference labels. |
 | Slakh2100 | The [creators](https://www.slakh.com/) identify CC BY 4.0. Audio is synthesized from MIDI. | Eligible candidate for a separate synthetic diagnostic after artifact review; cannot establish real-recording accuracy. |
 | GiantSteps / Beatport previews | [Creator repository](https://github.com/GiantSteps/giantsteps-tempo-dataset) provides a preview downloader; that is not an audio reuse grant. | Excluded from this licensed-material corpus unless an applicable grant is evidenced. |
@@ -61,17 +61,17 @@ The original GuitarSet v1.1.0 metadata, annotation ZIP and microphone ZIP were
 acquired and inspected. The record explicitly declares CC BY 4.0; this conclusion
 uses the original dataset grant rather than the paper, code or a mirror. The
 selected recordings, original annotations, source hashes, credits, errata and
-split assignments are fixed in [the pilot manifest](../benchmarks/guitarset-pilot.json).
+split assignments are fixed in [the pilot manifest](../research/benchmarks/guitarset-pilot.json).
 Media and full prediction archives stay in ignored local storage. OpenMIC's
 original record API also confirms its dataset CC BY 4.0 grant. Its original
 license, metadata and label CSVs were subsequently inspected; [findings and file
-hashes](openmic_release_inspection.md) confirm mixed audio licenses and partial
-labels. The subsequent [instrument baseline](openmic_baseline.md) verifies the complete archive and admits sixty individually CC BY 4.0 recordings, preserving original partition, license and annotation evidence. No rights holder was contacted and no paid material or cloud computation was used.
+hashes](../research/docs/openmic_release_inspection.md) confirm mixed audio licenses and partial
+labels. The subsequent [instrument baseline](../research/docs/openmic_baseline.md) verifies the complete archive and admits sixty individually CC BY 4.0 recordings, preserving original partition, license and annotation evidence. No rights holder was contacted and no paid material or cloud computation was used.
 
 ## Accuracy findings and the next evaluation
 
-The synthetic evidence below is now supplemented by the [initial acoustic baseline](guitarset_baseline.md),
-[expanded DSP comparisons](dsp_quality.md) and a [60-recording instrument diagnostic](openmic_baseline.md).
+The synthetic evidence below is now supplemented by the [initial acoustic baseline](../research/docs/guitarset_baseline.md),
+[expanded DSP comparisons](../research/docs/dsp_quality.md) and a [60-recording instrument diagnostic](../research/docs/openmic_baseline.md).
 None establishes general music accuracy. The existing A2 synthetic archive was inspected and rescored without
 model calls:
 
@@ -163,5 +163,5 @@ grant or obtain clarification from the rights holder. A grant is not a general
 compliance certification.
 
 Verification for the subsequent acquisition/evaluation is recorded in
-[the baseline report](guitarset_baseline.md). The earlier copy-only review passed
+[the baseline report](../research/docs/guitarset_baseline.md). The earlier copy-only review passed
 frontend checks and synthetic archive rescoring; those were not real-music evidence.

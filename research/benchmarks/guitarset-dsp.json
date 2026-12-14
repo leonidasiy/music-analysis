@@ -1,0 +1,786 @@
+{
+  "created_at": "2026-10-20T12:18:30.764520+00:00",
+  "selection": "Existing 12 development; for each performer choose alphabetically first unused lead sheet in rotating styles [BN,Funk,Jazz,Rock,SS], i and i+2. Exclude every previously inspected lead sheet across performers and documented errata. Both comp/solo. Fixed before new predictions. Shared progression families remain; not independent compositions or pretrained held-out.",
+  "attribution": "GuitarSet v1.1.0 \u2014 Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye, Juan P. Bello; GuitarSet: A Dataset for Guitar Transcription, ISMIR 2018; https://doi.org/10.5281/zenodo.3371780",
+  "license": "CC BY 4.0; https://creativecommons.org/licenses/by/4.0/ ; original dataset grant: https://zenodo.org/api/records/3371780",
+  "archives": [
+    {
+      "path": "../../output/guitarset/source/annotation.zip",
+      "sha256": "8daa02e6417ccca1685feb44b135e95928ad7037e5032ecb326b5791856fda99",
+      "url": "https://zenodo.org/api/records/3371780/files/annotation.zip/content",
+      "publisher_checksum": "md5:b39b78e63d3446f2e54ddb7a54df9b10",
+      "members": [
+        {
+          "name": "00_BN1-129-Eb_comp.jams",
+          "path": "../../output/dsp-quality/00_BN1-129-Eb_comp.jams",
+          "sha256": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007"
+        },
+        {
+          "name": "00_BN1-129-Eb_solo.jams",
+          "path": "../../output/dsp-quality/00_BN1-129-Eb_solo.jams",
+          "sha256": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54"
+        },
+        {
+          "name": "01_Funk2-108-Eb_comp.jams",
+          "path": "../../output/dsp-quality/01_Funk2-108-Eb_comp.jams",
+          "sha256": "ac85247c29ac36886bcbdccc89ce9b9755bb3a7320d94357abcb938d52b4212a"
+        },
+        {
+          "name": "01_Funk2-108-Eb_solo.jams",
+          "path": "../../output/dsp-quality/01_Funk2-108-Eb_solo.jams",
+          "sha256": "ffbe0788a56d3e6f8313ecca90ddd6508aa4b80c9031b119e412f779d7e04048"
+        },
+        {
+          "name": "02_Jazz3-150-C_comp.jams",
+          "path": "../../output/dsp-quality/02_Jazz3-150-C_comp.jams",
+          "sha256": "9bee8b7b8233df84e1dfbc5f042eb0769f463c36a60a5234d10036ccb5e13e53"
+        },
+        {
+          "name": "02_Jazz3-150-C_solo.jams",
+          "path": "../../output/dsp-quality/02_Jazz3-150-C_solo.jams",
+          "sha256": "69f7c7f6ac506359d6eb21858ad34ce209091501c5447f933db31dba08294e7e"
+        },
+        {
+          "name": "03_Rock1-130-A_comp.jams",
+          "path": "../../output/dsp-quality/03_Rock1-130-A_comp.jams",
+          "sha256": "502ab4f7788bad71bafe9572ba185e698b3cf82576be105acd6d4112b711f1fa"
+        },
+        {
+          "name": "03_Rock1-130-A_solo.jams",
+          "path": "../../output/dsp-quality/03_Rock1-130-A_solo.jams",
+          "sha256": "0b297ab7bfa569c6614f5bcb6710662c0c48b0cd42e3fe57c067be61f087c4db"
+        },
+        {
+          "name": "04_SS2-88-F_comp.jams",
+          "path": "../../output/dsp-quality/04_SS2-88-F_comp.jams",
+          "sha256": "5228c2f884bf4c55c58579d9a26c0bdcfb99b948038eae203f83e040b0457cd2"
+        },
+        {
+          "name": "04_SS2-88-F_solo.jams",
+          "path": "../../output/dsp-quality/04_SS2-88-F_solo.jams",
+          "sha256": "660509244a144c5aa2e581dc3108779884c56f323f49262fe9b363761503f4f8"
+        },
+        {
+          "name": "05_Rock3-117-Bb_comp.jams",
+          "path": "../../output/dsp-quality/05_Rock3-117-Bb_comp.jams",
+          "sha256": "e9cbdfd4b5ef5b96aaa6335329661e00affe1f064ae759cf987e686bed2607f7"
+        },
+        {
+          "name": "05_Rock3-117-Bb_solo.jams",
+          "path": "../../output/dsp-quality/05_Rock3-117-Bb_solo.jams",
+          "sha256": "2ad73cc62ec9643b5e01d57f6f877563f35d284ad4d8b4db594e63e0cab72125"
+        },
+        {
+          "name": "00_BN1-147-Gb_comp.jams",
+          "path": "../../output/dsp-quality/00_BN1-147-Gb_comp.jams",
+          "sha256": "5bbd29e7297f5d34922828570a8ea577a14f3368f5e95e5e32c140257ef9fd18"
+        },
+        {
+          "name": "00_BN1-147-Gb_solo.jams",
+          "path": "../../output/dsp-quality/00_BN1-147-Gb_solo.jams",
+          "sha256": "8d59f89f81c28511c98aac04aa5364fe2b1df652ae55105e91c294c95393c6f7"
+        },
+        {
+          "name": "00_Jazz1-130-D_comp.jams",
+          "path": "../../output/dsp-quality/00_Jazz1-130-D_comp.jams",
+          "sha256": "e91e087cc46802634052365b9ca98463e09bf75adac69db23d0b13154c37bf1d"
+        },
+        {
+          "name": "00_Jazz1-130-D_solo.jams",
+          "path": "../../output/dsp-quality/00_Jazz1-130-D_solo.jams",
+          "sha256": "e7ac222ef17b572e9b4f8b60ad731d6427ce090afa7a4f9eb7b79a6952ca99a5"
+        },
+        {
+          "name": "01_Funk1-114-Ab_comp.jams",
+          "path": "../../output/dsp-quality/01_Funk1-114-Ab_comp.jams",
+          "sha256": "429e06078c84f38ae3d551bdf594d0cac75a58c43783b23e1d436363a9fbe97a"
+        },
+        {
+          "name": "01_Funk1-114-Ab_solo.jams",
+          "path": "../../output/dsp-quality/01_Funk1-114-Ab_solo.jams",
+          "sha256": "42fe7a65d53eec16a3dfa5cea2b9af01fbd1e09b6025f80c45501f25c28d6fd8"
+        },
+        {
+          "name": "01_Rock1-90-C#_comp.jams",
+          "path": "../../output/dsp-quality/01_Rock1-90-C#_comp.jams",
+          "sha256": "75a1055d5c9b9a1a59af0296660ce23b1556d72114bbb52717a9564a07a23c96"
+        },
+        {
+          "name": "01_Rock1-90-C#_solo.jams",
+          "path": "../../output/dsp-quality/01_Rock1-90-C#_solo.jams",
+          "sha256": "422f00ed0c61cd26c5bef4738e72596ee3f831ec77b1cf686401ce5ad4e775d2"
+        },
+        {
+          "name": "02_Jazz1-200-B_comp.jams",
+          "path": "../../output/dsp-quality/02_Jazz1-200-B_comp.jams",
+          "sha256": "5196fef2b4160a9ee4c51a8ce5b56e647390e22bf9655aad3b318839bb39ba6d"
+        },
+        {
+          "name": "02_Jazz1-200-B_solo.jams",
+          "path": "../../output/dsp-quality/02_Jazz1-200-B_solo.jams",
+          "sha256": "62064cab977e5d51c9c3802e55e8b1269501735ad497a63a8af8d8a4719f3901"
+        },
+        {
+          "name": "02_SS1-100-C#_comp.jams",
+          "path": "../../output/dsp-quality/02_SS1-100-C#_comp.jams",
+          "sha256": "b5f238ad900ad97a92d35d7eb4a210f10ba98c1b6f9847d8d38795ef417a6505"
+        },
+        {
+          "name": "02_SS1-100-C#_solo.jams",
+          "path": "../../output/dsp-quality/02_SS1-100-C#_solo.jams",
+          "sha256": "d323a965eb92ed360aaa3038f55f8694c690b6331aad9d7bf1b17a9ed7583fb2"
+        },
+        {
+          "name": "03_Rock2-142-D_comp.jams",
+          "path": "../../output/dsp-quality/03_Rock2-142-D_comp.jams",
+          "sha256": "54757ce5bf9236d4ad638fac4a3bd85abc8fb191d3d4a3293316bbf19ed20864"
+        },
+        {
+          "name": "03_Rock2-142-D_solo.jams",
+          "path": "../../output/dsp-quality/03_Rock2-142-D_solo.jams",
+          "sha256": "ba56a15060a2d6b83199ef2ee07cdeec81f4e436615abb07010df9c5f78604e9"
+        },
+        {
+          "name": "03_BN2-131-B_comp.jams",
+          "path": "../../output/dsp-quality/03_BN2-131-B_comp.jams",
+          "sha256": "8dfc8eeb83a59920289d0eb9050ec383c84b9c6fab0610073662708e14bf1b3a"
+        },
+        {
+          "name": "03_BN2-131-B_solo.jams",
+          "path": "../../output/dsp-quality/03_BN2-131-B_solo.jams",
+          "sha256": "426f722f8c280ab640a2673ecee69ab37a05981dfbda88cc1a08313630bf7db9"
+        },
+        {
+          "name": "04_SS1-68-E_comp.jams",
+          "path": "../../output/dsp-quality/04_SS1-68-E_comp.jams",
+          "sha256": "b56feb628c03a7803a8818686f2af4147c200894806264e4a53151965ea44a4d"
+        },
+        {
+          "name": "04_SS1-68-E_solo.jams",
+          "path": "../../output/dsp-quality/04_SS1-68-E_solo.jams",
+          "sha256": "50cf138c078883461d34f200c279c539f57d474d3121a36cbaf6a3ba2abfd6d9"
+        },
+        {
+          "name": "04_Funk1-97-C_comp.jams",
+          "path": "../../output/dsp-quality/04_Funk1-97-C_comp.jams",
+          "sha256": "afcb0a0cfd02ca667e3a5c39309b2bd671d9aa9e75da8821c7f70f32796b23e7"
+        },
+        {
+          "name": "04_Funk1-97-C_solo.jams",
+          "path": "../../output/dsp-quality/04_Funk1-97-C_solo.jams",
+          "sha256": "261c095a78ded33b45c4a7e9006da7eb98dc078b790ecad19fdc3bd1ba86303a"
+        },
+        {
+          "name": "05_BN2-166-Ab_comp.jams",
+          "path": "../../output/dsp-quality/05_BN2-166-Ab_comp.jams",
+          "sha256": "410e7373f7753871225bdc99f0f96d4f9e911fb72602427e1b177458430a4fda"
+        },
+        {
+          "name": "05_BN2-166-Ab_solo.jams",
+          "path": "../../output/dsp-quality/05_BN2-166-Ab_solo.jams",
+          "sha256": "26d57e376300e22f9be29270492fb0a530a236e3e3d26529342348c815259c45"
+        },
+        {
+          "name": "05_Jazz2-110-Bb_comp.jams",
+          "path": "../../output/dsp-quality/05_Jazz2-110-Bb_comp.jams",
+          "sha256": "c420a87840a1e19b4641bfac47a3198a7de1ba1aeb304af24731d627cfaf9cef"
+        },
+        {
+          "name": "05_Jazz2-110-Bb_solo.jams",
+          "path": "../../output/dsp-quality/05_Jazz2-110-Bb_solo.jams",
+          "sha256": "90f858c380bf035103a77dfb0ef71257b6594f310cdf191f9a415df055e99ace"
+        }
+      ]
+    },
+    {
+      "path": "../../output/guitarset/source/audio_mono-mic.zip",
+      "sha256": "237cdc58353d25c3c9683f4565a0f1cf2db30a9051abca545a919f8f1296dc28",
+      "url": "https://zenodo.org/api/records/3371780/files/audio_mono-mic.zip/content",
+      "publisher_checksum": "md5:275966d6610ac34999b58426beb119c3",
+      "members": [
+        {
+          "name": "00_BN1-129-Eb_comp_mic.wav",
+          "path": "../../output/dsp-quality/00_BN1-129-Eb_comp.wav",
+          "sha256": "59e1e3c9bebdabd48afe28050a2c031e6cf36e5697268301cdf2e74bc66b71f1"
+        },
+        {
+          "name": "00_BN1-129-Eb_solo_mic.wav",
+          "path": "../../output/dsp-quality/00_BN1-129-Eb_solo.wav",
+          "sha256": "2a6057d0485d8ee2f4a04175ee085d610c0f7a13194e083b13ce803bec091d43"
+        },
+        {
+          "name": "01_Funk2-108-Eb_comp_mic.wav",
+          "path": "../../output/dsp-quality/01_Funk2-108-Eb_comp.wav",
+          "sha256": "ed6170345637448e9d75996da516cfe7f7d5286d5a490eb333f576fc905b2918"
+        },
+        {
+          "name": "01_Funk2-108-Eb_solo_mic.wav",
+          "path": "../../output/dsp-quality/01_Funk2-108-Eb_solo.wav",
+          "sha256": "fb2b6044f99b615c89b4f6b1093c54ac6c7f5e71a89d49fbf0f7e95d4bde5056"
+        },
+        {
+          "name": "02_Jazz3-150-C_comp_mic.wav",
+          "path": "../../output/dsp-quality/02_Jazz3-150-C_comp.wav",
+          "sha256": "5ef9f8b09a777aebeead918428a939679c8c1cd952d0418d8082b4fc544f9ea7"
+        },
+        {
+          "name": "02_Jazz3-150-C_solo_mic.wav",
+          "path": "../../output/dsp-quality/02_Jazz3-150-C_solo.wav",
+          "sha256": "a8fd7b466fed6838802ce6afdd1df2b8b990738b548005164a8a1b396ac52476"
+        },
+        {
+          "name": "03_Rock1-130-A_comp_mic.wav",
+          "path": "../../output/dsp-quality/03_Rock1-130-A_comp.wav",
+          "sha256": "5e71387daf08213651f8b8f0d9b1db7d589cbc6b9fefd8e052e13a1f8f7286ca"
+        },
+        {
+          "name": "03_Rock1-130-A_solo_mic.wav",
+          "path": "../../output/dsp-quality/03_Rock1-130-A_solo.wav",
+          "sha256": "eb0175a92ae22478d64060e5c72043ad8fa58d7c75ee519d1558746db3c1d5b1"
+        },
+        {
+          "name": "04_SS2-88-F_comp_mic.wav",
+          "path": "../../output/dsp-quality/04_SS2-88-F_comp.wav",
+          "sha256": "1c1c5351e498a64ec226e06a114c846ee2c6eaf575083339b534ad911aa56f12"
+        },
+        {
+          "name": "04_SS2-88-F_solo_mic.wav",
+          "path": "../../output/dsp-quality/04_SS2-88-F_solo.wav",
+          "sha256": "6fb6e7ebc19e516eb5e11609e29563784b5abb02cc40161ffb3f04c31be02503"
+        },
+        {
+          "name": "05_Rock3-117-Bb_comp_mic.wav",
+          "path": "../../output/dsp-quality/05_Rock3-117-Bb_comp.wav",
+          "sha256": "83c65847d6cc0a8b2a2a291ace59a2c97b7c91bc51d1295ba6acf51240de087d"
+        },
+        {
+          "name": "05_Rock3-117-Bb_solo_mic.wav",
+          "path": "../../output/dsp-quality/05_Rock3-117-Bb_solo.wav",
+          "sha256": "ea17f0ee41d4b2fd8a78f5d925bb5f734f8a8250d41ad4b1dcf70008c8faad87"
+        },
+        {
+          "name": "00_BN1-147-Gb_comp_mic.wav",
+          "path": "../../output/dsp-quality/00_BN1-147-Gb_comp.wav",
+          "sha256": "699b80b22b903b0ed58529fa0d68eb843ad1693430baf10f0c5bd882229b3e9d"
+        },
+        {
+          "name": "00_BN1-147-Gb_solo_mic.wav",
+          "path": "../../output/dsp-quality/00_BN1-147-Gb_solo.wav",
+          "sha256": "07bb305f064e77312319aada10b1acf7c326b1ec7506f5a456748f04c8c06e9e"
+        },
+        {
+          "name": "00_Jazz1-130-D_comp_mic.wav",
+          "path": "../../output/dsp-quality/00_Jazz1-130-D_comp.wav",
+          "sha256": "b686a47b0a0a58dbdd818d2ebc9c31da87e4bed1af889dd62b1ffd1d1496f827"
+        },
+        {
+          "name": "00_Jazz1-130-D_solo_mic.wav",
+          "path": "../../output/dsp-quality/00_Jazz1-130-D_solo.wav",
+          "sha256": "275623936a0f6cf7cb959a7e81ff801c6fcc4d3128a939e1ba7ef89b8dbb413d"
+        },
+        {
+          "name": "01_Funk1-114-Ab_comp_mic.wav",
+          "path": "../../output/dsp-quality/01_Funk1-114-Ab_comp.wav",
+          "sha256": "9ee4888317faba89ba1a9929d6e3b044a3363eb925e6c432b2b30e4f3c83ab22"
+        },
+        {
+          "name": "01_Funk1-114-Ab_solo_mic.wav",
+          "path": "../../output/dsp-quality/01_Funk1-114-Ab_solo.wav",
+          "sha256": "8e301305985cf6d26bfe0abfb76b60adb29df962d91071985b5dc65eba0cdd4e"
+        },
+        {
+          "name": "01_Rock1-90-C#_comp_mic.wav",
+          "path": "../../output/dsp-quality/01_Rock1-90-C#_comp.wav",
+          "sha256": "2dc712e3457bcde208ae59bf8fab8d7f0d7335368271dd211856a13323b50bee"
+        },
+        {
+          "name": "01_Rock1-90-C#_solo_mic.wav",
+          "path": "../../output/dsp-quality/01_Rock1-90-C#_solo.wav",
+          "sha256": "978ac8c3e925704f8c7f1ef592bd0819ae2ec4fba961b25aaa713baefe01a243"
+        },
+        {
+          "name": "02_Jazz1-200-B_comp_mic.wav",
+          "path": "../../output/dsp-quality/02_Jazz1-200-B_comp.wav",
+          "sha256": "429c8a7c7585691285d3699b2036177f1514ff7523dd3d21bfd004ec39e1797a"
+        },
+        {
+          "name": "02_Jazz1-200-B_solo_mic.wav",
+          "path": "../../output/dsp-quality/02_Jazz1-200-B_solo.wav",
+          "sha256": "f17cdd6926e198487041238f1539d0fd695189ae8b6d28604ab0717c6fcff70e"
+        },
+        {
+          "name": "02_SS1-100-C#_comp_mic.wav",
+          "path": "../../output/dsp-quality/02_SS1-100-C#_comp.wav",
+          "sha256": "2010d893d0ee8c5aa8ed64eb9890f52c2bacb46d74878936002ae6d93a5c082a"
+        },
+        {
+          "name": "02_SS1-100-C#_solo_mic.wav",
+          "path": "../../output/dsp-quality/02_SS1-100-C#_solo.wav",
+          "sha256": "1866e928ccc36ab697754b30bbfc293e603deb445362372472e5b01f320f9623"
+        },
+        {
+          "name": "03_Rock2-142-D_comp_mic.wav",
+          "path": "../../output/dsp-quality/03_Rock2-142-D_comp.wav",
+          "sha256": "0e5f71ad66419d6ba9bc3caafd4e7c2aab0573e40d6136459344c286e9abe80e"
+        },
+        {
+          "name": "03_Rock2-142-D_solo_mic.wav",
+          "path": "../../output/dsp-quality/03_Rock2-142-D_solo.wav",
+          "sha256": "c3a26f324d5e5f1c466fd4644d38c44d567627a01a02f9fe15e8b1c17ce6405d"
+        },
+        {
+          "name": "03_BN2-131-B_comp_mic.wav",
+          "path": "../../output/dsp-quality/03_BN2-131-B_comp.wav",
+          "sha256": "4f42243d2e201711b3aa55c9fd265306d08260589f00e7c19043b6a99e49cd48"
+        },
+        {
+          "name": "03_BN2-131-B_solo_mic.wav",
+          "path": "../../output/dsp-quality/03_BN2-131-B_solo.wav",
+          "sha256": "8dd9e582228f0433cb22a571cc8f72add4b2901ce0f2ecbf536e955447c32c9c"
+        },
+        {
+          "name": "04_SS1-68-E_comp_mic.wav",
+          "path": "../../output/dsp-quality/04_SS1-68-E_comp.wav",
+          "sha256": "d0e64f7be9b5dfc99f7ff0e1a43971c0533aae2d8b800dcfc3c1ae704aea4e58"
+        },
+        {
+          "name": "04_SS1-68-E_solo_mic.wav",
+          "path": "../../output/dsp-quality/04_SS1-68-E_solo.wav",
+          "sha256": "028856ae012f90a830a576a1679326b651b076376c25e0633c203c58c4c8d6e3"
+        },
+        {
+          "name": "04_Funk1-97-C_comp_mic.wav",
+          "path": "../../output/dsp-quality/04_Funk1-97-C_comp.wav",
+          "sha256": "4a452551a41e6770920f0b30c73ef4d356f4a9b5ef4e65babe674654e4082228"
+        },
+        {
+          "name": "04_Funk1-97-C_solo_mic.wav",
+          "path": "../../output/dsp-quality/04_Funk1-97-C_solo.wav",
+          "sha256": "b670a20f31c1b52855325193bfb79f1067c87ddf7ccc4f35e91a0fe8697b590c"
+        },
+        {
+          "name": "05_BN2-166-Ab_comp_mic.wav",
+          "path": "../../output/dsp-quality/05_BN2-166-Ab_comp.wav",
+          "sha256": "58e771edbaedf69eb0216b8e77c82f468e8f0dd6045bfdcda585a0f346f86213"
+        },
+        {
+          "name": "05_BN2-166-Ab_solo_mic.wav",
+          "path": "../../output/dsp-quality/05_BN2-166-Ab_solo.wav",
+          "sha256": "8768a9309b9b7265c92b2b4bd816bebd3f09ee1ba4c7a5a9f1bcdab7a207e926"
+        },
+        {
+          "name": "05_Jazz2-110-Bb_comp_mic.wav",
+          "path": "../../output/dsp-quality/05_Jazz2-110-Bb_comp.wav",
+          "sha256": "0ff82f67a72707cfa4f263aac890baeb9a11f50d0e1487c8f187a2e614b6bd9d"
+        },
+        {
+          "name": "05_Jazz2-110-Bb_solo_mic.wav",
+          "path": "../../output/dsp-quality/05_Jazz2-110-Bb_solo.wav",
+          "sha256": "03004020bbfea35d518742a621e30c00f753f5f033d199b2f75d43eaf459fa56"
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "00_BN1-129-Eb_comp",
+      "split": "development",
+      "source_track": "BN1-129-Eb",
+      "audio_path": "output/dsp-quality/00_BN1-129-Eb_comp.wav",
+      "audio_sha256": "59e1e3c9bebdabd48afe28050a2c031e6cf36e5697268301cdf2e74bc66b71f1",
+      "annotation_path": "output/dsp-quality/00_BN1-129-Eb_comp.jams",
+      "annotation_sha256": "cd79564c51d0dec7d04e010d31525e9f7d2b9d41cf6116118a66ac5a8c181007",
+      "expected_key": "D# major",
+      "expected_tempo": 129.0
+    },
+    {
+      "id": "00_BN1-129-Eb_solo",
+      "split": "development",
+      "source_track": "BN1-129-Eb",
+      "audio_path": "output/dsp-quality/00_BN1-129-Eb_solo.wav",
+      "audio_sha256": "2a6057d0485d8ee2f4a04175ee085d610c0f7a13194e083b13ce803bec091d43",
+      "annotation_path": "output/dsp-quality/00_BN1-129-Eb_solo.jams",
+      "annotation_sha256": "2258ef6f5dc58437f2807dfc0c05416ad8498cd345f95d6563b13d19283e6d54",
+      "expected_key": "D# major",
+      "expected_tempo": 129.0
+    },
+    {
+      "id": "01_Funk2-108-Eb_comp",
+      "split": "development",
+      "source_track": "Funk2-108-Eb",
+      "audio_path": "output/dsp-quality/01_Funk2-108-Eb_comp.wav",
+      "audio_sha256": "ed6170345637448e9d75996da516cfe7f7d5286d5a490eb333f576fc905b2918",
+      "annotation_path": "output/dsp-quality/01_Funk2-108-Eb_comp.jams",
+      "annotation_sha256": "ac85247c29ac36886bcbdccc89ce9b9755bb3a7320d94357abcb938d52b4212a",
+      "expected_key": "D# minor",
+      "expected_tempo": 108.0
+    },
+    {
+      "id": "01_Funk2-108-Eb_solo",
+      "split": "development",
+      "source_track": "Funk2-108-Eb",
+      "audio_path": "output/dsp-quality/01_Funk2-108-Eb_solo.wav",
+      "audio_sha256": "fb2b6044f99b615c89b4f6b1093c54ac6c7f5e71a89d49fbf0f7e95d4bde5056",
+      "annotation_path": "output/dsp-quality/01_Funk2-108-Eb_solo.jams",
+      "annotation_sha256": "ffbe0788a56d3e6f8313ecca90ddd6508aa4b80c9031b119e412f779d7e04048",
+      "expected_key": "D# minor",
+      "expected_tempo": 108.0
+    },
+    {
+      "id": "02_Jazz3-150-C_comp",
+      "split": "development",
+      "source_track": "Jazz3-150-C",
+      "audio_path": "output/dsp-quality/02_Jazz3-150-C_comp.wav",
+      "audio_sha256": "5ef9f8b09a777aebeead918428a939679c8c1cd952d0418d8082b4fc544f9ea7",
+      "annotation_path": "output/dsp-quality/02_Jazz3-150-C_comp.jams",
+      "annotation_sha256": "9bee8b7b8233df84e1dfbc5f042eb0769f463c36a60a5234d10036ccb5e13e53",
+      "expected_key": "C major",
+      "expected_tempo": 150.0
+    },
+    {
+      "id": "02_Jazz3-150-C_solo",
+      "split": "development",
+      "source_track": "Jazz3-150-C",
+      "audio_path": "output/dsp-quality/02_Jazz3-150-C_solo.wav",
+      "audio_sha256": "a8fd7b466fed6838802ce6afdd1df2b8b990738b548005164a8a1b396ac52476",
+      "annotation_path": "output/dsp-quality/02_Jazz3-150-C_solo.jams",
+      "annotation_sha256": "69f7c7f6ac506359d6eb21858ad34ce209091501c5447f933db31dba08294e7e",
+      "expected_key": "C major",
+      "expected_tempo": 150.0
+    },
+    {
+      "id": "03_Rock1-130-A_comp",
+      "split": "development",
+      "source_track": "Rock1-130-A",
+      "audio_path": "output/dsp-quality/03_Rock1-130-A_comp.wav",
+      "audio_sha256": "5e71387daf08213651f8b8f0d9b1db7d589cbc6b9fefd8e052e13a1f8f7286ca",
+      "annotation_path": "output/dsp-quality/03_Rock1-130-A_comp.jams",
+      "annotation_sha256": "502ab4f7788bad71bafe9572ba185e698b3cf82576be105acd6d4112b711f1fa",
+      "expected_key": "A major",
+      "expected_tempo": 130.0
+    },
+    {
+      "id": "03_Rock1-130-A_solo",
+      "split": "development",
+      "source_track": "Rock1-130-A",
+      "audio_path": "output/dsp-quality/03_Rock1-130-A_solo.wav",
+      "audio_sha256": "eb0175a92ae22478d64060e5c72043ad8fa58d7c75ee519d1558746db3c1d5b1",
+      "annotation_path": "output/dsp-quality/03_Rock1-130-A_solo.jams",
+      "annotation_sha256": "0b297ab7bfa569c6614f5bcb6710662c0c48b0cd42e3fe57c067be61f087c4db",
+      "expected_key": "A major",
+      "expected_tempo": 130.0
+    },
+    {
+      "id": "04_SS2-88-F_comp",
+      "split": "development",
+      "source_track": "SS2-88-F",
+      "audio_path": "output/dsp-quality/04_SS2-88-F_comp.wav",
+      "audio_sha256": "1c1c5351e498a64ec226e06a114c846ee2c6eaf575083339b534ad911aa56f12",
+      "annotation_path": "output/dsp-quality/04_SS2-88-F_comp.jams",
+      "annotation_sha256": "5228c2f884bf4c55c58579d9a26c0bdcfb99b948038eae203f83e040b0457cd2",
+      "expected_key": "F minor",
+      "expected_tempo": 88.0
+    },
+    {
+      "id": "04_SS2-88-F_solo",
+      "split": "development",
+      "source_track": "SS2-88-F",
+      "audio_path": "output/dsp-quality/04_SS2-88-F_solo.wav",
+      "audio_sha256": "6fb6e7ebc19e516eb5e11609e29563784b5abb02cc40161ffb3f04c31be02503",
+      "annotation_path": "output/dsp-quality/04_SS2-88-F_solo.jams",
+      "annotation_sha256": "660509244a144c5aa2e581dc3108779884c56f323f49262fe9b363761503f4f8",
+      "expected_key": "F minor",
+      "expected_tempo": 88.0
+    },
+    {
+      "id": "05_Rock3-117-Bb_comp",
+      "split": "development",
+      "source_track": "Rock3-117-Bb",
+      "audio_path": "output/dsp-quality/05_Rock3-117-Bb_comp.wav",
+      "audio_sha256": "83c65847d6cc0a8b2a2a291ace59a2c97b7c91bc51d1295ba6acf51240de087d",
+      "annotation_path": "output/dsp-quality/05_Rock3-117-Bb_comp.jams",
+      "annotation_sha256": "e9cbdfd4b5ef5b96aaa6335329661e00affe1f064ae759cf987e686bed2607f7",
+      "expected_key": "A# major",
+      "expected_tempo": 117.0
+    },
+    {
+      "id": "05_Rock3-117-Bb_solo",
+      "split": "development",
+      "source_track": "Rock3-117-Bb",
+      "audio_path": "output/dsp-quality/05_Rock3-117-Bb_solo.wav",
+      "audio_sha256": "ea17f0ee41d4b2fd8a78f5d925bb5f734f8a8250d41ad4b1dcf70008c8faad87",
+      "annotation_path": "output/dsp-quality/05_Rock3-117-Bb_solo.jams",
+      "annotation_sha256": "2ad73cc62ec9643b5e01d57f6f877563f35d284ad4d8b4db594e63e0cab72125",
+      "expected_key": "A# major",
+      "expected_tempo": 117.0
+    },
+    {
+      "id": "00_BN1-147-Gb_comp",
+      "split": "fresh_recordings",
+      "source_track": "BN1-147-Gb",
+      "audio_path": "output/dsp-quality/00_BN1-147-Gb_comp.wav",
+      "audio_sha256": "699b80b22b903b0ed58529fa0d68eb843ad1693430baf10f0c5bd882229b3e9d",
+      "annotation_path": "output/dsp-quality/00_BN1-147-Gb_comp.jams",
+      "annotation_sha256": "5bbd29e7297f5d34922828570a8ea577a14f3368f5e95e5e32c140257ef9fd18",
+      "expected_key": "F# major",
+      "expected_tempo": 147.0
+    },
+    {
+      "id": "00_BN1-147-Gb_solo",
+      "split": "fresh_recordings",
+      "source_track": "BN1-147-Gb",
+      "audio_path": "output/dsp-quality/00_BN1-147-Gb_solo.wav",
+      "audio_sha256": "07bb305f064e77312319aada10b1acf7c326b1ec7506f5a456748f04c8c06e9e",
+      "annotation_path": "output/dsp-quality/00_BN1-147-Gb_solo.jams",
+      "annotation_sha256": "8d59f89f81c28511c98aac04aa5364fe2b1df652ae55105e91c294c95393c6f7",
+      "expected_key": "F# major",
+      "expected_tempo": 147.0
+    },
+    {
+      "id": "00_Jazz1-130-D_comp",
+      "split": "fresh_recordings",
+      "source_track": "Jazz1-130-D",
+      "audio_path": "output/dsp-quality/00_Jazz1-130-D_comp.wav",
+      "audio_sha256": "b686a47b0a0a58dbdd818d2ebc9c31da87e4bed1af889dd62b1ffd1d1496f827",
+      "annotation_path": "output/dsp-quality/00_Jazz1-130-D_comp.jams",
+      "annotation_sha256": "e91e087cc46802634052365b9ca98463e09bf75adac69db23d0b13154c37bf1d",
+      "expected_key": "D major",
+      "expected_tempo": 130.0
+    },
+    {
+      "id": "00_Jazz1-130-D_solo",
+      "split": "fresh_recordings",
+      "source_track": "Jazz1-130-D",
+      "audio_path": "output/dsp-quality/00_Jazz1-130-D_solo.wav",
+      "audio_sha256": "275623936a0f6cf7cb959a7e81ff801c6fcc4d3128a939e1ba7ef89b8dbb413d",
+      "annotation_path": "output/dsp-quality/00_Jazz1-130-D_solo.jams",
+      "annotation_sha256": "e7ac222ef17b572e9b4f8b60ad731d6427ce090afa7a4f9eb7b79a6952ca99a5",
+      "expected_key": "D major",
+      "expected_tempo": 130.0
+    },
+    {
+      "id": "01_Funk1-114-Ab_comp",
+      "split": "fresh_recordings",
+      "source_track": "Funk1-114-Ab",
+      "audio_path": "output/dsp-quality/01_Funk1-114-Ab_comp.wav",
+      "audio_sha256": "9ee4888317faba89ba1a9929d6e3b044a3363eb925e6c432b2b30e4f3c83ab22",
+      "annotation_path": "output/dsp-quality/01_Funk1-114-Ab_comp.jams",
+      "annotation_sha256": "429e06078c84f38ae3d551bdf594d0cac75a58c43783b23e1d436363a9fbe97a",
+      "expected_key": "G# major",
+      "expected_tempo": 114.0
+    },
+    {
+      "id": "01_Funk1-114-Ab_solo",
+      "split": "fresh_recordings",
+      "source_track": "Funk1-114-Ab",
+      "audio_path": "output/dsp-quality/01_Funk1-114-Ab_solo.wav",
+      "audio_sha256": "8e301305985cf6d26bfe0abfb76b60adb29df962d91071985b5dc65eba0cdd4e",
+      "annotation_path": "output/dsp-quality/01_Funk1-114-Ab_solo.jams",
+      "annotation_sha256": "42fe7a65d53eec16a3dfa5cea2b9af01fbd1e09b6025f80c45501f25c28d6fd8",
+      "expected_key": "G# major",
+      "expected_tempo": 114.0
+    },
+    {
+      "id": "01_Rock1-90-C#_comp",
+      "split": "fresh_recordings",
+      "source_track": "Rock1-90-C#",
+      "audio_path": "output/dsp-quality/01_Rock1-90-C#_comp.wav",
+      "audio_sha256": "2dc712e3457bcde208ae59bf8fab8d7f0d7335368271dd211856a13323b50bee",
+      "annotation_path": "output/dsp-quality/01_Rock1-90-C#_comp.jams",
+      "annotation_sha256": "75a1055d5c9b9a1a59af0296660ce23b1556d72114bbb52717a9564a07a23c96",
+      "expected_key": "C# major",
+      "expected_tempo": 90.0
+    },
+    {
+      "id": "01_Rock1-90-C#_solo",
+      "split": "fresh_recordings",
+      "source_track": "Rock1-90-C#",
+      "audio_path": "output/dsp-quality/01_Rock1-90-C#_solo.wav",
+      "audio_sha256": "978ac8c3e925704f8c7f1ef592bd0819ae2ec4fba961b25aaa713baefe01a243",
+      "annotation_path": "output/dsp-quality/01_Rock1-90-C#_solo.jams",
+      "annotation_sha256": "422f00ed0c61cd26c5bef4738e72596ee3f831ec77b1cf686401ce5ad4e775d2",
+      "expected_key": "C# major",
+      "expected_tempo": 90.0
+    },
+    {
+      "id": "02_Jazz1-200-B_comp",
+      "split": "fresh_recordings",
+      "source_track": "Jazz1-200-B",
+      "audio_path": "output/dsp-quality/02_Jazz1-200-B_comp.wav",
+      "audio_sha256": "429c8a7c7585691285d3699b2036177f1514ff7523dd3d21bfd004ec39e1797a",
+      "annotation_path": "output/dsp-quality/02_Jazz1-200-B_comp.jams",
+      "annotation_sha256": "5196fef2b4160a9ee4c51a8ce5b56e647390e22bf9655aad3b318839bb39ba6d",
+      "expected_key": "B major",
+      "expected_tempo": 200.0
+    },
+    {
+      "id": "02_Jazz1-200-B_solo",
+      "split": "fresh_recordings",
+      "source_track": "Jazz1-200-B",
+      "audio_path": "output/dsp-quality/02_Jazz1-200-B_solo.wav",
+      "audio_sha256": "f17cdd6926e198487041238f1539d0fd695189ae8b6d28604ab0717c6fcff70e",
+      "annotation_path": "output/dsp-quality/02_Jazz1-200-B_solo.jams",
+      "annotation_sha256": "62064cab977e5d51c9c3802e55e8b1269501735ad497a63a8af8d8a4719f3901",
+      "expected_key": "B major",
+      "expected_tempo": 200.0
+    },
+    {
+      "id": "02_SS1-100-C#_comp",
+      "split": "fresh_recordings",
+      "source_track": "SS1-100-C#",
+      "audio_path": "output/dsp-quality/02_SS1-100-C#_comp.wav",
+      "audio_sha256": "2010d893d0ee8c5aa8ed64eb9890f52c2bacb46d74878936002ae6d93a5c082a",
+      "annotation_path": "output/dsp-quality/02_SS1-100-C#_comp.jams",
+      "annotation_sha256": "b5f238ad900ad97a92d35d7eb4a210f10ba98c1b6f9847d8d38795ef417a6505",
+      "expected_key": "C# major",
+      "expected_tempo": 100.0
+    },
+    {
+      "id": "02_SS1-100-C#_solo",
+      "split": "fresh_recordings",
+      "source_track": "SS1-100-C#",
+      "audio_path": "output/dsp-quality/02_SS1-100-C#_solo.wav",
+      "audio_sha256": "1866e928ccc36ab697754b30bbfc293e603deb445362372472e5b01f320f9623",
+      "annotation_path": "output/dsp-quality/02_SS1-100-C#_solo.jams",
+      "annotation_sha256": "d323a965eb92ed360aaa3038f55f8694c690b6331aad9d7bf1b17a9ed7583fb2",
+      "expected_key": "C# major",
+      "expected_tempo": 100.0
+    },
+    {
+      "id": "03_Rock2-142-D_comp",
+      "split": "fresh_recordings",
+      "source_track": "Rock2-142-D",
+      "audio_path": "output/dsp-quality/03_Rock2-142-D_comp.wav",
+      "audio_sha256": "0e5f71ad66419d6ba9bc3caafd4e7c2aab0573e40d6136459344c286e9abe80e",
+      "annotation_path": "output/dsp-quality/03_Rock2-142-D_comp.jams",
+      "annotation_sha256": "54757ce5bf9236d4ad638fac4a3bd85abc8fb191d3d4a3293316bbf19ed20864",
+      "expected_key": "D minor",
+      "expected_tempo": 142.0
+    },
+    {
+      "id": "03_Rock2-142-D_solo",
+      "split": "fresh_recordings",
+      "source_track": "Rock2-142-D",
+      "audio_path": "output/dsp-quality/03_Rock2-142-D_solo.wav",
+      "audio_sha256": "c3a26f324d5e5f1c466fd4644d38c44d567627a01a02f9fe15e8b1c17ce6405d",
+      "annotation_path": "output/dsp-quality/03_Rock2-142-D_solo.jams",
+      "annotation_sha256": "ba56a15060a2d6b83199ef2ee07cdeec81f4e436615abb07010df9c5f78604e9",
+      "expected_key": "D minor",
+      "expected_tempo": 142.0
+    },
+    {
+      "id": "03_BN2-131-B_comp",
+      "split": "fresh_recordings",
+      "source_track": "BN2-131-B",
+      "audio_path": "output/dsp-quality/03_BN2-131-B_comp.wav",
+      "audio_sha256": "4f42243d2e201711b3aa55c9fd265306d08260589f00e7c19043b6a99e49cd48",
+      "annotation_path": "output/dsp-quality/03_BN2-131-B_comp.jams",
+      "annotation_sha256": "8dfc8eeb83a59920289d0eb9050ec383c84b9c6fab0610073662708e14bf1b3a",
+      "expected_key": "B minor",
+      "expected_tempo": 131.0
+    },
+    {
+      "id": "03_BN2-131-B_solo",
+      "split": "fresh_recordings",
+      "source_track": "BN2-131-B",
+      "audio_path": "output/dsp-quality/03_BN2-131-B_solo.wav",
+      "audio_sha256": "8dd9e582228f0433cb22a571cc8f72add4b2901ce0f2ecbf536e955447c32c9c",
+      "annotation_path": "output/dsp-quality/03_BN2-131-B_solo.jams",
+      "annotation_sha256": "426f722f8c280ab640a2673ecee69ab37a05981dfbda88cc1a08313630bf7db9",
+      "expected_key": "B minor",
+      "expected_tempo": 131.0
+    },
+    {
+      "id": "04_SS1-68-E_comp",
+      "split": "fresh_recordings",
+      "source_track": "SS1-68-E",
+      "audio_path": "output/dsp-quality/04_SS1-68-E_comp.wav",
+      "audio_sha256": "d0e64f7be9b5dfc99f7ff0e1a43971c0533aae2d8b800dcfc3c1ae704aea4e58",
+      "annotation_path": "output/dsp-quality/04_SS1-68-E_comp.jams",
+      "annotation_sha256": "b56feb628c03a7803a8818686f2af4147c200894806264e4a53151965ea44a4d",
+      "expected_key": "E major",
+      "expected_tempo": 68.0
+    },
+    {
+      "id": "04_SS1-68-E_solo",
+      "split": "fresh_recordings",
+      "source_track": "SS1-68-E",
+      "audio_path": "output/dsp-quality/04_SS1-68-E_solo.wav",
+      "audio_sha256": "028856ae012f90a830a576a1679326b651b076376c25e0633c203c58c4c8d6e3",
+      "annotation_path": "output/dsp-quality/04_SS1-68-E_solo.jams",
+      "annotation_sha256": "50cf138c078883461d34f200c279c539f57d474d3121a36cbaf6a3ba2abfd6d9",
+      "expected_key": "E major",
+      "expected_tempo": 68.0
+    },
+    {
+      "id": "04_Funk1-97-C_comp",
+      "split": "fresh_recordings",
+      "source_track": "Funk1-97-C",
+      "audio_path": "output/dsp-quality/04_Funk1-97-C_comp.wav",
+      "audio_sha256": "4a452551a41e6770920f0b30c73ef4d356f4a9b5ef4e65babe674654e4082228",
+      "annotation_path": "output/dsp-quality/04_Funk1-97-C_comp.jams",
+      "annotation_sha256": "afcb0a0cfd02ca667e3a5c39309b2bd671d9aa9e75da8821c7f70f32796b23e7",
+      "expected_key": "C major",
+      "expected_tempo": 97.0
+    },
+    {
+      "id": "04_Funk1-97-C_solo",
+      "split": "fresh_recordings",
+      "source_track": "Funk1-97-C",
+      "audio_path": "output/dsp-quality/04_Funk1-97-C_solo.wav",
+      "audio_sha256": "b670a20f31c1b52855325193bfb79f1067c87ddf7ccc4f35e91a0fe8697b590c",
+      "annotation_path": "output/dsp-quality/04_Funk1-97-C_solo.jams",
+      "annotation_sha256": "261c095a78ded33b45c4a7e9006da7eb98dc078b790ecad19fdc3bd1ba86303a",
+      "expected_key": "C major",
+      "expected_tempo": 97.0
+    },
+    {
+      "id": "05_BN2-166-Ab_comp",
+      "split": "fresh_recordings",
+      "source_track": "BN2-166-Ab",
+      "audio_path": "output/dsp-quality/05_BN2-166-Ab_comp.wav",
+      "audio_sha256": "58e771edbaedf69eb0216b8e77c82f468e8f0dd6045bfdcda585a0f346f86213",
+      "annotation_path": "output/dsp-quality/05_BN2-166-Ab_comp.jams",
+      "annotation_sha256": "410e7373f7753871225bdc99f0f96d4f9e911fb72602427e1b177458430a4fda",
+      "expected_key": "G# minor",
+      "expected_tempo": 166.0
+    },
+    {
+      "id": "05_BN2-166-Ab_solo",
+      "split": "fresh_recordings",
+      "source_track": "BN2-166-Ab",
+      "audio_path": "output/dsp-quality/05_BN2-166-Ab_solo.wav",
+      "audio_sha256": "8768a9309b9b7265c92b2b4bd816bebd3f09ee1ba4c7a5a9f1bcdab7a207e926",
+      "annotation_path": "output/dsp-quality/05_BN2-166-Ab_solo.jams",
+      "annotation_sha256": "26d57e376300e22f9be29270492fb0a530a236e3e3d26529342348c815259c45",
+      "expected_key": "G# minor",
+      "expected_tempo": 166.0
+    },
+    {
+      "id": "05_Jazz2-110-Bb_comp",
+      "split": "fresh_recordings",
+      "source_track": "Jazz2-110-Bb",
+      "audio_path": "output/dsp-quality/05_Jazz2-110-Bb_comp.wav",
+      "audio_sha256": "0ff82f67a72707cfa4f263aac890baeb9a11f50d0e1487c8f187a2e614b6bd9d",
+      "annotation_path": "output/dsp-quality/05_Jazz2-110-Bb_comp.jams",
+      "annotation_sha256": "c420a87840a1e19b4641bfac47a3198a7de1ba1aeb304af24731d627cfaf9cef",
+      "expected_key": "A# minor",
+      "expected_tempo": 110.0
+    },
+    {
+      "id": "05_Jazz2-110-Bb_solo",
+      "split": "fresh_recordings",
+      "source_track": "Jazz2-110-Bb",
+      "audio_path": "output/dsp-quality/05_Jazz2-110-Bb_solo.wav",
+      "audio_sha256": "03004020bbfea35d518742a621e30c00f753f5f033d199b2f75d43eaf459fa56",
+      "annotation_path": "output/dsp-quality/05_Jazz2-110-Bb_solo.jams",
+      "annotation_sha256": "90f858c380bf035103a77dfb0ef71257b6594f310cdf191f9a415df055e99ace",
+      "expected_key": "A# minor",
+      "expected_tempo": 110.0
+    }
+  ],
+  "license_evidence": {
+    "path": "evidence/guitarset-zenodo-3371780.json",
+    "sha256": "e92eba4fae06ff0e86ea51949fd8c6005f83317a3bbe29a9d3147e0566db7089"
+  }
+}

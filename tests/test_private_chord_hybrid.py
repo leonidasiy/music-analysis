@@ -24,7 +24,7 @@ def payload(audio):
 
 class PrivateHybridTests(unittest.TestCase):
     def setUp(self):
-        import private_chord_hybrid
+        from research import private_chord_hybrid
         self.h = private_chord_hybrid
         self.audio = np.zeros(22050, dtype=np.float32)
         self.baseline = [{'start': 0.0, 'dur': 1.0, 'chord': 'D:min'}]
@@ -133,7 +133,7 @@ class PrivateHybridTests(unittest.TestCase):
         real_import = builtins.__import__
         attempts = []
         def missing(name, *args, **kwargs):
-            if name == 'private_chord_hybrid':
+            if name == 'research.private_chord_hybrid':
                 attempts.append(name)
                 raise ImportError('private host path must never be reported')
             return real_import(name, *args, **kwargs)

@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from benchmarks import align_harmony
+from research.benchmarks import align_harmony
 
 
 class HarmonyAlignmentTests(unittest.TestCase):

@@ -292,7 +292,7 @@ def _select_chord_backend(audio):
                       RuntimeWarning, stacklevel=2)
         return None, True
     try:
-        from btc_chord_model import predict_chords as predict_btc
+        from research.btc_chord_model import predict_chords as predict_btc
         return predict_btc(audio), False
     except Exception as exc:
         # No file paths or exception messages leak into the report. The process
@@ -359,7 +359,7 @@ def predict_chords(wav22: np.ndarray | torch.Tensor) -> list[dict[str, float | s
     if (os.environ.get('MUSIC_PRIVATE_CHORD_HYBRID') == '1'
             and os.environ.get('MUSIC_PRIVATE_CHORD_ACK') == 'research-only-noncommercial'):
         try:
-            from private_chord_hybrid import maybe_refine_chords
+            from research.private_chord_hybrid import maybe_refine_chords
         except ImportError:
             import warnings
             warnings.warn('Private chord refinement unavailable; using baseline.', RuntimeWarning, stacklevel=2)

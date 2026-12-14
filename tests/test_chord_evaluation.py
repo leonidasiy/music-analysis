@@ -2,7 +2,7 @@
 import unittest
 from importlib.util import find_spec
 
-from benchmarks.evaluate_chords import prediction_label, score
+from research.benchmarks.evaluate_chords import prediction_label, score
 
 
 @unittest.skipUnless(find_spec('mir_eval'), 'Requires the isolated chord evaluation environment')

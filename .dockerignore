@@ -32,9 +32,6 @@ efficientat_repo/models/*
 !efficientat_repo/models/mn/
 efficientat_repo/models/mn/*
 !efficientat_repo/models/mn/*.py
-!efficientat_repo/models/dymn/
-efficientat_repo/models/dymn/*
-!efficientat_repo/models/dymn/*.py
 !efficientat_repo/helpers/
 efficientat_repo/helpers/*
 !efficientat_repo/helpers/*.py

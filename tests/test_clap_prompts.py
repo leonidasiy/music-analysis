@@ -1,6 +1,10 @@
 import unittest
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 
-from benchmarks.evaluate_clap_prompts import TEMPLATES, choose_candidate, score_variant, supported_names
+from research.benchmarks import evaluate_clap_prompts
+from research.benchmarks.evaluate_clap_prompts import TEMPLATES, choose_candidate, score_variant, supported_names
 
 
 def case(identity, relevance, score, observations=None):
@@ -11,6 +15,21 @@ def case(identity, relevance, score, observations=None):
 
 
 class ClapPromptTests(unittest.TestCase):
+    def test_old_archives_and_relocated_manifests_find_the_same_audio(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio = root / 'output/openmic/pilot/example.ogg'
+            audio.parent.mkdir(parents=True)
+            audio.write_bytes(b'archived audio')
+            (root / 'research/benchmarks').mkdir(parents=True)
+            with patch.object(evaluate_clap_prompts, 'ROOT', root):
+                for relative in ('../output/openmic/pilot/example.ogg',
+                                 '../../output/openmic/pilot/example.ogg'):
+                    with self.subTest(relative=relative):
+                        resolved = evaluate_clap_prompts.audio_path(relative)
+                        self.assertEqual(resolved.resolve(), audio.resolve())
+                        self.assertEqual(resolved.read_bytes(), b'archived audio')
+
     def test_predeclared_templates_have_one_instrument_placeholder(self):
         self.assertEqual(len(TEMPLATES), 3)
         for template in TEMPLATES.values():

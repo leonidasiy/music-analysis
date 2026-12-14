@@ -16,20 +16,20 @@ class BTCDispatchTests(unittest.TestCase):
     def test_btc_success_bypasses_ace_and_quality_hybrid(self):
         result=type('Events',(list,),{'backend_description':'BTC-CL private noncommercial'})([{'chord':'D:min','start':0.,'dur':0.2}])
         predict=Mock(return_value=result)
-        module=types.ModuleType('btc_chord_model');module.predict_chords=predict
-        with patch.dict(sys.modules,{'btc_chord_model':module}),patch.object(chord_model,'_load_model',side_effect=AssertionError('ACE must not run')):
+        module=types.ModuleType('research.btc_chord_model');module.predict_chords=predict
+        with patch.dict(sys.modules,{'research.btc_chord_model':module}),patch.object(chord_model,'_load_model',side_effect=AssertionError('ACE must not run')):
             self.assertIs(chord_model.predict_chords(self.audio),result)
         np.testing.assert_array_equal(predict.call_args.args[0],self.audio)
         predict.assert_called_once()
     def test_ack_missing_never_imports_btc(self):
-        with patch.dict(os.environ,{'MUSIC_PRIVATE_CHORD_ACK':''}),patch.dict(sys.modules,{'btc_chord_model':None}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
+        with patch.dict(os.environ,{'MUSIC_PRIVATE_CHORD_ACK':''}),patch.dict(sys.modules,{'research.btc_chord_model':None}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
             with self.assertWarnsRegex(RuntimeWarning,'BTC'):
                 out=chord_model.predict_chords(self.audio)
         self.assertEqual(out[0]['chord'],'C:maj')
         self.assertIn('fallback',out.backend_description)
     def test_provider_failure_warns_and_preserves_ace_output(self):
-        module=types.ModuleType('btc_chord_model');module.predict_chords=Mock(side_effect=ValueError('invalid checkpoint'))
-        with patch.dict(sys.modules,{'btc_chord_model':module}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
+        module=types.ModuleType('research.btc_chord_model');module.predict_chords=Mock(side_effect=ValueError('invalid checkpoint'))
+        with patch.dict(sys.modules,{'research.btc_chord_model':module}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
             with self.assertWarnsRegex(RuntimeWarning,'BTC'):
                 out=chord_model.predict_chords(self.audio)
         self.assertEqual(list(out),[{'chord':'C:maj','start':0.,'dur':0.2}])
@@ -37,7 +37,7 @@ class BTCDispatchTests(unittest.TestCase):
         self.assertIn('Consonance',out.backend_description)
         self.assertNotIn('invalid checkpoint',out.backend_description)
     def test_off_keeps_existing_output_without_optional_import(self):
-        with patch.dict(os.environ,{'MUSIC_CHORD_BACKEND':''}),patch.dict(sys.modules,{'btc_chord_model':None}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
+        with patch.dict(os.environ,{'MUSIC_CHORD_BACKEND':''}),patch.dict(sys.modules,{'research.btc_chord_model':None}),patch.object(chord_model,'_load_model',return_value=object()),patch.object(chord_model,'_cqt_features',return_value=torch.zeros(1)),patch.object(chord_model,'_predict_segment',return_value=(np.array([[0.,20.]]),['C:maj'])):
             out=chord_model.predict_chords(self.audio)
         self.assertEqual(out,[{'chord':'C:maj','start':0.,'dur':0.2}])
         self.assertIs(type(out),list)

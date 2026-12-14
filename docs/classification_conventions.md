@@ -23,7 +23,7 @@ This file records the user decisions behind them.
   and add `instrument_analysis: {"status": "unavailable", "reason": "digital_silence"}`.
   The lead and articulation headlines show `Unavailable`. Nonzero recordings,
   including their silent passages, and historical reports retain their existing
-  behavior. See [the approved correction](exact_silence_instrument_proposal.md).
+  behavior. See [the approved correction](../research/docs/exact_silence_instrument_proposal.md).
 
 ## Vocal policy (updated by owner, 2026-10-21)
 
@@ -36,14 +36,14 @@ This file records the user decisions behind them.
   human sound-event labels remain outside the instrument list.
 - A singer carrying the main melody may be the lead. Vocal participates in the
   separate CLAP melody/solo estimate used by the headline and section summaries.
-  See [the integration and remaining validation limits](lead_role_integration.md).
+  See [the integration and remaining validation limits](../research/docs/lead_role_integration.md).
 - CLAP folds into the same unified list.
 
 ## Section / chart rules
 - Section 1 = all instruments >=0.20; per-section = main-list ∩ section >=0.20.
 - Canonical CLAP descriptions retain their maximum scores. Global and section rows
   come through fusion; raw cosine suggestions are never appended afterward. See
-  [the repair and matched regression](instrument_fusion_repair.md).
+  [the repair and matched regression](../research/docs/instrument_fusion_repair.md).
 - Family-grouped chart uses the explicit assignments in the audit below; family bar = max member score.
 - Concise key/tempo ambiguity and missing-evidence reasons are shown in the quality sprint (owner decision, 2026-10-20). Instrument scores remain uncalibrated model scores; do not turn them into confidence percentages.
 
@@ -65,7 +65,7 @@ This file records the user decisions behind them.
 - The headline uses whole-recording role scores, and each section uses its own
   audio. Historical reports without lead fields show **Reanalyze**. Instrument
   presence rows and their order are preserved; digital silence retains its
-  **Unavailable** state. [Integration evidence](lead_role_integration.md) records
+  **Unavailable** state. [Integration evidence](../research/docs/lead_role_integration.md) records
   the applied behavior and accuracy limits. Earlier 0.05 diagnostic archives
   remain historical evidence and are not rewritten.
 
@@ -77,7 +77,7 @@ Global/section measurements and section markings are JSON `null`, with
 with `db: null`. Screen and print show the unavailable state. This is an exact-zero
 condition: very quiet nonzero audio and silent passages in a nonzero recording
 retain numeric dynamics. Historical saved reports are not reinterpreted from
-numeric zero. See [the approved contract and verification](exact_silence_dynamics_proposal.md).
+numeric zero. See [the approved contract and verification](../research/docs/exact_silence_dynamics_proposal.md).
 
 ## Feedback style
 - User tests outputs against expert ground truth (e.g. jalatarang→glockenspiel, shakuhachi→pan flute) and values honest feasibility assessment over optimism; explicitly accepts added complexity if it improves accuracy.

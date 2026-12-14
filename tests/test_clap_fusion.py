@@ -1,11 +1,54 @@
 from copy import deepcopy
+import hashlib
+import io
+import json
+from pathlib import Path
+import tarfile
+import tempfile
 import unittest
+from unittest.mock import patch
 
-from benchmarks.evaluate_clap_fusion import candidate_prompts, compare_case, validate_fresh
-from benchmarks.select_openmic_fusion import select
+from research.benchmarks import select_openmic_fusion
+from research.benchmarks.evaluate_clap_fusion import candidate_prompts, compare_case, validate_fresh
+from research.benchmarks.prepare_openmic import prepare
+from research.benchmarks.select_openmic_fusion import select
 
 
 class ClapFusionTests(unittest.TestCase):
+    def test_generated_selection_can_prepare_audio_from_the_research_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifests = root / 'research/benchmarks'
+            manifests.mkdir(parents=True)
+            source = root / 'output/openmic/inspection'
+            source.mkdir(parents=True)
+            audio = b'fixture recording'
+            archive = root / 'output/openmic/source.tgz'
+            with tarfile.open(archive, 'w:gz') as stream:
+                member = tarfile.TarInfo('audio/new.ogg')
+                member.size = len(audio)
+                stream.addfile(member, io.BytesIO(audio))
+            files = {
+                'openmic-2018-metadata.csv': 'sample_key,artist_id,track_id,license_url\nnew,artist,1,http://creativecommons.org/licenses/by/4.0/\n',
+                'openmic-2018-aggregated-labels.csv': 'sample_key,instrument,relevance\nnew,guitar,1\n',
+                'openmic-2018-audio.csv': f'sample_key,md5\nnew,{hashlib.md5(audio).hexdigest()}\n',
+                'split01_test.csv': 'new\n',
+            }
+            for name, text in files.items():
+                (source / name).write_text(text)
+            previous = dict(cases=[], scoring='fixture', excluded_corrupted_track_ids=[],
+                source_files={name: hashlib.sha256((source / name).read_bytes()).hexdigest() for name in files},
+                archive=dict(path='../../output/openmic/source.tgz', sha256=hashlib.sha256(archive.read_bytes()).hexdigest()))
+            (manifests / 'openmic-pilot.json').write_text(json.dumps(previous))
+            output = manifests / 'openmic-fusion.json'
+            with patch.object(select_openmic_fusion, 'ROOT', root), \
+                 patch.object(select_openmic_fusion, 'select', return_value=['new']), \
+                 patch('sys.argv', ['select_openmic_fusion.py', '--output', str(output)]):
+                select_openmic_fusion.main()
+            prepare(output)
+            self.assertEqual((root / 'output/openmic/fusion/new.ogg').read_bytes(), audio)
+            self.assertFalse((root / 'research/output').exists())
+
     def test_prompt_change_preserves_all_descriptions_order_and_duplicates(self):
         labels = ['a recording of an oboe', 'a recording of a violin',
                   'a recording of struck porcelain bowls filled with water',

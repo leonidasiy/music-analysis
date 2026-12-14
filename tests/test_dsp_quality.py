@@ -5,7 +5,7 @@ import librosa
 import numpy as np
 
 import analyzer
-from benchmarks.evaluate_dsp import profile_scores
+from research.benchmarks.evaluate_dsp import profile_scores
 
 
 class DSPQualityTests(unittest.TestCase):

@@ -3,11 +3,11 @@
 Implemented locally on 2026-10-20. Phase 0's public-launch exit criterion remains
 open: a representative human-labeled corpus and actual Modal billing measurements
 are not available. A first twelve-recording acoustic tempo/key diagnostic is now
-recorded in [the GuitarSet baseline](guitarset_baseline.md), with original dataset
+recorded in [the GuitarSet baseline](../research/docs/guitarset_baseline.md), with original dataset
 license evidence, annotations and full predictions; it is not representative evaluation. No deployment, database, account, payment, or paid cloud work
 was performed in this sprint.
 
-The subsequent [quality sprint](quality_sprint.md) adds a 60-recording instrument
+The subsequent [quality sprint](../research/docs/quality_sprint.md) adds a 60-recording instrument
 diagnostic, an additional 24 acoustic DSP recordings, corrected AudioSet ID labels,
 key/tempo ambiguity and abstention, and a chord playback/correction workflow. It
 does not close the representative-evaluation, release-licensing or hosted-cost gaps.
@@ -48,7 +48,7 @@ The Modal outer function timeout remains unchanged.
 Run the real Flask upload route, decoder, and all three models locally:
 
 ```sh
-HF_HUB_OFFLINE=1 .venv/bin/python benchmark.py --synthetic \
+HF_HUB_OFFLINE=1 .venv/bin/python research/benchmark.py --synthetic \
   --output output/phase0-synthetic-new.json
 ```
 
@@ -140,7 +140,7 @@ dominate. Track subgroup results so aggregate performance does not hide a weak
 workflow. Set the corpus size after rights-cleared material and annotation effort
 are known; no representative corpus is claimed yet.
 
-Copy `benchmarks/manifest.example.json` to an ignored directory such as `output/`.
+Copy `research/benchmarks/manifest.example.json` to an ignored directory such as `output/`.
 Populate it with recordings you own or are licensed to evaluate. Paths are relative
 to the manifest. Example case structure (illustrative, not a measured recording):
 
@@ -196,7 +196,7 @@ ambiguity and extraction notes; these descriptive fields are not automatically
 adjudicated or used to enforce split isolation.
 
 ```sh
-HF_HUB_OFFLINE=1 .venv/bin/python benchmark.py \
+HF_HUB_OFFLINE=1 .venv/bin/python research/benchmark.py \
   --manifest output/benchmark-manifest.json --output output/benchmark-run-001.json
 ```
 
@@ -226,7 +226,7 @@ Inspect/rescore an archive without source audio, annotation files or model calls
 .venv/bin/python - <<'PY'
 import json
 from pathlib import Path
-from benchmark import score_report
+from research.benchmark import score_report
 run = json.loads(Path('output/benchmark-run-001.json').read_text())
 for case in run['cases']:
     if case['status'] == 200 and 'error_code' not in case:
@@ -236,8 +236,9 @@ for case in run['cases']:
 PY
 ```
 
-This uses the current scoring code; compare `source_sha256["benchmark.py"]` or
-restore that revision before claiming identical scoring across code changes.
+This uses the current scoring code; compare the archive’s `source_sha256` entry
+for `benchmark.py` (`research/benchmark.py` in new runs), or restore that revision
+before claiming identical scoring across code changes.
 Full reports support later metric development without rerunning ML. Archive
 format version 2 is separate from the future product report-schema version.
 
@@ -265,9 +266,9 @@ target workflow. Separate source tracks between tuning and held-out evaluation;
 clips from one track must not straddle that split. Human-review techniques,
 section boundaries and ambiguous labels; this runner does not validate those yet.
 
-See [corpus discovery](benchmark_corpus.md) for the public-source shortlist,
+See [corpus discovery](../research/docs/benchmark_corpus.md) for the public-source shortlist,
 rights evidence and the next expansion steps. The first fixed real-music corpus
-and reproduction commands are in [benchmarks](../benchmarks/README.md); results
+and reproduction commands are in [benchmarks](../research/benchmarks/README.md); results
 remain specific to that acoustic tempo/key slice.
 
 ## Modal cost measurement

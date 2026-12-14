@@ -10,7 +10,7 @@ import unittest
 
 
 APP = Path(__file__).resolve().parents[1]
-LAUNCHER = APP / "run_private_btc.py"
+LAUNCHER = APP / "research/run_private_btc.py"
 PIN = "e0a12ca6d881f81e01dfb459b4836ec7dac8d8f87b0170a412b5807256b3a1fc"
 ACK = "research-only-noncommercial"
 
@@ -36,7 +36,7 @@ class PrivateBtcLauncherTests(unittest.TestCase):
         self.checkpoint.write_bytes(b"pinned fixture")
         # Adapt the pin only inside this isolated fixture process.
         digest = hashlib.sha256(self.checkpoint.read_bytes()).hexdigest()
-        code = ("import hashlib,sys,run_private_btc as m; "
+        code = ("import hashlib,sys; from research import run_private_btc as m; "
                 "m.CHECKPOINT_SHA256=hashlib.sha256(b'pinned fixture').hexdigest(); "
                 "sys.exit(m.main(['--config',sys.argv[1],'--check']))")
         proc = subprocess.run([sys.executable, "-c", code, str(self.config)],
@@ -62,7 +62,7 @@ class PrivateBtcLauncherTests(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
 
     def test_import_has_no_numerical_dependencies(self):
-        proc = subprocess.run([sys.executable, "-c", "import run_private_btc; import sys; print('torch' in sys.modules, 'librosa' in sys.modules)"],
+        proc = subprocess.run([sys.executable, "-c", "from research import run_private_btc; import sys; print('torch' in sys.modules, 'librosa' in sys.modules)"],
                               cwd=APP, text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("False False", proc.stdout)

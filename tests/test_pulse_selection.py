@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from benchmarks import evaluate_pulse_selection as experiment
-from benchmarks.evaluate_pulse_selection import select_pulse
+from research.benchmarks import evaluate_pulse_selection as experiment
+from research.benchmarks.evaluate_pulse_selection import select_pulse
 
 
 class PulseSelectionTests(unittest.TestCase):
@@ -53,7 +53,7 @@ class PulseSelectionTests(unittest.TestCase):
                     select_pulse(strength,sr,bpm)
 
     def archive(self, root):
-        for name in ('analyzer.py', 'benchmark.py', 'benchmarks/evaluate_pulse_selection.py'):
+        for name in ('analyzer.py', 'research/benchmark.py', 'research/benchmarks/evaluate_pulse_selection.py'):
             target = root/name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text('# preserved source\n')

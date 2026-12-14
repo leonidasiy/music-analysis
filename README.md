@@ -64,8 +64,7 @@ The video is an encoded excerpt; screenshots show its analysis.
 
 - [Product walkthrough and technical overview](docs/project_walkthrough.md)
 - [Playback controls and report export](docs/pilot_workflow.md)
-- [Benchmarks and reproduction](benchmarks/README.md)
+- [Research, benchmarks and reproduction](research/README.md)
 - [Licenses and model usage](docs/commercial_licenses.md)
-- [Optional private BTC backend](docs/private_btc.md)
 
 <sub>Analysis results may not always be accurate. Listen to verify.</sub>

@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import analyzer
-from benchmark_instruments import average_precision, project_scores, summarize
+from research.benchmark_instruments import average_precision, project_scores, summarize
 
 
 class InstrumentEvaluationTests(unittest.TestCase):

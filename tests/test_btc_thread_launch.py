@@ -2,7 +2,7 @@
 import os,sys,types,unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
-import run_private_btc as launch
+from research import run_private_btc as launch
 class LauncherThreadPolicy(unittest.TestCase):
  def test_launcher_configures_future_request_workers(self):
   app=Mock();server=types.ModuleType('server');server.app=app

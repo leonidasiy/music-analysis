@@ -32,7 +32,7 @@ Empty views show a status message without unused zoom controls.
 
 New analyses emit major/minor chords only. Weak historical seventh/sus/voicing
 results motivate this reduction; it does not establish higher accuracy. See the
-[research limitation](chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).
+[research limitation](../research/docs/chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).
 No new model or training is involved. Browser-timed loops can have a small gap;
 they are not sample-accurate audio editing.
 
@@ -68,7 +68,7 @@ The following older chart-rendering notes are historical evidence.
 ## Chart rendering regressions
 
 Two presentation defects were repaired on 2026-10-20 while the separate
-[articulation evidence proposal](articulation_evidence_proposal.md) awaits approval.
+[articulation evidence proposal](../research/docs/articulation_evidence_proposal.md) awaits approval.
 These preserve the current musical estimates, definitions, graph scale, JSON,
 corrections and saved-report contract. No model, prompt, threshold or dependency
 changed in that round; its engine was SHA-256
@@ -133,14 +133,14 @@ and the explicit failed full-report status are preserved in
 recipe as proof of exact whole-report reproducibility or close the broader DSP
 quality investigation on these checks.
 
-The subsequent [short-audio investigation](short_audio_repeatability.md) now
+The subsequent [short-audio investigation](../research/docs/short_audio_repeatability.md) now
 isolates the cause to incorrect repeated boundary reflection in the temporal
 median filter. A frozen padding candidate passes an independent reflection
 oracle, preserves 221 checked component pairs on the 100 licensed recordings,
 and makes the short full-DSP reports repeat exactly. It remains unapplied;
 the historical full-report replay remains failed and is not overwritten.
 
-On 2026-10-21, [ratio reuse](hpss_ratio_reuse.md) changes the engine source while
+On 2026-10-21, [ratio reuse](../research/docs/hpss_ratio_reuse.md) changes the engine source while
 preserving reports: a full-recording section's existing measurement replaces an
 identical global calculation. Both evidence/boundary proposals remain unapplied;
 the latter has a rebased patch for the current source.
@@ -192,4 +192,4 @@ Only `index.html` and its existing frontend test harness change. The analyzer is
 byte-identical; Python/model tests were not repeated. No estimator, scoring
 standard, production dependency, native PDF-dialog behavior or cloud deployment
 was changed. Safari/Firefox and musical accuracy were not tested. The separate
-[chord-evaluation proposal](chord_evaluation_proposal.md) remains unapproved.
+[chord-evaluation proposal](../research/docs/chord_evaluation_proposal.md) remains unapproved.

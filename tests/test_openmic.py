@@ -7,7 +7,7 @@ import tarfile
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location("prepare_openmic", Path(__file__).parents[1]/"benchmarks/prepare_openmic.py")
+spec = importlib.util.spec_from_file_location("prepare_openmic", Path(__file__).parents[1]/"research/benchmarks/prepare_openmic.py")
 preparer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(preparer)
 

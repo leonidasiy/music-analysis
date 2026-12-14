@@ -63,7 +63,7 @@ and closing `<details>` dispatches its toggle event asynchronously. The final
 check waits for that event's paused result. Neither required an application fix;
 the original failed logs remain in ignored `output/playwright/chord-loops/`.
 
-The [preliminary research limitation](chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords)
+The [preliminary research limitation](../research/docs/chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords)
 records the historical seventh-quality scores and the loss of sometimes-correct
 detail. No new recognition-accuracy measurement is claimed. Loops use browser
 timing and may have a small gap. Other browsers, native print preview and an

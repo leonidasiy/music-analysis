@@ -5,7 +5,7 @@ import tempfile
 import unittest
 import zipfile
 
-from benchmarks.prepare_guitarset import prepare
+from research.benchmarks.prepare_guitarset import prepare
 
 
 class GuitarSetPreparationTests(unittest.TestCase):

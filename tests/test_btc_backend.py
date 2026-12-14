@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-import btc_chord_model as btc
+from research import btc_chord_model as btc
 
 
 class BTCBackendTests(unittest.TestCase):

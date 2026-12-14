@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import analyzer
-from benchmarks import collect_harmony
+from research.benchmarks import collect_harmony
 
 
 class HarmonyArchiveTests(unittest.TestCase):

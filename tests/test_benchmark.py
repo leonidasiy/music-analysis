@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import benchmark
+from research import benchmark
 import server
 from flask import Response
 
@@ -113,7 +113,7 @@ class BenchmarkTests(unittest.TestCase):
             manifest = self.make_manifest(directory)
             original = manifest.read_bytes()
             output = directory / "run.json"
-            with patch("sys.argv", ["benchmark.py", "--manifest", str(manifest), "--output", str(output)]), \
+            with patch("sys.argv", ["research/benchmark.py", "--manifest", str(manifest), "--output", str(output)]), \
                  patch.object(server, "run_analysis", side_effect=analyze) as model:
                 benchmark.main()
                 model.assert_called_once()
@@ -175,7 +175,7 @@ class BenchmarkTests(unittest.TestCase):
             def interrupted(cases):
                 yield dict(id="finished-first", status=200, report={"complete": True})
                 raise KeyboardInterrupt()
-            args = ["benchmark.py", "--manifest", str(manifest), "--output", str(output)]
+            args = ["research/benchmark.py", "--manifest", str(manifest), "--output", str(output)]
             with patch("sys.argv", args), patch.object(benchmark, "run_cases", side_effect=interrupted):
                 with self.assertRaises(KeyboardInterrupt):
                     benchmark.main()
@@ -194,7 +194,7 @@ class BenchmarkTests(unittest.TestCase):
             directory = Path(directory)
             manifest = self.make_manifest(directory)
             output = directory / "run.json"
-            with patch("sys.argv", ["benchmark.py", "--manifest", str(manifest), "--output", str(output)]), \
+            with patch("sys.argv", ["research/benchmark.py", "--manifest", str(manifest), "--output", str(output)]), \
                  patch("model_assets.checkpoint", side_effect=ValueError("Model asset checksum mismatch")), \
                  patch.object(benchmark, "run_cases") as run:
                 with self.assertRaisesRegex(ValueError, "checksum mismatch"):

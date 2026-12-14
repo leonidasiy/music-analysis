@@ -1,17 +1,17 @@
 ## Private BTC integration amendment — 2 November 2026
 
 The local opt-in BTC-CL implementation vendors ChordMini model
-code with its MIT notice in `btc_vendor/LICENSE`. Its pinned checkpoint remains
+code with its MIT notice in `research/btc_vendor/LICENSE`. Its pinned checkpoint remains
 outside the application repository; no weights are redistributed or added to the
-hosted/Docker build. `run_private_btc.py` requires explicit private noncommercial
+hosted/Docker build. `research/run_private_btc.py` requires explicit private noncommercial
 acknowledgement and verifies the exact local checkpoint digest. The standard
 server/hosted path is unchanged. This code license is not a grant covering the
 checkpoint, training recordings, commercial operation, or redistribution; renew
-artifact-specific rights review before any such use. See [private BTC](private_btc.md).
+artifact-specific rights review before any such use. See [private BTC](../research/docs/private_btc.md).
 
 ## Local tempo-adoption amendment — 27 October 2026
 
-The local implementation now adds pinned beat-this1.1.0, einops0.8.2 and rotary-embedding-torch0.9.1 (MIT notices retained under licenses/), plus existing soxr1.1.0 pinned explicitly. Beat This! code/weight MIT declaration and byte provenance are documented in [tempo adoption](tempo_adoption.md); they do not prove rights to all training audio. Docker source/preparation paths include the new adapter, exact checkpoint manifest and notices. No new Linux image build, hosted release, authenticated hosted analysis, or commercial clearance is established by this local adoption. Historical no-production-dependency statements below describe earlier increments.
+The local implementation now adds pinned beat-this1.1.0, einops0.8.2 and rotary-embedding-torch0.9.1 (MIT notices retained under licenses/), plus existing soxr1.1.0 pinned explicitly. Beat This! code/weight MIT declaration and byte provenance are documented in [tempo adoption](../research/docs/tempo_adoption.md); they do not prove rights to all training audio. Docker source/preparation paths include the new adapter, exact checkpoint manifest and notices. No new Linux image build, hosted release, authenticated hosted analysis, or commercial clearance is established by this local adoption. Historical no-production-dependency statements below describe earlier increments.
 
 # Commercial license and checkpoint review
 
@@ -30,15 +30,15 @@ The follow-up [music rights and accuracy review](music_rights_and_accuracy.md)
 checks dataset grants separately from code/weights and identifies remaining
 hosted-service and publication obligations. It confirms original CC BY 4.0 grants for OpenMIC
 and GuitarSet. Local diagnostics now include 36 GuitarSet recordings and 100 individually
-CC BY 4.0 OpenMIC recordings; see the [quality sprint](quality_sprint.md) and
-[40-recording follow-up](quality_followup.md). The later isolated
-[rhythm diagnostic](rhythm_model_comparison.md) adds 22 GuitarSet recordings
+CC BY 4.0 OpenMIC recordings; see the [quality sprint](../research/docs/quality_sprint.md) and
+[40-recording follow-up](../research/docs/quality_followup.md). The later isolated
+[rhythm diagnostic](../research/docs/rhythm_model_comparison.md) adds 22 GuitarSet recordings
 under the same original grant and evaluates an experimental Beat This! checkpoint;
 it adds no production dependency or release clearance. Broader audio
 rights and model release clearance remain separate. This does not close the
 artifact-specific questions below or authorize commercial release.
 
-The isolated [music-focused CLAP experiment](clap_music_comparison.md) checks
+The isolated [music-focused CLAP experiment](../research/docs/clap_music_comparison.md) checks
 LAION's converted `larger_clap_music` artifact at revision
 `a0b4534a14f58e20944452dff00a22a06ce629d1`. Its
 [publisher card](https://huggingface.co/laion/larger_clap_music) declares Apache-2.0;
@@ -48,7 +48,7 @@ instrument diagnostic. The declared grant does not establish training-recording
 rights or absence of evaluation overlap, and no commercial release clearance or
 redistribution-notice review is inferred from this experiment.
 
-The [meter diagnostic](meter_refinement.md) admits the original 25-example
+The [meter diagnostic](../research/docs/meter_refinement.md) admits the original 25-example
 [ARTBeaT dataset](https://audiolabs-erlangen.de/resources/MIR/2024-ARTBeaT).
 The creator's archived README and included LICENSE grant CC BY 4.0 to Rico
 Rosenbusch's dataset. Original recording/annotation bytes and notices are retained;
@@ -64,7 +64,7 @@ of the application's separate commercial release artifacts.
 | BEATs iter3+ AS2M cpt2 checkpoint | The [official model listing](https://github.com/microsoft/unilm/tree/master/beats) identifies the model; deployment downloads [Ola mirror revision bf5c344](https://huggingface.co/THUdyh/Ola_speech_encoders/tree/bf5c344) with SHA-256 `e5815275a04b6885e7b8af63d120b29bffae2cd2225cf4915e1ec6d819d3022c` | The [mirror's current card](https://huggingface.co/THUdyh/Ola_speech_encoders) declares Apache-2.0 for its repository, while BEATs upstream identifies MIT for its project. Do not treat repository metadata from a mirror as proof of new rights to every mirrored asset. Exact mirrored-checkpoint provenance and applicable notices remain to confirm before commercial release. |
 | EfficientAT code and mn40_as_ext checkpoint | [Project README](https://github.com/fschmid56/EfficientAT) publishes code and release weights; [repository license](https://github.com/fschmid56/EfficientAT/blob/main/LICENSE) is MIT, present locally | Preserve `efficientat_repo/LICENSE`. No separate checkpoint-specific restriction was located in the reviewed README/license; confirm release coverage and retain asset provenance. Local checkpoint SHA-256: `ef631a07d8de8c706e66a9425925af50e0e00d634ff39c08f82d5bc1b6fe431a`. |
 | LAION CLAP htsat-unfused | [Publisher model card](https://huggingface.co/laion/clap-htsat-unfused) declares Apache-2.0 | Commercial use is supported by the declared license with its conditions. Preserve applicable license/notice files when redistributing weights. A2 pins revision `8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a` and verifies weights, config and tokenizer/processor files against `model_assets.json`. Pinning does not close notice packaging or release review. |
-| Consonance-ACE inference code and checkpoint | [Pinned official repository](https://github.com/andreamust/consonance-ACE/tree/d17633aea4e68e616e735d09df97b97ae3428e71) is MIT and includes the checkpoint | Local pretrained inference uses the pinned SHA-256 in `model_assets.json`; the inference-only derivative retains `licenses/consonance-ACE-LICENSE`. No separate weight-specific grant was found. See the [asset review](consonance_ace_assets.md) for evidence, safe loading and remaining redistribution uncertainty. This is not commercial release clearance. |
+| Consonance-ACE inference code and checkpoint | [Pinned official repository](https://github.com/andreamust/consonance-ACE/tree/d17633aea4e68e616e735d09df97b97ae3428e71) is MIT and includes the checkpoint | Local pretrained inference uses the pinned SHA-256 in `model_assets.json`; the inference-only derivative retains `licenses/consonance-ACE-LICENSE`. No separate weight-specific grant was found. See the [asset review](../research/docs/consonance_ace_assets.md) for evidence, safe loading and remaining redistribution uncertainty. This is not commercial release clearance. |
 | Training and evaluation audio | [CLAP upstream](https://github.com/LAION-AI/CLAP) distinguishes model artifacts from datasets and notes copyright restrictions on much of its dataset | Model/code licensing does not grant redistribution rights to underlying audio or a user's recording. Use owned/licensed benchmark audio; do not add private recordings to the source tree or external prompts. |
 | FFmpeg/system libraries in Docker | Docker installs Debian's `ffmpeg`, `libsndfile1`, `libgomp1`; [FFmpeg legal page](https://ffmpeg.org/legal.html) explains build-dependent LGPL/GPL terms | Inspect the actual built package licences/configuration and preserve required notices before distributing an image or desktop bundle. No Docker image was built or audited here. |
 

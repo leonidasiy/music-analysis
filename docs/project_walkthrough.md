@@ -254,7 +254,7 @@ in the current song. See [classification conventions](classification_conventions
 
 Musical voice detections now merge into Vocal, with its own Vocal heading.
 Choir retains a separate heading. This owner update and its presence/role
-validation limits are recorded in [the Vocal follow-up](vocal_lead_validation.md).
+validation limits are recorded in [the Vocal follow-up](../research/docs/vocal_lead_validation.md).
 General sound-event categories, genres and technique names
 are not intended to appear as instrument rows.
 
@@ -289,7 +289,7 @@ be strictly less than **0.02 absolute score points** below the highest candidate
 Empty selections show **-**; older reports without role fields show **Reanalyze**.
 Presence scores and coverage do not raise or normalize the role scores. These
 are similarity estimates, not probabilities or verified musical roles. See
-[integration checks and accuracy limits](lead_role_integration.md).
+[integration checks and accuracy limits](../research/docs/lead_role_integration.md).
 
 ### 03 — Key & scale
 
@@ -335,7 +335,7 @@ This example is illustrative, not a result from a supplied recording.
 The report can instead show sustained harmony or no recurring progression.
 Sevenths, suspended and other extended voicings and inversions are omitted after
 weak historical quality-specific results, documented in the
-[research report](chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).
+[research report](../research/docs/chord_model_research_report.md#preliminary-limitation-seventh-and-extended-chords).
 Simplification loses some correct detail and does not establish better accuracy.
 JSON retains the full detected chord-run timeline. Selecting a timed interval updates the
 single Harmony looping player; no-chord intervals use an empty muted rectangle.
@@ -479,8 +479,8 @@ the exception message to the client.
 ## 8. Codebase map and integration paths
 
 Most application behavior lives in three files. The larger model directories
-contain upstream model code and research utilities; their training scripts are
-not part of the browser workflow.
+contain the upstream inference code used by the app. Research tools and experiment
+reports are grouped separately under `research/`.
 
 | File or directory | Responsibility |
 |---|---|
@@ -490,12 +490,13 @@ not part of the browser workflow.
 | [generate_analysis.py](../generate_analysis.py) | Command-line entry point using the same analysis pipeline |
 | [world_instruments.json](../world_instruments.json) | Curated traditional-instrument vocabulary, descriptions, family metadata and selection sources |
 | [audioset_ontology.json](../audioset_ontology.json) | Local taxonomy used for label mapping and instrument vocabulary |
-| [beats/](../beats/) | BEATs implementation and labels; separately downloaded checkpoint |
-| [efficientat_repo/](../efficientat_repo/) | EfficientAT models, preprocessing, metadata and upstream research tools |
+| [beats/](../beats) | BEATs implementation and labels; separately downloaded checkpoint |
+| [efficientat_repo/](../efficientat_repo) | Retained EfficientAT MobileNet inference code, preprocessing, metadata and license |
+| [research/](../research/README.md) | Benchmark tools, manifests, source evidence, experiment reports and optional private chord experiments |
 | [modal_app.py](../modal_app.py) | Modal image, resource settings and login wrapper |
 | [Dockerfile](../Dockerfile), [compose.yaml](../compose.yaml) | CPU deployment image, model preparation and local container service |
 | [requirements.txt](../requirements.txt), [requirements-deploy.txt](../requirements-deploy.txt) | Pinned application and Modal-client dependencies |
-| [tests/](../tests/) | Workflow, deployment-wrapper and frontend regression checks |
+| [tests/](../tests) | Workflow, deployment-wrapper and frontend regression checks |
 
 ### Command-line JSON export
 

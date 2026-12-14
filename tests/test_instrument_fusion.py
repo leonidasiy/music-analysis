@@ -10,7 +10,7 @@ from scipy.io import wavfile
 import torch
 
 import analyzer
-from benchmark_instruments import project_scores
+from research.benchmark_instruments import project_scores
 
 
 @patch.object(analyzer, 'predict_chords', new=lambda wave: [dict(chord='N', start=0., dur=len(wave)/22050)])
