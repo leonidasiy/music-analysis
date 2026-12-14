@@ -62,8 +62,17 @@ temp/
 # ---- credentials / secrets ----
 .env
 .env.*
+!.env.example
 .modal.toml
 .modal/
+.aws/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.netrc
+.npmrc
+.pypirc
+.git-credentials
 *.key
 *.pem
 *.p12
@@ -71,8 +80,23 @@ temp/
 secrets/
 credentials/
 auth.json
-*token*
-!.gitignore
+*.token
+tokens.json
+.auth/
+storageState*.json
+
+# ---- development-only notes, agent state, and raw research ----
+/.agents/
+/.codex/
+/.claude/
+/AGENTS.md
+/CLAUDE.md
+/PROCESS.md
+/SELF_IMPROVEMENT.md
+/TODO.md
+/docs/implementation_plan.md
+/docs/protected_pilot_readiness.md
+/improvement_area_research_directions/
 
 # ---- audio test fixtures & large media (not needed in repo) ----
 *.mp3

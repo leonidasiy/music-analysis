@@ -114,7 +114,7 @@ claim was introduced. Further heuristic tuning needs new evidence; the next
 independently useful roadmap work is preparing the static public pages and
 licensed examples locally, alongside listening review. Publication and hosted
 analysis still require the separate release and operating checks in the
-[implementation plan](implementation_plan.md).
+[hosting and operating guide](hosting.md).
 
 ## Equal-mean fusion follow-up
 
