@@ -350,13 +350,13 @@ footer{border-top:1px solid var(--line);padding:26px 32px;text-align:center;colo
   <section id="chords">
     <div class="sec-title"><span class="num">04</span><h3>Harmony</h3>
       <span class="model-tag">Consonance-ACE</span></div>
-    <p class="sec-desc screen-only">The timeline highlights the current chord and scrolls with playback. Select a chord to loop it in the player above the timeline. Hover or focus to see its interval.</p>
+    <p class="sec-desc screen-only">The timeline highlights the current chord and scrolls with playback. Select a chord to immediately play and loop it in the player above the timeline. Back to main track continues from the current position. Hover or focus to see its interval.</p>
     <audio id="sectionAudio" preload="metadata" hidden></audio>
     <div class="section-player harmony-player" id="harmonyPlayer">
       <button type="button" class="section-play" aria-label="Play recording" disabled>▶</button>
       <button type="button" class="section-restart" aria-label="Restart recording" title="Restart recording" disabled>↺</button>
       <div class="player-main">
-        <div class="player-caption"><span id="harmonyCaption">Full recording</span><button type="button" id="harmonyFullRecording" hidden>Full recording</button><span class="player-time">0:00 / 0:00</span></div>
+        <div class="player-caption"><span id="harmonyCaption">Full recording</span><button type="button" id="harmonyFullRecording" hidden>Back to main track</button><span class="player-time">0:00 / 0:00</span></div>
         <input class="section-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Seek within recording" disabled>
         <p class="player-message" role="status" aria-live="polite"></p>
       </div>
@@ -951,9 +951,11 @@ function selectChord(index){
   if (!Number.isInteger(index) || !validChordRun(run)) return;
   selectedChord = index;
   if (audioUrl && sectionAudio.readyState >= 1 && !sectionAudio.error){
+    sectionAudio.pause();
     activeSection = selectedSection = 'chord:'+index;
     sectionAudio.currentTime = run.start;
     $('chordMessage').textContent = '';
+    playSection(activeSection);
   } else $('chordMessage').textContent = 'Audio will be ready to play once loaded.';
   updatePlayers();
   document.querySelectorAll('#timedChordTrack [data-chord-index]').forEach(button => {
@@ -966,9 +968,10 @@ $('timedChordTrack').addEventListener('click', event => {
 });
 $('harmonyFullRecording').addEventListener('click', () => {
   selectedChord = null;
-  activeSection = selectedSection = -1;
   document.querySelectorAll('#timedChordTrack [data-chord-index]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  const playback = playSection(-1);
   updatePlayers();
+  return playback;
 });
 
 function render(d, file){

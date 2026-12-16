@@ -23,6 +23,7 @@ function createFrontend(indexedDB){
       paused: true, readyState: 0, currentTime: 0, volume: 1, muted: false, error: null,
       pause() { this.paused = true; }, load() { this.readyState = 0; }, async play() { this.paused = false; },
       addEventListener(name, callback) { events.set(`${id}:${name}`, callback); }, click() {}, focus() {}, scrollIntoView() {},
+      querySelector(selector) { return element(`${id}:${selector}`); },
       classList: { add() {}, remove() {}, toggle() {} },
       clientWidth: 600, scrollLeft: 0, scrollTop: 0, offsetWidth: 160, offsetHeight: 30,
       getBoundingClientRect() { return { left: 20, top: 200, width: 600 }; },
@@ -804,7 +805,7 @@ async function run() {
     assert.deepEqual(marked(), [0], 'restart immediately highlights the first chord');
     follow.context.selectChord(2);
     assert.deepEqual(marked(), [2], 'selected looping chord is also current');
-    await follow.context.playSection('chord:2');
+    assert.equal(audio.paused, false, 'selecting a chord starts paused playback');
     audio.currentTime = 4.01;
     follow.context.playbackTick();
     assert.equal(audio.currentTime, 2, 'following preserves loop bounds');
@@ -856,7 +857,7 @@ async function run() {
     loop.events.get('sectionAudio:loadedmetadata')();
     assert.equal(harmony.querySelector('.section-play').disabled, false);
     assert.equal(harmony.querySelector('.player-time').textContent, '0.00s / 1.25s');
-    await loop.events.get('harmonyPlayer:.section-play:click')();
+    assert.equal(audio.paused, false, 'pending chord selection starts playback once audio loads');
     audio.currentTime = 1.26;
     loop.context.playbackTick();
     assert.equal(audio.currentTime, 0, 'playing chord returns to its own start at its end');
@@ -897,7 +898,7 @@ async function run() {
     assert.equal(audio.paused, false);
     audio.ended = false;
     const position = audio.currentTime;
-    loop.events.get('harmonyFullRecording:click')();
+    await loop.events.get('harmonyFullRecording:click')();
     assert.equal(audio.currentTime, position, 'releasing the loop retains playback position');
     assert.equal(audio.paused, false);
     assert.equal(loop.element('harmonyFullRecording').hidden, true);
@@ -906,13 +907,32 @@ async function run() {
     audio.currentTime = 5;
     loop.context.playbackTick();
     assert.equal(audio.currentTime, 5, 'full recording playback releases the chord loop');
+    loop.events.get('timedChordTrack:click')({target:{closest:() => ({dataset:{chordIndex:'1'}})}});
+    assert.equal(audio.currentTime, 1.25, 'clicking a chord during main playback seeks immediately');
+    assert.equal(audio.paused, false, 'clicking a chord during main playback automatically plays its interval');
+    assert.equal(loop.element('harmonyFullRecording').hidden, false, 'return button is available in chord playback');
+    audio.currentTime = 2;
+    loop.context.selectChord(1);
+    assert.equal(audio.currentTime, 1.25, 'clicking the selected chord restarts its interval');
+    assert.equal(audio.paused, false, 'clicking the selected chord keeps playback running');
+    await loop.context.playSection('chord:1');
+    assert.equal(audio.paused, true);
+    audio.currentTime = 2.5;
+    await loop.events.get('harmonyFullRecording:click')();
+    assert.equal(audio.currentTime, 2.5, 'return from a paused chord retains its current position');
+    assert.equal(audio.paused, false, 'return from a paused chord automatically plays the main track');
+    assert.equal(vm.runInContext('activeSection', loop.context), -1);
+    assert.equal(vm.runInContext('selectedSection', loop.context), -1);
+    assert.equal(vm.runInContext('selectedChord', loop.context), null);
     await loop.context.playSection(0);
     audio.currentTime = 8;
     loop.context.playbackTick();
     assert.equal(audio.paused, true, 'ordinary section playback still stops at its boundary');
     audio.play = async () => {throw new Error('codec failure');};
     loop.context.selectChord(0);
-    await loop.events.get('harmonyPlayer:.section-play:click')();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(harmony.querySelector('.player-message').textContent, /Playback failed/);
+    await loop.events.get('harmonyFullRecording:click')();
     assert.match(harmony.querySelector('.player-message').textContent, /Playback failed/);
   }
 
